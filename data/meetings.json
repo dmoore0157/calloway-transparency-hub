@@ -1,6 +1,45 @@
 {
  "meetings": [
   {
+   "id": "2026-10-28-special",
+   "date": "2026-10-28",
+   "kind": "special",
+   "date_label": "October 28, 2026",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/11/minutes-26-10-28.pdf",
+   "absent": [],
+   "absent_other": [],
+   "summary": [
+    "Special meeting: approved all cash transfers as presented.",
+    "An agenda item to approve an expenditure for Murray Paving was put off to the next regular monthly meeting for cash-flow purposes."
+   ],
+   "vote_notes": [],
+   "source_doc_id": "minutes-2026-10-28-special",
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-10-21",
+   "date": "2026-10-21",
+   "kind": "regular",
+   "date_label": "October 21, 2026",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/11/minutes-26-10-21.pdf",
+   "absent": [],
+   "absent_other": [],
+   "summary": [
+    "Recognized Animal Shelter director Emily Cook and staff for reaching 90% no-kill status through a community cat program, and Cook's Excellence in Public Service Award from the Kentucky Animal Care and Control Association.",
+    "Approved the minutes, financial statement, payment of bills, and a $400,000 transfer from the Auto Tax fund to the Road Department.",
+    "Adopted on second reading, by a 4–1 roll-call vote, the data-center moratorium ordinance as amended with a new section (2C) that lets a company request an exception by submitting detailed plans; the Court keeps full discretion to approve, deny or set conditions, including financial guarantees.",
+    "Approved jail policy changes; appointed Chris King to the Dexter-Almo Water District (unexpired term to May 19, 2029) and Gina Crider to the Library Board; approved personnel changes.",
+    "Authorized the Judge-Executive to sign grant documents through the CCFR requested by Emergency Management director Josh Kerr; approved the Sheriff's request to raise his bond from $300,000 to $600,000 to match a planned increase in his state loan from $300,000 to $600,000.",
+    "Approved the City of Murray's request for a naming opportunity on the new Senior Citizens portion of the Weaks Center, and voted to auction the county-owned Western Shore lots."
+   ],
+   "vote_notes": [
+    "Data-center moratorium, second reading: roll call 4–1, with Squires Cherry, Rister, Crutcher and Stewart voting aye and Judge Imes voting nay. The minutes record motions by Squire Rister, seconded by Squire Stewart, to take up the ordinance tabled in September and to approve the amendments, but do not record a vote on either.",
+    "Squire Rister said he voted for the cash transfer because it was needed to pay the Murray Paving invoice, and said the county needs to address its cash-flow issues; Judge Imes agreed."
+   ],
+   "source_doc_id": "minutes-2026-10-21",
+   "extraction": "hub-2026-11"
+  },
+  {
    "id": "2026-09-16",
    "date": "2026-09-16",
    "kind": "regular",

@@ -18,6 +18,7 @@ const routes = [
   ['money/debt', 'Debt and obligations', 'What Calloway County owes.'],
   ['decisions', 'Fiscal Court decisions', 'Meetings, motions, votes and member scorecards.'],
   ['decisions/meetings', 'Fiscal Court meetings', 'Every meeting since January 2024, summarized and linked to the minutes.'],
+  ['decisions/calendar', 'Calendar of meetings and events', 'Upcoming Calloway County Fiscal Court meetings with agendas, other public meetings and community events. Subscribe in your calendar app.'],
   ['decisions/votes', 'Vote tracker', 'Every motion: who moved it, who seconded, and the result.'],
   ['decisions/members', 'Members and scorecards', 'Attendance, motions, seconds, nays and abstentions for each member.'],
   ['decisions/ordinances', 'Ordinances', 'Calloway County ordinances by category.'],

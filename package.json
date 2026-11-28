@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/prerender.mjs && node scripts/build-ai-corpus.mjs",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/prerender.mjs && node scripts/build-calendar-feeds.mjs && node scripts/build-ai-corpus.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:ask": "node scripts/test-ask.mjs",

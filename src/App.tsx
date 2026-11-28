@@ -16,6 +16,7 @@ import Debt from './pages/money/Debt';
 import DecisionsLayout from './pages/decisions/DecisionsLayout';
 import DecisionsOverview from './pages/decisions/Overview';
 import Meetings, { MeetingPage } from './pages/decisions/Meetings';
+import CalendarPage from './pages/decisions/Calendar';
 import Votes, { MotionPage } from './pages/decisions/Votes';
 import Members, { MemberPage } from './pages/decisions/Members';
 import Ordinances from './pages/decisions/Ordinances';
@@ -58,7 +59,7 @@ export default function App() {
                 <Route path="lines" element={<Lines />} /><Route path="lines/:account" element={<LinePage />} /><Route path="grants" element={<Grants />} /><Route path="debt" element={<Debt />} />
               </Route>
               <Route path="decisions" element={<DecisionsLayout />}>
-                <Route index element={<DecisionsOverview />} /><Route path="meetings" element={<Meetings />} /><Route path="meetings/:id" element={<MeetingPage />} />
+                <Route index element={<DecisionsOverview />} /><Route path="meetings" element={<Meetings />} /><Route path="meetings/:id" element={<MeetingPage />} /><Route path="calendar" element={<CalendarPage />} />
                 <Route path="votes" element={<Votes />} /><Route path="motions/:id" element={<MotionPage />} /><Route path="members" element={<Members />} /><Route path="members/:id" element={<MemberPage />} />
                 <Route path="ordinances" element={<Ordinances />} /><Route path="who-represents-me" element={<WhoRepresentsMe />} />
               </Route>

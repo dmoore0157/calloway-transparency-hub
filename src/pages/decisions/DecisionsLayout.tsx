@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { SectionHero } from '../../components/ui';
 import { Meta } from '../../components/Meta';
-const TABS = [['/decisions', 'Overview'], ['/decisions/meetings', 'Meetings'], ['/decisions/votes', 'Vote tracker'], ['/decisions/members', 'Members & scorecards'], ['/decisions/ordinances', 'Ordinances'], ['/decisions/who-represents-me', 'Who represents me']];
+const TABS = [['/decisions', 'Overview'], ['/decisions/meetings', 'Meetings'], ['/decisions/calendar', 'Calendar'], ['/decisions/votes', 'Vote tracker'], ['/decisions/members', 'Members & scorecards'], ['/decisions/ordinances', 'Ordinances'], ['/decisions/who-represents-me', 'Who represents me']];
 export default function DecisionsLayout() {
   return (
     <>

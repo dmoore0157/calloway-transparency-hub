@@ -11,7 +11,7 @@ export default function Meetings() {
   const rows = useMemo(() => meetings.filter((m) => !q || `${m.date_label} ${m.summary.join(' ')} ${m.vote_notes.join(' ')}`.toLowerCase().includes(q.toLowerCase())), [q]);
   return (
     <>
-      <p className="lede">Every Fiscal Court meeting the county has published minutes for, November 2021 to the present, summarized in plain English and linked to the official minutes. {meetingsMeta.regular_schedule}.</p>
+      <p className="lede">Every Fiscal Court meeting the county has published minutes for, November 2021 to the present, summarized in plain English and linked to the official minutes. {meetingsMeta.regular_schedule}. <Link to="/decisions/calendar">See upcoming meetings and agendas on the calendar ›</Link></p>
       <input className="input" placeholder="Search meetings (e.g. bridge, tax rate, cannabis, dump truck)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search meetings" />
       <div style={{ marginTop: 12 }} className="grid">
         {rows.length === 0 && <Empty>No meetings match "{q}".</Empty>}

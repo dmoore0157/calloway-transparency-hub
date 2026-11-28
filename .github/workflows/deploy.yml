@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Refresh the county meeting calendar (keeps the saved copy if the feed is down)
+        run: node scripts/update-calendar.mjs
       - name: Typecheck and build (prerenders every route, writes 404.html and data/)
         run: npm run build
         env:

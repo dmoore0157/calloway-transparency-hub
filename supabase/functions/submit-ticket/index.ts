@@ -1,16 +1,16 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { service, hub, json, fail, preflight, sha256, ipOf, underLimit, verifyCaptcha, str, sendEmail } from './common.ts';
+import { COUNTY_FORM_URL, MAGISTRATES, COUNTY_SEVERITIES, SITE_URL, service, hub, json, fail, preflight, sha256, ipOf, underLimit, verifyCaptcha, str, sendEmail } from './common.ts';
 
 const CATEGORIES = ['pothole', 'washout', 'drainage', 'downed_tree', 'sign', 'bridge', 'gravel_grading', 'vegetation', 'other'];
-const SEVERITIES: Record<string, string> = { emergency: 'Emergency (e.g., downed trees, flooding)', urgent: 'Urgent (e.g., safety hazards)', routine: 'Routine (e.g., potholes, grading requests)', long_term: 'Long-term (e.g., drainage redesign)' };
+const SEVERITIES = COUNTY_SEVERITIES;
 const MAINTAINERS = ['county', 'state', 'city_murray', 'private', 'unknown'];
-const MAGISTRATES: Record<number, string> = { 1: 'District 1 - Ricky Stewart', 2: 'District 2 - Larry Crutcher', 3: 'District 3 - Don Cherry', 4: 'District 4 - Paul Rister' };
-const FORM_URL = 'https://callowaycountyky.gov/calloway-county-road-concern/';
+const FORM_URL = COUNTY_FORM_URL;
 // Set ROAD_DEPT_EMAIL (Edge Function secret) once the Road Department agrees to take reports by email: every ticket is
 // then sent to the county at once on the resident's behalf, with the resident on reply-to and copy. Unset, the resident
-// gets the county's web form pre-filled to paste (it carries Google reCAPTCHA, so the hub cannot submit it for them).
+// gets the county's web form pre-filled to paste, and the hub team can submit the form for them from Admin (a person
+// presses Submit; the form carries Google reCAPTCHA, which the hub does not work around).
 const ROAD_DEPT_EMAIL = Deno.env.get('ROAD_DEPT_EMAIL') ?? '';
-const SITE = Deno.env.get('SITE_URL') ?? 'https://dmoore0157.github.io/calloway-transparency-hub';
+const SITE = SITE_URL;
 // Calloway County bounding box with a margin
 const inCounty = (lat: number, lng: number) => lat > 36.40 && lat < 36.85 && lng > -88.60 && lng < -87.90;
 
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   if (description.length < 10) return fail('validation', 'Describe the problem in at least 10 characters');
   if (location_text.length < 3) return fail('validation', 'Describe the location');
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCounty(lat, lng)) return fail('validation', 'Place the pin inside Calloway County');
-  const c = (b.contact ?? {}) as Record<string, unknown>; const contact = { first_name: str(c.first_name, 80), last_name: str(c.last_name, 80), phone: str(c.phone, 40), email: str(c.email, 160), home_address: str(c.home_address, 240), email_opt_in: c.email_opt_in !== false };
+  const c = (b.contact ?? {}) as Record<string, unknown>; const contact = { first_name: str(c.first_name, 80), last_name: str(c.last_name, 80), phone: str(c.phone, 40), email: str(c.email, 160), home_address: str(c.home_address, 240), email_opt_in: c.email_opt_in !== false, share_with_county: c.share_with_county !== false };
   if (!contact.first_name || !contact.last_name || !contact.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email) || !contact.home_address) return fail('validation', 'The county requires name, phone, email and address. They stay private.');
   const districtHint = Number(b.district_hint); const district_id = MAGISTRATES[districtHint] ? districtHint : null;
 
@@ -68,6 +68,6 @@ Deno.serve(async (req) => {
       await hub(sb).from('ticket_events').insert({ ticket_id: t.id, actor: 'system', kind: 'submitted', note: "Emailed to the Road Department on the reporter's behalf" });
     }
   }
-  if (contact.email_opt_in) await sendEmail(contact.email, `Your road report ${t.id} is posted`, `Thank you for reporting a road problem through the Calloway County Transparency Hub.\n\nTrack it: ${SITE}/roads/tickets/${t.id}\n\n${sentToCounty ? 'It has been sent to the Road Department on your behalf; you were copied on that email.' : `To send it to the county, open ${FORM_URL} and paste these fields:\n\n${clipboard_text}`}\n\nRoad Department: (270) 753-4846, Mon–Fri 7:00–3:30. Emergencies: 911.`);
+  if (contact.email_opt_in) await sendEmail(contact.email, `Your road report ${t.id} is posted`, `Thank you for reporting a road problem through the Calloway County Transparency Hub.\n\nTrack it: ${SITE}/roads/tickets/${t.id}\n\n${sentToCounty ? 'It has been sent to the Road Department on your behalf; you were copied on that email.' : contact.share_with_county ? `The hub team will submit it on the Road Department's form for you; the ticket page shows the date once that is done. If you would rather do it yourself, open ${FORM_URL} and paste these fields:\n\n${clipboard_text}` : `You asked us not to send your details to the county, so to send it yourself open ${FORM_URL} and paste these fields:\n\n${clipboard_text}`}\n\nRoad Department: (270) 753-4846, Mon–Fri 7:00–3:30. Emergencies: 911.`);
   return json({ id: t.id, reporter_secret: secret, status: sentToCounty ? 'submitted_to_county' : t.status, maintainer: t.maintainer, district: { id: t.district_id, magistrate: t.district_id ? MAGISTRATES[t.district_id as number].split(' - ')[1] : null }, handoff: { form_url: FORM_URL, fields, clipboard_text, mailto, sent_to_county: sentToCounty }, possible_duplicates: dups });
 });

@@ -12,6 +12,9 @@ const STATE_ROUTE = /\b(US|U\.S\.|KY|State Route|SR|Highway|Hwy)[\s-]?\d+/i;
 const BBOX = [-88.56, 36.44, -87.96, 36.81] as const;
 const inCounty = (lng: number, lat: number) => lng >= BBOX[0] && lng <= BBOX[2] && lat >= BBOX[1] && lat <= BBOX[3];
 type Place = { label: string; detail: string; lat: number; lng: number; kind: string };
+/** A geocoder that could not be reached: logged (the function otherwise answers 502 with no clue why) and treated as absent. */
+const upstreamFail = (e: unknown) => { console.error('geocoder fetch failed:', String(e)); return null; };
+const checked = (r: Response | null, who: string) => { if (r && !r.ok) console.error(`${who} answered ${r.status}`); return r; };
 
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
@@ -33,13 +36,13 @@ async function reverse(sb: ReturnType<typeof service>, lat: number, lng: number)
   const { data: fact } = await hub(sb).rpc('nearest_road', { lat, lng, meters: 40 }).maybeSingle();
   // Then a readable address for the "describe the spot" box. Photon (komoot) first, Nominatim as a fallback.
   let road = '', town = '', county = '', display = '', osm: unknown = null, house = '';
-  const ph = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1&lang=en`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+  const ph = checked(await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1&lang=en`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) }).catch(upstreamFail), 'photon');
   if (ph?.ok) {
     const j = await ph.json(); const p = j.features?.[0]?.properties ?? {};
     road = p.street ?? (p.osm_key === 'highway' ? p.name : '') ?? ''; house = p.housenumber ?? ''; town = p.city ?? p.town ?? p.village ?? p.locality ?? ''; county = p.county ?? ''; display = j.features?.[0] ? [[house, road || p.name].filter(Boolean).join(' '), town, p.postcode].filter(Boolean).join(', ') : ''; osm = p.osm_id ?? null;
   }
   if (!road && !fact) {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1`, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+    const r = checked(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1`, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(6000) }).catch(upstreamFail), 'nominatim');
     if (r?.ok) { const j = await r.json(); const a = j.address ?? {}; road = a.road ?? a.pedestrian ?? a.footway ?? road; house = a.house_number ?? house; town = a.town ?? a.city ?? a.village ?? a.hamlet ?? town; county = a.county ?? county; display = j.display_name ?? display; osm = j.osm_id ?? osm; }
     else if (!ph?.ok) return fail('upstream', 'Geocoder unavailable', 502);
   }
@@ -63,7 +66,7 @@ async function forward(sb: ReturnType<typeof service>, q: string) {
   const seen = new Set<string>();
   const push = (p: Place) => { const k = `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`; if (!inCounty(p.lng, p.lat) || seen.has(k) || !p.label) return; seen.add(k); places.push(p); };
   // Photon: bbox-limited, bias to the county seat. Returns streets, places, shops, churches, schools, addresses.
-  const ph = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en&lat=36.61&lon=-88.31&bbox=${BBOX.join(',')}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+  const ph = checked(await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en&lat=36.61&lon=-88.31&bbox=${BBOX.join(',')}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) }).catch(upstreamFail), 'photon');
   if (ph?.ok) {
     const j = await ph.json();
     for (const f of j.features ?? []) {
@@ -75,7 +78,7 @@ async function forward(sb: ReturnType<typeof service>, q: string) {
     }
   }
   if (places.length < 3) {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&countrycodes=us&bounded=1&viewbox=${BBOX[0]},${BBOX[3]},${BBOX[2]},${BBOX[1]}&addressdetails=1`, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+    const r = checked(await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&countrycodes=us&bounded=1&viewbox=${BBOX[0]},${BBOX[3]},${BBOX[2]},${BBOX[1]}&addressdetails=1`, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(6000) }).catch(upstreamFail), 'nominatim');
     if (r?.ok) {
       for (const it of (await r.json()) ?? []) {
         const lat = Number(it.lat), lng = Number(it.lon); const a = it.address ?? {};

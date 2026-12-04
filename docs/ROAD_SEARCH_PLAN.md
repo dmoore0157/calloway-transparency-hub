@@ -201,3 +201,7 @@ Phase 1 alone fixes the reported problem. Phases 2 to 4 are independent of each 
 - **Places are a fallback, not the first answer.** The box searches the local list first. It asks the geocoder for
   places only when fewer than three roads match, or the query looks like an address with no listed range, so the typical
   search never leaves the browser and the Photon and Nominatim usage policies are respected.
+- **The edge functions cannot reach the OpenStreetMap geocoders.** Photon and Nominatim answer 403 to requests from
+  Supabase's edge network (they did before this work too; the function now logs it). So the browser asks Photon directly
+  (it allows cross-origin calls and serves residential clients), with the function's forward mode as the fallback, and the
+  reverse answer for a pin comes from `hub.roads`: road, maintainer and town, which is what the form needs.

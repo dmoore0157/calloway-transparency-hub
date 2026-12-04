@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { service, hub, preflight, fail, json, requireAdmin, audit, str } from './common.ts';
+import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtml } from './common.ts';
 
 const sb = service(), table = () => hub(sb);
 const SITE = Deno.env.get('SITE_URL') ?? 'https://opencalloway.org';
@@ -16,9 +16,11 @@ async function sendIssue(id: string) {
     const { data: prior } = await table().from('brief_deliveries').select('sent_at').eq('issue_id', id).eq('subscriber_id', person.id).maybeSingle();
     if (prior?.sent_at) continue;
     if (sent + failed >= 90) { remaining++; continue; }
-    const text = `${issue.body}\n\n—\nOpen Calloway · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${Deno.env.get('SUPABASE_URL')}/functions/v1/brief-subscribe?action=unsubscribe&token=${encodeURIComponent(person.unsubscribe_token)}`;
+    const unsubscribe = `${SITE}/brief/newsletter?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
+    const text = `${issue.body}\n\n—\nOpen Calloway · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${unsubscribe}`;
+    const html = issueHtml(issue.subject, issue.body, SITE, Deno.env.get('BRIEF_POSTAL_ADDRESS')!, unsubscribe);
     try {
-      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: person.email, subject: issue.subject, text }) });
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: person.email, subject: issue.subject, text, html }) });
       const result = await r.json().catch(() => ({}));
       if (r.ok) { sent++; await table().from('brief_deliveries').upsert({ issue_id: id, subscriber_id: person.id, sent_at: new Date().toISOString(), provider_id: result.id ?? null, error: null }); }
       else { failed++; await table().from('brief_deliveries').upsert({ issue_id: id, subscriber_id: person.id, error: String(r.status) }); }

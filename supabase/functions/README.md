@@ -5,6 +5,9 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 
 | Function | Purpose |
 |---|---|
+| brief-weather | Ten-minute NWS proxy for Murray forecasts, hourly periods and alerts; stale cache on upstream failure |
+| brief-subscribe | Double opt-in newsletter signup, confirmation and unsubscribe |
+| brief-admin | Source-linked editorial queue, issue approval, and retryable email delivery |
 | submit-ticket | Create a public road ticket plus private contact record; return the county hand-off packet |
 | upload-photo | Accept a photo (JPEG/PNG/WebP, ≤5 MB, no EXIF), store privately pending review |
 | ticket-action | Resident confirmations, reporter "submitted to county", reporter edits |

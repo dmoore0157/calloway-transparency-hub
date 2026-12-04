@@ -52,6 +52,7 @@ export function Shell() {
           <Lockup />
           <nav className="desktop-nav" aria-label="Primary">
             {DOORS.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}>{d.label}</NavLink>)}
+            <NavLink to="/brief" className={({ isActive }) => (isActive ? 'active' : '')}>News</NavLink>
             <NavLink to="/feedback" className={({ isActive }) => (isActive ? 'active' : '')}>Feedback</NavLink>
             {signedIn && <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>Admin</NavLink>}
           </nav>
@@ -65,6 +66,7 @@ export function Shell() {
         {menu && (
           <div className="container mobile-menu">
             {DOORS.map((d) => <Link key={d.to} to={d.to}><d.icon size={18} /> <span><strong>{d.label}</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>{d.blurb}</span></span></Link>)}
+            <Link to="/brief"><FolderOpen size={18} /> <span><strong>News</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Weather, reporting, and the weekly brief</span></span></Link>
             <Link to="/ask"><Sparkles size={18} /> <span><strong>Ask the records</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Questions answered from the public record, with sources</span></span></Link>
             <Link to="/feedback"><MessageSquarePlus size={18} /> <span><strong>Feedback</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Suggest an improvement or report an error</span></span></Link>
             <Link to="/records/about"><FolderOpen size={18} /> <span><strong>About this hub</strong></span></Link>

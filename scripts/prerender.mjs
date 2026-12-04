@@ -9,6 +9,8 @@ const base = (html.match(/<script type="module" crossorigin src="([^"]+)\/assets
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const audits = read('data/audits.json').audits, elections = read('data/elections.json').elections, offices = read('data/officials.json').offices, meetings = read('data/meetings.json').meetings, motions = read('data/motions.json').motions, members = read('data/members.json').members, lines = read('data/budget/fy2027.json').lines;
 const routes = [
+  ['brief', 'The Calloway Brief', 'Recent civic reporting from local newsrooms, with original sources and a searchable older archive.'],
+  ['brief/newsletter', 'Get the Calloway Brief', 'Sign up for a sourced weekly email about Calloway County.'],
   ['money', 'County Budget', 'Where Calloway County money comes from and where it goes, FY2018 to FY2027.'],
   ['money/sources', 'Where the money comes from', 'Calloway County General Fund revenue by source.'],
   ['money/where-it-goes', 'Where the money goes', 'Calloway County spending by category, with a follow-your-dollar calculator.'],

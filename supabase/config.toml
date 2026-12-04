@@ -1,0 +1,10 @@
+project_id = "ccvfdtgjwwjfrzcvocom"
+
+[functions.brief-weather]
+verify_jwt = false
+
+[functions.brief-subscribe]
+verify_jwt = false
+
+[functions.brief-admin]
+verify_jwt = false

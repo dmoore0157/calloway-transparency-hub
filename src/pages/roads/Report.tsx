@@ -4,7 +4,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { Map as MLMap } from 'maplibre-gl';
 import exifr from 'exifr';
 import { Camera, Copy, Check, ExternalLink, MapPin, Phone, Crosshair } from 'lucide-react';
-import { useMap, COUNTY_CENTER } from '../../components/MapView';
+import { useMap, setRoadHighlight, COUNTY_CENTER } from '../../components/MapView';
 import { backendReady, callFn } from '../../lib/supabase';
 import { deviceToken, recall, remember } from '../../lib/device';
 import { api, type Ticket } from '../../lib/api';
@@ -52,29 +52,25 @@ export default function Report() {
   const placeRef = useRef(place); placeRef.current = place; // the marker's drag handler is registered once and always calls the latest place()
 
   /** Draws (or clears) the chosen road under the map's labels and fits the view to it. */
-  const drawRoad = (m: MLMap, r: Road | null) => {
-    const src = m.getSource('road-highlight') as maplibregl.GeoJSONSource | undefined;
-    const fc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: r ? [roadGeoJSON(r)] : [] };
-    if (src) src.setData(fc);
-    else {
-      const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-      m.addSource('road-highlight', { type: 'geojson', data: fc });
-      m.addLayer({ id: 'road-highlight-casing', type: 'line', source: 'road-highlight', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#13304E', 'line-width': 9, 'line-opacity': 0.55 } }, firstSymbol);
-      m.addLayer({ id: 'road-highlight-line', type: 'line', source: 'road-highlight', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FCBA45', 'line-width': 5 } }, firstSymbol);
-    }
-    if (r) m.fitBounds(roadBounds(r), { padding: 48, maxZoom: 16, duration: 700 });
-  };
-  const selectRoad = (r: Road | null) => {
+  const drawRoad = (m: MLMap, r: Road | null, fit = true) => setRoadHighlight(m, r ? roadGeoJSON(r) : null, r && fit ? { fit: true, bounds: roadBounds(r) } : {});
+  const selectRoad = (r: Road | null, opts: { fit?: boolean } = {}) => {
     const prev = roadRef.current;
     roadRef.current = r; setRoad(r); setPinOnRoad(false); setApprox(false);
     if (!r && prev && maintainer === prev.maintainer) setMaintainer('unknown'); // the chip came from the road just cleared
     if (r) { setRoadName(r.name); roadFrom.current = 'search'; if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); }
     else if (roadFrom.current === 'search') { setRoadName(''); roadFrom.current = ''; }
     const m = map.current;
-    if (m && m.isStyleLoaded()) drawRoad(m, r); else pendingRoad.current = r;
+    if (m && m.isStyleLoaded()) drawRoad(m, r, opts.fit !== false); else pendingRoad.current = r;
     if (r && pos) { // an earlier pin: keep it only if it is on this road
       if (nearestOnRoad(r, pos).distance <= SNAP_M) place(pos); else { marker.current?.remove(); marker.current = null; setPos(null); setNearby([]); if (locAuto.current) { setLocText(''); locAuto.current = false; } }
     }
+  };
+  /** An address or a landmark from the finder: the pin goes there, and the "describe the spot" box gets its label. */
+  const pickPlace = (p: { label: string; lng: number; lat: number; road?: Road }) => {
+    if (p.road) selectRoad(p.road, { fit: false }); // a house number on a listed road: the road is chosen, the pin lands on it
+    place([p.lng, p.lat]);
+    setLocText(p.label); locAuto.current = true;
+    const m = map.current; if (m) m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 16), duration: 600 });
   };
   // Deep link: /roads/report?road=doores-trail preselects the road (used by ticket pages and site search).
   useEffect(() => { const id = params.get('road'); if (id) roadById(id).then((r) => { if (r) selectRoad(r); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -106,7 +102,7 @@ export default function Report() {
   const mapHint = road
     ? pos ? (approx ? <>The pin sits at the middle of <strong>{road.name}</strong>. Describe the exact spot below so a crew can find it.</> : pinOnRoad ? <>Pin is on <strong>{road.name}</strong>. Drag it along the road to the exact spot.</> : <>The pin is not on {road.name}. Drag it onto the amber line, or leave it here if the problem is on another road and check the road name below.</>)
       : <>Now tap the spot on <strong>{road.name}</strong> where the problem is. Drag the pin to adjust.</>
-    : <>Find the road above, or tap the map, use the location button, or add a photo taken at the spot and we'll read its location. Drag the pin to adjust.</>;
+    : <>Find the road, address or a nearby landmark above, or tap the map, use the location button, or add a photo taken at the spot and we'll read its location. Drag the pin to adjust.</>;
   return (<>
     {step < 4 && <>
       <div className="steps">{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'done' : ''} />)}</div>
@@ -114,7 +110,7 @@ export default function Report() {
     </>}
     <div style={{ display: step === 0 ? 'block' : 'none' }}>
       <h2>1. Where is the problem?</h2>
-      <RoadSearch selected={road} onSelect={selectRoad} onClear={() => selectRoad(null)} />
+      <RoadSearch selected={road} onSelect={(r) => selectRoad(r)} onClear={() => selectRoad(null)} onPlace={pickPlace} />
       <p className="small muted map-hint" aria-live="polite"><MapPin size={14} aria-hidden="true" /><span>{mapHint}</span></p>
       <div ref={mapEl} className="map" role="region" aria-label="Pick the location" />
       {road && !pos && <p className="small" style={{ marginTop: 8 }}><button type="button" className="btn small" onClick={() => place(roadMidpoint(road), { approximate: true })}><Crosshair size={13} aria-hidden="true" /> I can't point to it on the map: put the pin at the middle of {road.name} and I'll describe the spot</button></p>}
@@ -185,9 +181,11 @@ async function resize(file: File, max = 1600): Promise<File> {
   return new File([blob], 'photo.jpg', { type: 'image/jpeg' }); // canvas re-encode drops EXIF (and GPS) on the device
 }
 
-async function reverseGeocode(ll: [number, number]): Promise<{ road: string; display: string; maintainer: string } | null> {
+type Reverse = { road: string; display: string; maintainer: string; town?: string; source?: 'kytc' | 'geocoder'; road_slug?: string | null; ref?: string | null };
+/** The road under a point: name and maintainer from the state's road data when the backend has it, else a geocoder's guess. */
+async function reverseGeocode(ll: [number, number]): Promise<Reverse | null> {
   try {
-    const r = await callFn<{ road: string; display: string; maintainer: string }>('geocode', { lat: ll[1], lng: ll[0] });
+    const r = await callFn<Reverse>('geocode', { lat: ll[1], lng: ll[0] });
     return r;
   } catch { return null; }
 }

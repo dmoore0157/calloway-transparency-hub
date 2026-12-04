@@ -1,12 +1,16 @@
-// Road search for the "Report a road problem" page: a lazily loaded list of Calloway County roads (data/roads.json,
-// built by scripts/build-roads.mjs from OpenStreetMap) indexed with MiniSearch, plus the geometry helpers the map needs.
+// Road search for the roads pages: a lazily loaded list of Calloway County roads (data/roads.json, built by
+// scripts/build-roads.mjs from the state's KYTC and 911 road data) indexed with MiniSearch, house-number lookup along a
+// road's address ranges, and the geometry helpers the maps need.
 import MiniSearch from 'minisearch';
 
 export type Road = {
   id: string; name: string; maintainer: string; /** total length in metres */ len: number;
   /** MultiLineString as [lng, lat] arrays, simplified for display */ geom: [number, number][][];
-  aliases?: string[]; /** state or US route, e.g. "KY 121" */ ref?: string; town?: string;
+  aliases?: string[]; /** state or US route, e.g. "KY 121" */ ref?: string; /** incorporated city, else the 911 community */ town?: string;
+  /** house-number range of each piece of `geom` ([from, to] in drawing order), where the 911 data has one */ rng?: ([number, number] | null)[];
 };
+/** A house number on a listed road, placed along the piece whose address range holds it. */
+export type AddressHit = { road: Road; number: number; point: [number, number]; label: string };
 export type RoadsFile = { built: string; source: string; license: string; attribution: string; county: string; roads: Road[] };
 
 // Keep in step with normalizeRoadName in scripts/build-roads.mjs (scripts/test-roads.mjs checks a few pairs).
@@ -49,6 +53,34 @@ export async function searchRoads(query: string, limit = 6): Promise<Road[]> {
   return scored.sort((a, b) => b.score - a.score).slice(0, limit).map((s) => s.r);
 }
 
+/** "1204 Doores Trl" -> { number: 1204, street: "Doores Trl" }; null when the text does not start with a house number. */
+export function parseAddress(q: string): { number: number; street: string } | null {
+  const m = /^\s*(\d{1,6})\s+([a-z].*)$/i.exec(q);
+  if (!m) return null;
+  const street = m[2].trim().replace(/,.*$/, '');
+  if (!/[a-z]{2}/i.test(street) || /^(north|south|east|west|n|s|e|w|bypass|byp|hwy|highway|ky|us)$/i.test(street)) return null; // "94 east" is a route, not a house
+  return { number: Number(m[1]), street };
+}
+/** Where a house number falls on a road, by linear interpolation along the piece whose range holds it. */
+export function locateAddress(r: Road, n: number): [number, number] | null {
+  if (!r.rng) return null;
+  let best: { i: number; span: number } | null = null;
+  r.rng.forEach((rg, i) => { if (!rg) return; const lo = Math.min(rg[0], rg[1]), hi = Math.max(rg[0], rg[1]); if (n >= lo && n <= hi && (!best || hi - lo < best.span)) best = { i, span: hi - lo }; });
+  if (!best) return null;
+  const { i } = best as { i: number; span: number }; const [from, to] = r.rng[i]!; const line = r.geom[i];
+  if (!line || line.length < 2) return null;
+  return pointAlong(line, from === to ? 0.5 : Math.max(0, Math.min(1, (n - from) / (to - from))));
+}
+/** Roads whose address ranges contain the number typed ("1204 doores trl"), nearest-named first. */
+export async function searchAddresses(query: string, limit = 3): Promise<AddressHit[]> {
+  const a = parseAddress(query);
+  if (!a) return [];
+  const roads = await searchRoads(a.street, 4);
+  const out: AddressHit[] = [];
+  for (const road of roads) { const point = locateAddress(road, a.number); if (point) out.push({ road, number: a.number, point, label: `${a.number} ${road.name}` }); }
+  return out.slice(0, limit);
+}
+
 export async function roadById(id: string): Promise<Road | null> { const { byId } = await loadRoads(); return byId.get(id) ?? null; }
 
 // ---- geometry (lng/lat) ---------------------------------------------------------------------------------------------
@@ -76,17 +108,28 @@ export function nearestOnRoad(r: Road, p: [number, number]): { point: [number, n
   return { point: best, distance: bestD };
 }
 
-/** The point halfway along the road's longest piece: where the pin goes when someone cannot place it themselves. */
-export function roadMidpoint(r: Road): [number, number] {
-  const line = r.geom.slice().sort((a, b) => lengthM(b) - lengthM(a))[0];
-  const half = lengthM(line) / 2; let run = 0;
+/** The point a fraction `t` (0..1) of the way along a line, by length. */
+export function pointAlong(line: [number, number][], t: number): [number, number] {
+  const want = lengthM(line) * t; let run = 0;
   for (let i = 1; i < line.length; i++) {
     const seg = distanceM(line[i - 1], line[i]);
-    if (run + seg >= half) { const t = seg ? (half - run) / seg : 0; return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]; }
+    if (run + seg >= want) { const u = seg ? (want - run) / seg : 0; return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * u, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * u]; }
     run += seg;
   }
   return line[line.length - 1];
 }
+/** The point halfway along the road's longest piece: where the pin goes when someone cannot place it themselves. */
+export function roadMidpoint(r: Road): [number, number] { return pointAlong(r.geom.slice().sort((a, b) => lengthM(b) - lengthM(a))[0], 0.5); }
+/** True when a point lies within `m` metres of the road's drawn line. */
+export const onRoad = (r: Road, p: [number, number], m = 60) => nearestOnRoad(r, p).distance <= m;
 const lengthM = (line: [number, number][]) => { let m = 0; for (let i = 1; i < line.length; i++) m += distanceM(line[i - 1], line[i]); return m; };
 
 export const roadGeoJSON = (r: Road): GeoJSON.Feature<GeoJSON.MultiLineString> => ({ type: 'Feature', properties: { id: r.id, name: r.name }, geometry: { type: 'MultiLineString', coordinates: r.geom } });
+
+/** Whether a ticket belongs to a road: its pin is on the road, or the road name a resident typed is this road (or an alias). */
+export function ticketOnRoad(r: Road, p: [number, number], name?: string | null, m = 60): boolean {
+  if (onRoad(r, p, m)) return true;
+  if (!name) return false;
+  const n = normalizeRoadName(name);
+  return n.length > 0 && (n === normalizeRoadName(r.name) || (r.aliases ?? []).some((a) => normalizeRoadName(a) === n));
+}

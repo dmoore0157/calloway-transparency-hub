@@ -10,12 +10,16 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 | ticket-action | Resident confirmations, reporter "submitted to county", reporter edits |
 | feedback | Ideas, votes, data-error flags, contact messages, official responses |
 | admin-action | Editor actions: photo moderation, ticket status, ideas, flags, commitments, ratings, publish |
-| geocode | Cached reverse geocoding (Nominatim) with a county/state/city maintainer guess |
+| geocode | `{lat,lng}`: the road under a pin from `hub.roads` (the state's road data; Photon/Nominatim only add an address line). `{q}`: places and addresses in Calloway County (Photon, then Nominatim) for the road finder's fallback. Both cached in `hub.geocode_cache`, 300 lookups per IP per day |
 
 Secrets (set in the Supabase dashboard, Edge Functions → Secrets): `TURNSTILE_SECRET` (optional captcha),
 `RESEND_API_KEY` + `EMAIL_FROM` (optional email), `ADMIN_EMAIL` (flag notifications), `SITE_URL`,
 `GITHUB_DISPATCH_TOKEN` + `GITHUB_REPO` (Publish button), `TOKEN_HASH_SALT`, `ALLOWED_ORIGIN`.
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically.
+
+Road list in the database: migration `0009_roads_from_state_data.sql` adds `hub.refresh_roads(url)`, which loads the
+published `data/roads.json` into `hub.roads` and re-snaps every ticket. Run `select * from hub.refresh_roads();` as the
+owner after each road-list deploy (or pass a branch's raw GitHub URL to load before the deploy).
 
 ## ask (Ask the records)
 

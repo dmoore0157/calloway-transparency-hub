@@ -45,8 +45,11 @@ Edit the files in `data/` (or regenerate them), run `node scripts/check-data.mjs
 New meetings: transcribe the minutes PDF into the scratch JSON shape used by `scripts/merge-minutes.mjs`, run it, then load the
 same rows into Supabase with the `public.load_minutes` function (grant it to a role only for the load, then revoke).
 The repository history is the public change log for every number on the site.
-Roads: `npm run roads` rebuilds `data/roads.json` (the county road list the report form searches) from OpenStreetMap through
-Overpass; `npm run test:roads` checks spelling tolerance and ranking offline (also run in CI). See `docs/ROAD_SEARCH_PLAN.md`.
+Roads: `npm run roads` rebuilds `data/roads.json` (the county road list the report form, the map and the list search) from
+the Kentucky Transportation Cabinet's "All Roads in Kentucky" (maintainer, routes; CC0) joined to the Kentucky 911 road
+centerlines (names, address ranges, city limits). After the deploy, run `select * from hub.refresh_roads()` in Supabase so
+tickets snap to the same list. `npm run test:roads` checks spelling tolerance, ranking, addresses and the data offline (also
+run in CI); `node scripts/arcgis-describe.mjs <layer url>` prints an ArcGIS layer's fields. See `docs/ROAD_SEARCH_PLAN.md`.
 
 ## Documents
 

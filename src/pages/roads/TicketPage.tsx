@@ -11,6 +11,7 @@ import { FlagButton } from '../../components/FlagButton';
 import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL, COUNTY } from './labels';
 import { members } from '../../lib/data';
 import { dateLong, relTime } from '../../lib/format';
+import { normalizeRoadName, searchRoads, ticketOnRoad, type Road } from '../../lib/roads';
 
 export default function TicketPage() {
   const { id = '' } = useParams();
@@ -22,6 +23,8 @@ export default function TicketPage() {
   const [note, setNote] = useState(''); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
   const confirm = async (kind: 'still_issue' | 'fixed') => { setBusy(true); try { await callFn('ticket-action', { action: 'confirm', ticket_id: id, kind, note: note || undefined, device_token: deviceToken() }); setMsg(kind === 'fixed' ? 'Thanks. Two independent "fixed" confirmations (or one from the reporter) mark it fixed.' : 'Thanks. Noted as still an issue.'); setNote(''); reload(); reloadEvents(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } };
   const secret = recall<Record<string, string>>('secrets', {})[id];
+  // The listed road this ticket is on (by pin, or by the name the reporter typed), for "report another" and "all tickets here" links.
+  const { data: road } = useAsync<Road | null>(async () => { if (!t) return null; const hits = await searchRoads(t.road_name ?? '', 3); return hits.find((r) => ticketOnRoad(r, [t.lng, t.lat], t.road_name) || (t.road_name && normalizeRoadName(r.name) === normalizeRoadName(t.road_name))) ?? null; }, [t?.id], null);
   if (loading) return <p className="muted">Loading…</p>;
   if (!t) return <Empty>No ticket {id}. <Link to="/roads">Back to the map</Link></Empty>;
   const mag = members.find((m) => m.district === t.district_id);
@@ -42,7 +45,11 @@ export default function TicketPage() {
           {t.duplicate_of && <div style={{ padding: '6px 0' }}>Duplicate of <Link to={`/roads/tickets/${t.duplicate_of}`}>{t.duplicate_of}</Link></div>}
         </div>
       </div>
-      <div className="row" style={{ marginTop: 10 }}><FlagButton table="tickets" id={t.id} label="Report a problem with this ticket" />{secret && <span className="badge ok">You reported this</span>}</div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <Link className="btn small" to={road ? `/roads/report?road=${encodeURIComponent(road.id)}` : '/roads/report'}>Report another problem{road ? ` on ${road.name}` : ''}</Link>
+        {road && <Link className="btn small" to={`/roads?road=${encodeURIComponent(road.id)}`}>All requests on {road.name}</Link>}
+        <FlagButton table="tickets" id={t.id} label="Report a problem with this ticket" />{secret && <span className="badge ok">You reported this</span>}
+      </div>
     </div>
     <Section title={`Photos (${photos.length})`} />
     {photos.length === 0 ? <div className="card small muted">No approved photos yet. {t.photo_count === 0 && 'Photos submitted with a report appear after review.'}</div> : <div className="photo-grid">{photos.map((p) => <a key={p.id} href={publicPhotoUrl(p.public_path)} target="_blank" rel="noopener noreferrer"><img src={publicPhotoUrl(p.public_path)} alt={p.caption ?? 'Resident-submitted photo'} loading="lazy" /><div className="tiny muted">{p.taken_at ? dateLong(p.taken_at.slice(0, 10)) : relTime(p.created_at)} · resident-submitted</div></a>)}</div>}

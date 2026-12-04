@@ -7,6 +7,7 @@ import { Camera, Copy, Check, ExternalLink, MapPin, Phone, Crosshair } from 'luc
 import { useMap, setRoadHighlight, COUNTY_CENTER } from '../../components/MapView';
 import { backendReady, callFn } from '../../lib/supabase';
 import { deviceToken, recall, remember } from '../../lib/device';
+import { resizePhoto, uploadPhoto } from '../../lib/photos';
 import { api, type Ticket } from '../../lib/api';
 import { nearestOnRoad, roadBounds, roadById, roadGeoJSON, roadMidpoint, type Road } from '../../lib/roads';
 import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL, COUNTY } from './labels';
@@ -15,7 +16,7 @@ import { members } from '../../lib/data';
 import { Empty } from '../../components/ui';
 
 type Photo = { id?: string; file: File; url: string; uploading: boolean; error?: string };
-type Handoff = { form_url: string; fields: { label: string; value: string }[]; clipboard_text: string; mailto: string };
+type Handoff = { form_url: string; fields: { label: string; value: string }[]; clipboard_text: string; mailto: string; sent_to_county?: boolean };
 type Result = { id: string; reporter_secret: string; status: string; maintainer: string; district: { id: number | null; magistrate: string | null }; handoff: Handoff; possible_duplicates: Ticket[] };
 
 /** A tap this close to the chosen road (in metres) lands the pin on the road itself. */
@@ -80,10 +81,10 @@ export default function Report() {
     if (!files) return;
     for (const f of Array.from(files).slice(0, 4 - photos.length)) {
       try { const gps = await exifr.gps(f).catch(() => null); if (gps && !pos && gps.latitude) place([gps.longitude, gps.latitude]); } catch { /* ignore */ }
-      const resized = await resize(f); const url = URL.createObjectURL(resized);
+      const resized = await resizePhoto(f); const url = URL.createObjectURL(resized);
       const p: Photo = { file: resized, url, uploading: true };
       setPhotos((ps) => [...ps, p]);
-      try { const fd = new FormData(); fd.append('file', resized, 'photo.jpg'); fd.append('device_token', deviceToken()); const r = await callFn<{ photo_id: string }>('upload-photo', fd); setPhotos((ps) => ps.map((x) => (x.url === url ? { ...x, id: r.photo_id, uploading: false } : x))); }
+      try { const id = await uploadPhoto(resized); setPhotos((ps) => ps.map((x) => (x.url === url ? { ...x, id, uploading: false } : x))); }
       catch (e) { setPhotos((ps) => ps.map((x) => (x.url === url ? { ...x, uploading: false, error: (e as Error).message } : x))); }
     }
   };
@@ -147,7 +148,7 @@ export default function Report() {
     {step === 3 && <>
       <h2>4. Review and post</h2>
       <div className="card"><div className="row between"><strong>{CATEGORY_LABEL[category]}</strong><span className="badge warn">{SEVERITY.find((s) => s.key === severity)?.label}</span></div><p className="small" style={{ margin: '6px 0' }}><MapPin size={13} /> {locText}{roadName && ` · ${roadName}`} · {MAINTAINER_LABEL[maintainer]}{approx && ' · pin placed at the middle of the road'}</p><p style={{ whiteSpace: 'pre-wrap' }}>{description}</p><p className="small muted" style={{ margin: 0 }}>{photos.filter((p) => p.id).length} photo(s) attached · reported by {contact.first_name} (name not shown publicly)</p></div>
-      <p className="small muted" style={{ marginTop: 8 }}>Posting creates a public ticket. Next you'll get the county's form pre-filled so it reaches the Road Department too.</p>
+      <p className="small muted" style={{ marginTop: 8 }}>Posting creates a public ticket and sends it to the Road Department. If the county is not yet taking reports from the hub directly, you'll get its form pre-filled to paste.</p>
       {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
     </>}
     {step < 4 && <div className="row between" style={{ marginTop: 14 }}>{step > 0 ? <button className="btn" onClick={() => setStep(step - 1)}>Back</button> : <span />}{step < 3 ? <button className="btn primary" disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</button> : <button className="btn primary" disabled={busy} onClick={submit}>{busy ? 'Posting…' : 'Post and get the county form'}</button>}</div>}
@@ -160,25 +161,23 @@ function Handoff({ result }: { result: Result }) {
   const copy = async (k: string, text: string) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(null), 1500); } catch { /* ignore */ } };
   const mark = async () => { try { await callFn('ticket-action', { action: 'submitted', ticket_id: result.id, reporter_secret: result.reporter_secret, county_reference: ref || undefined }); setSubmitted(true); } catch (e) { alert((e as Error).message); } };
   const secrets = recall<Record<string, string>>('secrets', {}); if (!secrets[result.id]) { secrets[result.id] = result.reporter_secret; remember('secrets', secrets); }
+  const sent = Boolean(result.handoff.sent_to_county);
   return (<>
-    <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}><h2>Posted: <Link to={`/roads/tickets/${result.id}`}>{result.id}</Link></h2><p>It's on the public map now. Photos appear after a quick review. Your tracking page: <Link to={`/roads/tickets/${result.id}`}>{window.location.origin}{import.meta.env.BASE_URL}roads/tickets/{result.id}</Link></p>{result.possible_duplicates?.length > 0 && <p className="small">Similar nearby: {result.possible_duplicates.map((d) => <Link key={d.id} to={`/roads/tickets/${d.id}`}>{d.id} </Link>)}</p>}</div>
-    <div className="card" style={{ marginTop: 12 }}>
+    <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}><h2>Posted: <Link to={`/roads/tickets/${result.id}`}>{result.id}</Link></h2><p>It's on the public map now{sent && ' and has been emailed to the Road Department on your behalf'}. Photos appear after a quick review. Your tracking page: <Link to={`/roads/tickets/${result.id}`}>{window.location.origin}{import.meta.env.BASE_URL}roads/tickets/{result.id}</Link></p>{result.possible_duplicates?.length > 0 && <p className="small">Similar nearby: {result.possible_duplicates.map((d) => <Link key={d.id} to={`/roads/tickets/${d.id}`}>{d.id} </Link>)}</p>}</div>
+    {sent ? <div className="card" style={{ marginTop: 12 }}>
+      <h3>Sent to the county</h3>
+      <p className="small">This is what the Road Department received. You were copied on the email, and a reply from the county goes straight to you. Nothing more to do; you can <Link to={`/roads/tickets/${result.id}`}>add photos on the ticket page</Link> at any time.</p>
+      <table className="data"><tbody>{result.handoff.fields.map((f) => <tr key={f.label}><td className="small muted" style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td></tr>)}</tbody></table>
+      <p className="small muted" style={{ marginTop: 10 }}><Phone size={12} /> Prefer to call? Road Department {COUNTY.road_dept_phone}, {COUNTY.hours}. Mention ticket {result.id}. The county's <a href={result.handoff.form_url} target="_blank" rel="noopener noreferrer">web form</a> is still there if you would rather send it yourself.</p>
+    </div> : <div className="card" style={{ marginTop: 12 }}>
       <h3>Now send it to the county (about 30 seconds)</h3>
       <p className="small">The county's form can't be submitted for you, so here is everything it asks for, in its order. Copy all, open the form, paste field by field, and tick the box when done.</p>
       <div className="row" style={{ marginBottom: 10 }}><button className="btn primary" onClick={() => copy('all', result.handoff.clipboard_text)}>{copied === 'all' ? <Check size={14} /> : <Copy size={14} />} Copy all fields</button><a className="btn brand" href={result.handoff.form_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open the county form</a><a className="btn" href={result.handoff.mailto}>Email it instead</a></div>
       <table className="data"><tbody>{result.handoff.fields.map((f) => <tr key={f.label}><td className="small muted" style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td><td style={{ width: 40 }}><button className="btn small" onClick={() => copy(f.label, f.value)} aria-label={`Copy ${f.label}`}>{copied === f.label ? <Check size={12} /> : <Copy size={12} />}</button></td></tr>)}</tbody></table>
       <div className="notice" style={{ marginTop: 12 }}>{submitted ? <strong>Marked as sent to the county. Thank you.</strong> : <div className="row"><label className="small" style={{ flex: 1 }}>Confirmation number from the county, if any<input className="input" value={ref} onChange={(e) => setRef(e.target.value)} /></label><button className="btn primary" onClick={mark}>I submitted it to the county</button></div>}</div>
       <p className="small muted" style={{ marginTop: 10 }}><Phone size={12} /> Prefer to call? Road Department {COUNTY.road_dept_phone}, {COUNTY.hours}. Mention ticket {result.id}.</p>
-    </div>
+    </div>}
   </>);
-}
-
-async function resize(file: File, max = 1600): Promise<File> {
-  const bmp = await createImageBitmap(file).catch(() => null); if (!bmp) return file;
-  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  const blob: Blob = await new Promise((res) => c.toBlob((b) => res(b!), 'image/jpeg', 0.85));
-  return new File([blob], 'photo.jpg', { type: 'image/jpeg' }); // canvas re-encode drops EXIF (and GPS) on the device
 }
 
 type Reverse = { road: string; display: string; maintainer: string; town?: string; source?: 'kytc' | 'geocoder'; road_slug?: string | null; ref?: string | null };

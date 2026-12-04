@@ -52,9 +52,10 @@ export const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim()
 export const hasUrl = (s: string) => /https?:\/\/|www\./i.test(s);
 export const FLAGGED = /\b(fuck|shit|bitch|nigg|fag|retard)/i;
 
-export async function sendEmail(to: string, subject: string, text: string) {
+export async function sendEmail(to: string, subject: string, text: string, opts: { replyTo?: string; cc?: string } = {}) {
   const key = Deno.env.get('RESEND_API_KEY'); const from = Deno.env.get('EMAIL_FROM');
   if (!key || !from || !to) return false;
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to, subject, text }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to, subject, text, reply_to: opts.replyTo || undefined, cc: opts.cc || undefined }) });
+  if (!r.ok) console.error('email to', to.replace(/^.*@/, '…@'), 'failed:', r.status);
   return r.ok;
 }

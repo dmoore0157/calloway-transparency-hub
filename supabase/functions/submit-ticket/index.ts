@@ -6,6 +6,10 @@ const SEVERITIES: Record<string, string> = { emergency: 'Emergency (e.g., downed
 const MAINTAINERS = ['county', 'state', 'city_murray', 'private', 'unknown'];
 const MAGISTRATES: Record<number, string> = { 1: 'District 1 - Ricky Stewart', 2: 'District 2 - Larry Crutcher', 3: 'District 3 - Don Cherry', 4: 'District 4 - Paul Rister' };
 const FORM_URL = 'https://callowaycountyky.gov/calloway-county-road-concern/';
+// Set ROAD_DEPT_EMAIL (Edge Function secret) once the Road Department agrees to take reports by email: every ticket is
+// then sent to the county at once on the resident's behalf, with the resident on reply-to and copy. Unset, the resident
+// gets the county's web form pre-filled to paste (it carries Google reCAPTCHA, so the hub cannot submit it for them).
+const ROAD_DEPT_EMAIL = Deno.env.get('ROAD_DEPT_EMAIL') ?? '';
 const SITE = Deno.env.get('SITE_URL') ?? 'https://dmoore0157.github.io/calloway-transparency-hub';
 // Calloway County bounding box with a margin
 const inCounty = (lat: number, lng: number) => lat > 36.40 && lat < 36.85 && lng > -88.60 && lng < -87.90;
@@ -54,6 +58,16 @@ Deno.serve(async (req) => {
   ];
   const clipboard_text = fields.map((f) => `${f.label}: ${f.value}`).join('\n');
   const mailto = `mailto:?subject=${encodeURIComponent(`Road concern ${t.id}: ${location_text}`)}&body=${encodeURIComponent(clipboard_text)}`;
-  if (contact.email_opt_in) await sendEmail(contact.email, `Your road report ${t.id} is posted`, `Thank you for reporting a road problem through the Calloway County Transparency Hub.\n\nTrack it: ${SITE}/roads/tickets/${t.id}\n\nTo send it to the county, open ${FORM_URL} and paste these fields:\n\n${clipboard_text}\n\nRoad Department: (270) 753-4846, Mon–Fri 7:00–3:30. Emergencies: 911.`);
-  return json({ id: t.id, reporter_secret: secret, status: t.status, maintainer: t.maintainer, district: { id: t.district_id, magistrate: t.district_id ? MAGISTRATES[t.district_id as number].split(' - ')[1] : null }, handoff: { form_url: FORM_URL, fields, clipboard_text, mailto }, possible_duplicates: dups });
+  let sentToCounty = false;
+  if (ROAD_DEPT_EMAIL) {
+    const body = `Road concern reported through the Calloway County Transparency Hub by ${contact.first_name} ${contact.last_name} (reply to this email to reach them).\n\n${clipboard_text}\n\nPublic ticket with map and photos: ${SITE}/roads/tickets/${t.id}${photoIds.length ? ` (${photoIds.length} photo${photoIds.length > 1 ? 's' : ''} attached, shown once reviewed)` : ''}`;
+    sentToCounty = await sendEmail(ROAD_DEPT_EMAIL, `Road concern ${t.id}: ${location_text}`, body, { replyTo: contact.email, cc: contact.email_opt_in ? contact.email : undefined });
+    if (sentToCounty) {
+      await hub(sb).from('tickets').update({ submitted_to_county_at: new Date().toISOString() }).eq('id', t.id);
+      await hub(sb).rpc('set_ticket_status', { p_ticket: t.id, p_status: 'submitted_to_county', p_actor: 'system', p_note: 'Emailed to the Road Department' }).then(() => {}, () => {});
+      await hub(sb).from('ticket_events').insert({ ticket_id: t.id, actor: 'system', kind: 'submitted', note: "Emailed to the Road Department on the reporter's behalf" });
+    }
+  }
+  if (contact.email_opt_in) await sendEmail(contact.email, `Your road report ${t.id} is posted`, `Thank you for reporting a road problem through the Calloway County Transparency Hub.\n\nTrack it: ${SITE}/roads/tickets/${t.id}\n\n${sentToCounty ? 'It has been sent to the Road Department on your behalf; you were copied on that email.' : `To send it to the county, open ${FORM_URL} and paste these fields:\n\n${clipboard_text}`}\n\nRoad Department: (270) 753-4846, Mon–Fri 7:00–3:30. Emergencies: 911.`);
+  return json({ id: t.id, reporter_secret: secret, status: sentToCounty ? 'submitted_to_county' : t.status, maintainer: t.maintainer, district: { id: t.district_id, magistrate: t.district_id ? MAGISTRATES[t.district_id as number].split(' - ')[1] : null }, handoff: { form_url: FORM_URL, fields, clipboard_text, mailto, sent_to_county: sentToCounty }, possible_duplicates: dups });
 });

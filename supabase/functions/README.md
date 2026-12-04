@@ -14,7 +14,10 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 
 Secrets (set in the Supabase dashboard, Edge Functions → Secrets): `TURNSTILE_SECRET` (optional captcha),
 `RESEND_API_KEY` + `EMAIL_FROM` (optional email), `ADMIN_EMAIL` (flag notifications), `SITE_URL`,
-`GITHUB_DISPATCH_TOKEN` + `GITHUB_REPO` (Publish button), `TOKEN_HASH_SALT`, `ALLOWED_ORIGIN`.
+`GITHUB_DISPATCH_TOKEN` + `GITHUB_REPO` (Publish button), `TOKEN_HASH_SALT`, `ALLOWED_ORIGIN`, `ROAD_DEPT_EMAIL` (optional: once the
+Road Department agrees to take reports by email, every new ticket is emailed there at once on the resident's behalf, reply-to and
+copy to the resident, and the ticket is marked submitted; needs `RESEND_API_KEY` and `EMAIL_FROM`. Without it residents get the
+county's web form pre-filled to paste, because that form carries Google reCAPTCHA and the hub will not submit it for them).
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically.
 
 Road list in the database: migration `0009_roads_from_state_data.sql` adds `hub.refresh_roads(url)`, which loads the

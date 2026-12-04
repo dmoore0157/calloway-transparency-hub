@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { service, hub, json, fail, preflight, requireAdmin, audit, str, sha256 } from './common.ts';
+import { service, hub, json, fail, preflight, requireAdmin, audit, str, sha256, COUNTY_FORM_URL, MAGISTRATES, COUNTY_SEVERITIES, SITE_URL } from './common.ts';
 
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
@@ -26,6 +26,34 @@ Deno.serve(async (req) => {
     const { error } = await hub(sb).rpc('set_ticket_status', { p_ticket: id, p_status: to, p_actor: admin.role === 'county' ? 'county' : 'admin', p_note: note }); if (error) return fail('db', error.message, 500);
     if (to === 'closed_duplicate' && str(b.duplicate_of, 40)) await hub(sb).from('tickets').update({ duplicate_of: str(b.duplicate_of, 40) }).eq('id', id);
     await audit(sb, who, action, id, null, { to, note }); return json({ ok: true });
+  }
+  // The county's form, filled by the hub team. county_packet returns what the form asks for, in its field order; the Admin
+  // page carries it to the county's page in the URL fragment (never sent to their server) where the bookmarklet in
+  // public/county-fill.js types it in. A person checks it and presses Submit, then county_submitted records the hand-off.
+  if (action === 'county_packet') {
+    const id = str(b.ticket_id, 40);
+    const { data: t } = await hub(sb).from('tickets').select('id, status, severity, description, location_text, road_name, district_id, submitted_to_county_at').eq('id', id).maybeSingle(); if (!t) return fail('not_found', 'No ticket', 404);
+    const { data: c } = await hub(sb).from('ticket_contacts').select('first_name, last_name, phone, email, home_address, share_with_county').eq('ticket_id', id).maybeSingle();
+    const { data: pt } = await sb.from('tickets_public').select('lat, lng').eq('id', id).maybeSingle();
+    const gps = pt ? ` — GPS ${Number(pt.lat).toFixed(5)}, ${Number(pt.lng).toFixed(5)}` : '';
+    const shared = Boolean(c?.share_with_county);
+    const fields = {
+      first: shared ? c?.first_name ?? '' : '', last: shared ? c?.last_name ?? '' : '', address: shared ? c?.home_address ?? '' : '', phone: shared ? c?.phone ?? '' : '', email: shared ? c?.email ?? '' : '',
+      magistrate: t.district_id ? MAGISTRATES[t.district_id as number] : 'Unknown/Not Sure',
+      location: `${t.location_text}${t.road_name ? ` (${t.road_name})` : ''}${gps}. Public ticket ${t.id} with map and photos: ${SITE_URL}/roads/tickets/${t.id}`,
+      description: t.description, severity: COUNTY_SEVERITIES[t.severity as string] ?? 'Routine (e.g., potholes, grading requests)',
+    };
+    await audit(sb, who, action, id, null, { shared });
+    return json({ id: t.id, form_url: COUNTY_FORM_URL, shared, already_submitted: t.submitted_to_county_at, fields });
+  }
+  if (action === 'county_submitted') {
+    const id = str(b.ticket_id, 40); const ref = str(b.county_reference, 80) || null;
+    const { data: t } = await hub(sb).from('tickets').select('id, status').eq('id', id).maybeSingle(); if (!t) return fail('not_found', 'No ticket', 404);
+    const { error } = await hub(sb).from('tickets').update({ submitted_to_county_at: new Date().toISOString(), county_reference: ref }).eq('id', id); if (error) return fail('db', error.message, 500);
+    const note = `Submitted to the Road Department's web form by the hub team${ref ? ` (county reference ${ref})` : ''}`;
+    if (t.status === 'reported') await hub(sb).rpc('set_ticket_status', { p_ticket: id, p_status: 'submitted_to_county', p_actor: 'admin', p_note: note });
+    await hub(sb).from('ticket_events').insert({ ticket_id: id, actor: 'admin', kind: 'submitted', note });
+    await audit(sb, who, action, id, null, { county_reference: ref }); return json({ ok: true });
   }
   if (action === 'idea_update') {
     const id = Number(b.idea_id); const patch: Record<string, unknown> = {};

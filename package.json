@@ -12,7 +12,8 @@
     "check:theme": "node scripts/check-theme.mjs",
     "roads": "node scripts/build-roads.mjs",
     "test:roads": "node scripts/test-roads.mjs",
-    "brand": "node scripts/make-brand.cjs"
+    "brand": "node scripts/make-brand.cjs",
+    "test:county": "node scripts/test-county-fill.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",

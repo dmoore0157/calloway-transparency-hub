@@ -1,6 +1,12 @@
 # Report a road problem: find the road by name
 
-> **Status (Dec 4, 2026): proposed.** Nothing in this document is built yet. Section 7 lists the decisions to confirm.
+> **Status (Dec 4, 2026): phase 1 built** on the recommended defaults in section 7 (bundled road list, 60 m snap,
+> midpoint fallback; KYTC data left for phase 3). What shipped: `scripts/build-roads.mjs` and the committed
+> `data/roads.json` (OpenStreetMap via Overpass), `src/lib/roads.ts` (normalizing, MiniSearch index, geometry helpers),
+> `src/pages/roads/RoadSearch.tsx` (the combobox), the step 1 changes in `src/pages/roads/Report.tsx` (fly-to, amber
+> centerline, snap, prefilled name and maintainer, "Change road", the no-map fallback, `?road=` deep links), styles in
+> `src/theme.css`, and `scripts/test-roads.mjs` in CI. Phases 2 to 4 are still open. Two things learned while building
+> are in section 8.
 
 ## 1. The problem
 
@@ -155,3 +161,16 @@ Phase 1 alone fixes the reported problem. Phases 2 to 4 are independent of each 
    description so a crew can still find it. Alternative: keep the pin mandatory.
 4. **Phase B source.** KYTC open data if its government-level field is current for Calloway County, otherwise the
    KyGeoNet 911 centerlines. To verify once network access to those portals is available.
+
+## 8. Notes from building phase 1
+
+- **Overpass from a cloud container.** `overpass-api.de` resets connections from some cloud networks, so the script
+  tries `overpass.kumi.systems` and `overpass.private.coffee` after it. Public instances also go down for minutes at a
+  time with a database error, which is why the road list is committed rather than fetched at build time. `--save` keeps
+  the raw reply so the grouping can be reworked offline with `--from`.
+- **Road inventory codes.** OpenStreetMap carries the 911 system's codes for many county roads ("CR-1349", city streets
+  "CS-1265"), sometimes as the only name. The script uses a real name where one exists, keeps the code as a searchable
+  alias, and treats CR and CS codes as a maintainer signal alongside the Murray city limits.
+- **Routes versus streets.** US 641 runs along 12th Street and Main Street inside Murray. The list carries one entry
+  for the route (aliases: its street names) and one for each street (its route number only where most of the street is
+  the route), so "641", "12th st" and "main street" each find what the resident means.

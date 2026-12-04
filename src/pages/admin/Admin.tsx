@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { palette, tooltipStyle } from '../../lib/palette';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { Meta } from '../../components/Meta';
 import { supabase, backendReady, callFn } from '../../lib/supabase';
@@ -9,6 +9,7 @@ import { Empty, Section, StatusBadge, Stat } from '../../components/ui';
 import { useAsync } from '../../lib/useAsync';
 import { members, meetings, memberById } from '../../lib/data';
 import { relTime, dateShort } from '../../lib/format';
+import { bookmarklet, countyFormLink, type CountyPacket } from '../../lib/county';
 
 const hub = () => supabase().schema('hub');
 
@@ -68,21 +69,65 @@ export function AdminPhotos() {
 }
 
 export function AdminTickets() {
-  const { data, loading, reload } = useAsync(async () => (await hub().from('tickets').select('id,status,category,severity,location_text,road_name,district_id,created_at').order('created_at', { ascending: false }).limit(200)).data ?? [], [], [] as Record<string, unknown>[]);
+  const { data, loading, reload } = useAsync(async () => (await hub().from('tickets').select('id,status,category,severity,location_text,road_name,district_id,submitted_to_county_at,county_reference,created_at').order('created_at', { ascending: false }).limit(200)).data ?? [], [], [] as Record<string, unknown>[]);
   const [note, setNote] = useState('');
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: ReactNode } | null>(null);
+  const [params, setParams] = useSearchParams(); const sent = params.get('sent');
   const set = async (id: string, to_status: string) => {
     setMsg(null);
     try { await callFn('admin-action', { action: 'ticket_status', ticket_id: id, to_status, note: note || undefined }); setNote(''); setMsg({ ok: true, text: `${id} set to ${to_status.replace(/_/g, ' ')}.` }); }
     catch (e) { setMsg({ ok: false, text: `Couldn't change ${id}: ${(e as Error).message}` }); }
     reload();
   };
+  // Open the county's form with the ticket's fields in the link; the bookmarklet types them in. The tab is opened at once,
+  // inside the click, so popup blockers allow it; its address is set when the packet arrives.
+  const sendToCounty = async (id: string) => {
+    setMsg(null); const tab = window.open('about:blank', '_blank');
+    try {
+      const p = await callFn<CountyPacket>('admin-action', { action: 'county_packet', ticket_id: id }); const url = countyFormLink(p);
+      if (tab) tab.location.href = url;
+      setMsg({ ok: true, text: <>{tab ? 'Opened the county’s form for ' : 'Your browser blocked the new tab. Open the county’s form for '}{id}{tab ? '' : <> <a href={url} target="_blank" rel="noopener noreferrer">here</a></>}. On that page tap your <strong>Fill county form</strong> bookmark, check the fields, press Submit Concern, then follow the banner’s link back here.{!p.shared && <> <strong>The resident did not share contact details</strong>; enter the hub team’s own.</>}{p.already_submitted && <> Note: this ticket was already marked sent on {dateShort(p.already_submitted.slice(0, 10))}.</>}</> });
+    } catch (e) { tab?.close(); setMsg({ ok: false, text: `Couldn't prepare ${id}: ${(e as Error).message}` }); }
+  };
   if (loading) return <p className="muted">Loading…</p>;
+  const unsent = data.filter((t) => !t.submitted_to_county_at && !String(t.status).startsWith('closed')).length;
   return (<>
+    {sent && <CountySent id={sent} onDone={() => { setParams((q) => { const n = new URLSearchParams(q); n.delete('sent'); return n; }, { replace: true }); reload(); }} />}
+    <CountySetup unsent={unsent} />
     <label className="field"><span>Note to attach to the next status change (public)</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></label>
     {msg && <div className={`notice ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ marginBottom: 12 }}>{msg.text}</div>}
-    <div className="table-wrap"><table className="data"><thead><tr><th>Ticket</th><th>Where</th><th>Status</th><th>Set status</th></tr></thead><tbody>{data.map((t) => <tr key={String(t.id)}><td><Link to={`/roads/tickets/${t.id}`}>{String(t.id)}</Link><div className="tiny muted">{String(t.category)} · {String(t.severity)} · {dateShort(String(t.created_at).slice(0, 10))}</div></td><td className="small">{String(t.road_name ?? '')} {String(t.location_text)}</td><td><StatusBadge status={String(t.status)} /></td><td><select className="input" value={String(t.status)} onChange={(e) => set(String(t.id), e.target.value)}>{['reported', 'submitted_to_county', 'acknowledged', 'in_progress', 'fixed', 'closed_not_county', 'closed_duplicate', 'closed_invalid'].map((s) => <option key={s} value={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>
+    <div className="table-wrap"><table className="data"><thead><tr><th>Ticket</th><th>Where</th><th>Status</th><th>County form</th><th>Set status</th></tr></thead><tbody>{data.map((t) => <tr key={String(t.id)}><td><Link to={`/roads/tickets/${t.id}`}>{String(t.id)}</Link><div className="tiny muted">{String(t.category)} · {String(t.severity)} · {dateShort(String(t.created_at).slice(0, 10))}</div></td><td className="small">{String(t.road_name ?? '')} {String(t.location_text)}</td><td><StatusBadge status={String(t.status)} /></td>
+      <td className="small">{t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} onClick={() => sendToCounty(String(t.id))}>Send again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" onClick={() => sendToCounty(String(t.id))}>Send to county</button>}</td>
+      <td><select className="input" value={String(t.status)} onChange={(e) => set(String(t.id), e.target.value)}>{['reported', 'submitted_to_county', 'acknowledged', 'in_progress', 'fixed', 'closed_not_county', 'closed_duplicate', 'closed_invalid'].map((s) => <option key={s} value={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>
   </>);
+}
+
+/** Back from the county's form: record the hand-off on the ticket (public timeline, "Sent to county" date). */
+function CountySent({ id, onDone }: { id: string; onDone: () => void }) {
+  const [ref, setRef] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const mark = async () => { setBusy(true); setErr(''); try { await callFn('admin-action', { action: 'county_submitted', ticket_id: id, county_reference: ref || undefined }); onDone(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  return (<div className="card" style={{ borderLeft: '4px solid var(--mint)', marginBottom: 12 }} role="region" aria-label="Record the county submission">
+    <h3 style={{ marginTop: 0 }}>Did {id} go through on the county's form?</h3>
+    <p className="small">Marking it sets the public status to "submitted to county" with today's date, so the resident and everyone else can see it reached the Road Department.</p>
+    <div className="row"><label className="small" style={{ flex: 1 }}>County confirmation number, if the thank-you showed one<input className="input" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} /></label><button className="btn primary" disabled={busy} onClick={mark}>Yes, mark {id} as submitted</button><button className="btn" disabled={busy} onClick={onDone}>Not yet</button></div>
+    {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
+  </div>);
+}
+
+/** One-time setup per device: the "Fill county form" bookmark. React refuses javascript: hrefs, so the link is set by hand. */
+function CountySetup({ unsent }: { unsent: number }) {
+  const a = useRef<HTMLAnchorElement>(null); const [copied, setCopied] = useState(false);
+  useEffect(() => { a.current?.setAttribute('href', bookmarklet()); }, []);
+  const copy = async () => { try { await navigator.clipboard.writeText(bookmarklet()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ } };
+  return (<details className="card" style={{ marginBottom: 12 }}>
+    <summary style={{ cursor: 'pointer' }}><strong>Sending reports to the county</strong> <span className="small muted">· {unsent} not yet sent · one-time setup: the "Fill county form" bookmark</span></summary>
+    <div className="small" style={{ marginTop: 10 }}>
+      <p>The Road Department's form runs Google reCAPTCHA, so nothing submits it automatically; a person does, and this takes the typing out of it. <strong>Send to county</strong> opens the county's form with the ticket's details carried in the link. On that page, tap the bookmark: it fills every field and tells you anything it could not. Read it, press <em>Submit Concern</em>, then use the banner's link to come back here and mark the ticket as sent.</p>
+      <p style={{ margin: '10px 0' }}><strong>On a computer:</strong> drag this link to your bookmarks bar → <a ref={a} className="btn small brand" onClick={(e) => e.preventDefault()} title="Drag me to the bookmarks bar">Fill county form</a> <span className="muted">(clicking it here does nothing)</span></p>
+      <p style={{ margin: '10px 0' }}><strong>On a phone:</strong> <button className="btn small" onClick={copy}>{copied ? 'Copied' : 'Copy the bookmark code'}</button>, then bookmark any page, edit that bookmark, and paste the code in place of its address. Name it "Fill county form". On the county's page, type the bookmark's name in the address bar and choose it.</p>
+      <p className="muted">The bookmark only loads the helper from this site, so updates to the county's form are fixed here once, without anyone re-saving the bookmark. Residents' contact details travel inside the link's fragment, which the county's server never receives, and only when the resident ticked "the hub team may send this for me".</p>
+    </div>
+  </details>);
 }
 
 export function AdminIdeas() {

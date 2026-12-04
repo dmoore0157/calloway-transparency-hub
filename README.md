@@ -51,9 +51,14 @@ centerlines (names, address ranges, city limits). After the deploy, run `select 
 tickets snap to the same list. `npm run test:roads` checks spelling tolerance, ranking, addresses and the data offline (also
 run in CI); `node scripts/arcgis-describe.mjs <layer url>` prints an ArcGIS layer's fields. See `docs/ROAD_SEARCH_PLAN.md`.
 
+Getting reports to the Road Department: its web form carries reCAPTCHA, so the hub never submits it by machine. Editors
+submit it from Admin → Tickets → Send to county with the "Fill county form" bookmark (fields typed in, a person presses
+Submit, one tap records it), or the hub emails the county directly once `ROAD_DEPT_EMAIL` is set. See `docs/COUNTY_FORM.md`.
+
 ## Documents
 
 - `docs/UPGRADE_PLAN.md` — the review and plan this build follows, including the commitments-tracker rulebook
+- `docs/COUNTY_FORM.md` — how reports reach the Road Department's form without the hub working around its reCAPTCHA
 - `docs/backend/schema.sql`, `docs/backend/API.md` — reference design for the backend
 - `index.html`, `app.js`, `404.html` at the repo root — the legacy single-bundle site, kept only until Pages serves from Actions; `legacy/legacy-data-dump.json` is the data extracted from it
 

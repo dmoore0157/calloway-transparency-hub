@@ -3,7 +3,7 @@
 ## Release order
 
 1. Review the landing page, news archive, images, and admin queue in the feature branch. Rebase if the road map or reporting work has changed Home.tsx, App.tsx, or Shell.tsx.
-2. Apply supabase/migrations/0010_brief.sql to the Calloway Supabase project. Confirm hub is an exposed API schema (the existing admin already uses it).
+2. The Brief schema in `supabase/migrations/0011_brief.sql` is already applied to the Calloway Supabase project. In another environment, apply it after `0010_county_consent.sql`. Confirm hub is an exposed API schema (the existing admin already uses it).
 3. Deploy brief-weather, brief-subscribe, and brief-admin with verify_jwt=false as specified in supabase/config.toml. Each function checks its own authorization where necessary. Do not advertise newsletter signup until its function and email settings are ready.
 4. Configure Edge Function secrets: NWS_USER_AGENT (a truthful contact address for NWS requests), SITE_URL=https://opencalloway.org, ALLOWED_ORIGIN=https://opencalloway.org, RESEND_API_KEY, EMAIL_FROM (verified sender), BRIEF_POSTAL_ADDRESS (the mailing address required in messages), BRIEF_CRON_SECRET (long random value), and optionally OPENAI_API_KEY for illustrations. Existing SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are supplied by Supabase. Keep keys server side.
 5. Add the same BRIEF_CRON_SECRET as a GitHub Actions repository secret. The brief-send.yml schedule calls the function at 7 a.m. Central. Monday creates a **draft** from recent published links; Friday sends only an **approved** issue. Monthly issues are drafted and sent during the first week. An editor must review links, dates, summary, relevance, and corrections before approval.

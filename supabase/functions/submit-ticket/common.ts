@@ -59,3 +59,11 @@ export async function sendEmail(to: string, subject: string, text: string, opts:
   if (!r.ok) console.error('email to', to.replace(/^.*@/, '…@'), 'failed:', r.status);
   return r.ok;
 }
+
+/** The Road Department's web form (WPForms 3078) and the exact option strings it accepts. The hub never submits this form
+ * itself: it carries Google reCAPTCHA v3 and honeypot fields that exist to stop automated submissions. A person submits it,
+ * with the hub filling the fields (Admin → Tickets → Send to county, public/county-fill.js). */
+export const COUNTY_FORM_URL = 'https://callowaycountyky.gov/calloway-county-road-concern/';
+export const MAGISTRATES: Record<number, string> = { 1: 'District 1 - Ricky Stewart', 2: 'District 2 - Larry Crutcher', 3: 'District 3 - Don Cherry', 4: 'District 4 - Paul Rister' };
+export const COUNTY_SEVERITIES: Record<string, string> = { emergency: 'Emergency (e.g., downed trees, flooding)', urgent: 'Urgent (e.g., safety hazards)', routine: 'Routine (e.g., potholes, grading requests)', long_term: 'Long-term (e.g., drainage redesign)' };
+export const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://dmoore0157.github.io/calloway-transparency-hub';

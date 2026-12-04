@@ -31,7 +31,7 @@ export default function Report() {
   const locAuto = useRef(false); // true while "Describe the spot" holds the geocoder's text rather than the resident's
   const [road, setRoad] = useState<Road | null>(null); const [pinOnRoad, setPinOnRoad] = useState(false); const [approx, setApprox] = useState(false);
   const [category, setCategory] = useState('pothole'); const [severity, setSeverity] = useState('routine'); const [description, setDescription] = useState(''); const [photos, setPhotos] = useState<Photo[]>([]);
-  const [contact, setContact] = useState(() => recall('contact', { first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true }));
+  const [contact, setContact] = useState(() => ({ first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true, share_with_county: true, ...recall<Partial<{ first_name: string; last_name: string; phone: string; email: string; home_address: string; email_opt_in: boolean; share_with_county: boolean }>>('contact', {}) }));
   const [district, setDistrict] = useState<string>('');
   const [nearby, setNearby] = useState<Ticket[]>([]); const [confirmNotDup, setConfirmNotDup] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [result, setResult] = useState<Result | null>(null);
@@ -129,7 +129,7 @@ export default function Report() {
       <div className="row" style={{ marginBottom: 10 }}>{Object.entries(CATEGORY_LABEL).map(([k, l]) => <button key={k} type="button" className={`chip ${category === k ? 'active' : ''}`} onClick={() => setCategory(k)}>{l}</button>)}</div>
       <div className="grid cols-4" style={{ marginBottom: 10 }}>{SEVERITY.map((s) => <button key={s.key} type="button" className="stat" style={{ textAlign: 'left', cursor: 'pointer', ['--stat-bar' as string]: severity === s.key ? 'var(--amber)' : '#C9D5E3', outline: severity === s.key ? '3px solid var(--amber)' : undefined, outlineOffset: 1 }} onClick={() => setSeverity(s.key)} aria-pressed={severity === s.key}><div className="label">{s.label}</div><div className="small">{s.hint}</div></button>)}</div>
       <label className="field"><span>Describe it <span className="hint">size, how long it's been there, what happens when it rains, anything that helps a crew find and fix it. Please don't include personal information; this is public.</span></span><textarea className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} style={{ minHeight: 120 }} /></label>
-      <div className="row between"><span className="small"><Camera size={14} /> Photos ({photos.length}/4) <span className="muted">reviewed before they appear publicly; location data is removed</span></span><label className="btn small">Add photos<input type="file" accept="image/*" multiple capture="environment" style={{ display: 'none' }} onChange={(e) => addPhotos(e.target.files)} disabled={photos.length >= 4} /></label></div>
+      <div className="row between"><span className="small"><Camera size={14} /> Photos ({photos.length}/4) <span className="muted">reviewed before they appear publicly; location data is removed</span></span><label className="btn small">Take or choose photos<input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={(e) => addPhotos(e.target.files)} disabled={photos.length >= 4} /></label></div>
       {photos.length > 0 && <div className="photo-grid" style={{ marginTop: 8 }}>{photos.map((p) => <div key={p.url} style={{ position: 'relative' }}><img src={p.url} alt="" style={{ opacity: p.uploading ? .5 : 1 }} />{p.error && <span className="badge bad" style={{ position: 'absolute', bottom: 4, left: 4 }}>failed</span>}{p.uploading && <span className="badge" style={{ position: 'absolute', bottom: 4, left: 4 }}>uploading</span>}<button type="button" className="btn small" style={{ position: 'absolute', top: 4, right: 4, padding: '2px 6px' }} onClick={() => setPhotos((ps) => ps.filter((x) => x !== p))} aria-label="Remove photo">×</button></div>)}</div>}
     </>}
     {step === 2 && <>
@@ -144,6 +144,7 @@ export default function Report() {
       <label className="field"><span>Your street address, city, state, zip</span><input className="input" value={contact.home_address} onChange={(e) => setContact({ ...contact, home_address: e.target.value })} autoComplete="street-address" /></label>
       <label className="field"><span>Your magistrate district <span className="hint">if you know it; otherwise leave "Not sure"</span></span><select className="input" value={district} onChange={(e) => setDistrict(e.target.value)}><option value="">Not sure</option>{members.filter((m) => m.district).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>
       <label className="small"><input type="checkbox" checked={contact.email_opt_in} onChange={(e) => setContact({ ...contact, email_opt_in: e.target.checked })} /> Email me my tracking link and status changes</label>
+      <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> The hub team may send this report to the Road Department for me, with these contact details, so I don't have to fill in the county's form <span className="hint">untick it and we send only the problem; the county may then have no way to reach you</span></label>
     </>}
     {step === 3 && <>
       <h2>4. Review and post</h2>
@@ -152,11 +153,11 @@ export default function Report() {
       {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
     </>}
     {step < 4 && <div className="row between" style={{ marginTop: 14 }}>{step > 0 ? <button className="btn" onClick={() => setStep(step - 1)}>Back</button> : <span />}{step < 3 ? <button className="btn primary" disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</button> : <button className="btn primary" disabled={busy} onClick={submit}>{busy ? 'Posting…' : 'Post and get the county form'}</button>}</div>}
-    {step === 4 && result && <Handoff result={result} />}
+    {step === 4 && result && <Handoff result={result} teamSends={contact.share_with_county !== false} />}
   </>);
 }
 
-function Handoff({ result }: { result: Result }) {
+function Handoff({ result, teamSends }: { result: Result; teamSends: boolean }) {
   const [copied, setCopied] = useState<string | null>(null); const [submitted, setSubmitted] = useState(false); const [ref, setRef] = useState('');
   const copy = async (k: string, text: string) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(null), 1500); } catch { /* ignore */ } };
   const mark = async () => { try { await callFn('ticket-action', { action: 'submitted', ticket_id: result.id, reporter_secret: result.reporter_secret, county_reference: ref || undefined }); setSubmitted(true); } catch (e) { alert((e as Error).message); } };
@@ -170,8 +171,13 @@ function Handoff({ result }: { result: Result }) {
       <table className="data"><tbody>{result.handoff.fields.map((f) => <tr key={f.label}><td className="small muted" style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td></tr>)}</tbody></table>
       <p className="small muted" style={{ marginTop: 10 }}><Phone size={12} /> Prefer to call? Road Department {COUNTY.road_dept_phone}, {COUNTY.hours}. Mention ticket {result.id}. The county's <a href={result.handoff.form_url} target="_blank" rel="noopener noreferrer">web form</a> is still there if you would rather send it yourself.</p>
     </div> : <div className="card" style={{ marginTop: 12 }}>
-      <h3>Now send it to the county (about 30 seconds)</h3>
-      <p className="small">The county's form can't be submitted for you, so here is everything it asks for, in its order. Copy all, open the form, paste field by field, and tick the box when done.</p>
+      {teamSends ? <>
+        <h3>The hub team will send it to the county for you</h3>
+        <p className="small">You ticked the box, so an editor will submit this report on the Road Department's form, with your contact details, usually within a day. The ticket page shows the date once it is sent, and you'll get an email if you asked for one. Nothing more to do. In a hurry? The fields are below if you'd rather send it yourself now.</p>
+      </> : <>
+        <h3>Now send it to the county (about 30 seconds)</h3>
+        <p className="small">You asked us not to send your details to the county, so here is everything its form asks for, in its order. Copy all, open the form, paste field by field, and tick the box when done.</p>
+      </>}
       <div className="row" style={{ marginBottom: 10 }}><button className="btn primary" onClick={() => copy('all', result.handoff.clipboard_text)}>{copied === 'all' ? <Check size={14} /> : <Copy size={14} />} Copy all fields</button><a className="btn brand" href={result.handoff.form_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open the county form</a><a className="btn" href={result.handoff.mailto}>Email it instead</a></div>
       <table className="data"><tbody>{result.handoff.fields.map((f) => <tr key={f.label}><td className="small muted" style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td><td style={{ width: 40 }}><button className="btn small" onClick={() => copy(f.label, f.value)} aria-label={`Copy ${f.label}`}>{copied === f.label ? <Check size={12} /> : <Copy size={12} />}</button></td></tr>)}</tbody></table>
       <div className="notice" style={{ marginTop: 12 }}>{submitted ? <strong>Marked as sent to the county. Thank you.</strong> : <div className="row"><label className="small" style={{ flex: 1 }}>Confirmation number from the county, if any<input className="input" value={ref} onChange={(e) => setRef(e.target.value)} /></label><button className="btn primary" onClick={mark}>I submitted it to the county</button></div>}</div>

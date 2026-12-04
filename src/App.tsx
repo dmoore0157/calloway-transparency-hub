@@ -5,6 +5,8 @@ function RedirectWithParam({ to, param = 'id' }: { to: string; param?: string })
 import { Shell } from './components/Shell';
 import { ExplainProvider } from './components/Explain';
 import Home from './pages/Home';
+import BriefPage from './pages/brief/Brief';
+import NewsletterPage from './pages/brief/Newsletter';
 import MoneyLayout from './pages/money/MoneyLayout';
 import MoneyOverview from './pages/money/Overview';
 import Sources from './pages/money/Sources';
@@ -42,6 +44,7 @@ const AdminIdeas = lazy(() => import('./pages/admin/Admin').then((m) => ({ defau
 const AdminFlags = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.AdminFlags })));
 const AdminCommitments = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.AdminCommitments })));
 const AdminTraffic = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.AdminTraffic })));
+const AdminBrief = lazy(() => import('./pages/brief/AdminBrief'));
 
 const Loading = () => <p className="muted" style={{ padding: 24 }}>Loading…</p>;
 
@@ -54,6 +57,7 @@ export default function App() {
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Home />} />
+              <Route path="brief" element={<BriefPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} />
               <Route path="money" element={<MoneyLayout />}>
                 <Route index element={<MoneyOverview />} /><Route path="sources" element={<Sources />} /><Route path="where-it-goes" element={<WhereItGoes />} /><Route path="budget-vs-actual" element={<BudgetVsActual />} />
                 <Route path="lines" element={<Lines />} /><Route path="lines/:account" element={<LinePage />} /><Route path="grants" element={<Grants />} /><Route path="debt" element={<Debt />} />
@@ -78,7 +82,7 @@ export default function App() {
               <Route path="ask" element={<AskPage />} /><Route path="ask/a/:id" element={<SharedAnswerPage />} />
               <Route path="feedback" element={<Feedback />} /><Route path="feedback/ideas/:id" element={<IdeaPage />} />
               <Route path="admin" element={<Admin />}>
-                <Route index element={<AdminOverview />} /><Route path="photos" element={<AdminPhotos />} /><Route path="tickets" element={<AdminTickets />} /><Route path="ideas" element={<AdminIdeas />} /><Route path="flags" element={<AdminFlags />} /><Route path="commitments" element={<AdminCommitments />} /><Route path="traffic" element={<AdminTraffic />} />
+                <Route index element={<AdminOverview />} /><Route path="photos" element={<AdminPhotos />} /><Route path="tickets" element={<AdminTickets />} /><Route path="ideas" element={<AdminIdeas />} /><Route path="flags" element={<AdminFlags />} /><Route path="commitments" element={<AdminCommitments />} /><Route path="traffic" element={<AdminTraffic />} /><Route path="brief" element={<AdminBrief />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

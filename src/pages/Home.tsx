@@ -9,6 +9,10 @@ import { usd, dateLong } from '../lib/format';
 import { recordedVotes } from '../lib/analytics';
 import { LiveTicketsStrip } from './roads/LiveTicketsStrip';
 import { ElectionStrip } from './leaders/Leaders';
+import Weather from './brief/Weather';
+import { TopStories, WeekPlanner, StoryCard, NewsletterSignup, useBriefStories } from './brief/Brief';
+import { recentStories } from '../lib/brief';
+import { useState } from 'react';
 
 const QUESTIONS: [string, string][] = [
   ['How much did the county spend last year?', '/money'],
@@ -21,12 +25,23 @@ const QUESTIONS: [string, string][] = [
 ];
 
 export default function Home() {
+  const stories = useBriefStories();
+  const [saved, setSaved] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('brief:saved') ?? '[]'); } catch { return []; } });
+  const toggle = (id: string) => setSaved((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; localStorage.setItem('brief:saved', JSON.stringify(next)); return next; });
   const last = meetings[0];
   const lastMotions = motions.filter((m) => m.meeting_id === last.id && !m.is_routine);
   const split = recordedVotes().length;
   return (
     <>
       <Meta title="" description="Calloway County, Kentucky's budget, spending, Fiscal Court votes, road requests, and public records in plain English." />
+      <div className="brief-head"><div><span className="kicker">Open Calloway · your daily starting point</span><h1>Good morning, Calloway.</h1><p>Forecast first. Then the stories and dates that shape your day.</p></div><span className="small muted">{new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · CT</span></div>
+      <Weather />
+      <div className="brief-head"><div><h2>Top stories</h2><p>Important recent coverage, linked to the original publisher.</p></div><Link to="/brief">All recent stories →</Link></div>
+      <TopStories stories={stories} />
+      <WeekPlanner />
+      <div className="brief-head"><div><h2>Latest local reporting</h2><p>Last three months. Older items have a separate searchable archive.</p></div><Link to="/brief">Search stories →</Link></div>
+      <div className="brief-grid">{recentStories(stories).map((s) => <StoryCard key={s.id} story={s} saved={saved.includes(s.id)} toggle={toggle} />)}</div>
+      <NewsletterSignup />
       <Hero pill="Calloway County, Kentucky" title={<>No spin.<br />Just the <span className="hl">records.</span></>}
         lede="An independent, nonpartisan hub built from the county's own records: budgets, audits and Fiscal Court minutes. Every number links to its source. Nothing is published that can't be checked."
         aside={<div className="hero-stats two">

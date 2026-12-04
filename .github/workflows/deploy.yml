@@ -31,8 +31,8 @@ jobs:
       - name: Typecheck and build (prerenders every route, writes 404.html and data/)
         run: npm run build
         env:
-          # Project site lives under /<repo>/ unless public/CNAME exists (then vite.config.ts uses /)
-          VITE_BASE: ${{ vars.VITE_BASE }}
+          VITE_BASE: '/'
+          SITE_ORIGIN: 'https://opencalloway.org'
       - name: Keep the Supabase project awake
         env:
           ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNjdmZkdGdqd3dqZnJ6Y3ZvY29tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMTYzNzIsImV4cCI6MjEwOTY5MjM3Mn0.Vn47fsGgB8Xgz8VaHEDTdPS6Um19k32l1iwalvvK0hA' }}

@@ -19,7 +19,7 @@ const SUGGESTIONS = [
   'Who ran for Judge/Executive in 2026 and what were the results?',
   'What does Kentucky law require of the Fiscal Court when it adopts and amends the budget?',
 ];
-const SITE = 'https://dmoore0157.github.io/calloway-transparency-hub';
+const SITE = 'https://opencalloway.org';
 const STATUS: Record<string, { label: string; cls: string }> = {
   answered: { label: 'Answered from the records', cls: 'ok' }, not_found: { label: 'Not in the records', cls: 'warn' },
   out_of_scope: { label: 'Outside what it covers', cls: '' }, opinion_declined: { label: 'No opinions', cls: '' },

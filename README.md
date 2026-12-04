@@ -4,7 +4,7 @@ An independent, nonpartisan public-records site for Calloway County, Kentucky: w
 where it goes, how the Fiscal Court votes, what officials promised, and a public road-request tracker.
 Every figure links to a public record. Not affiliated with Calloway County government or any candidate.
 
-**Live site:** https://dmoore0157.github.io/calloway-transparency-hub/ (GitHub Pages, deployed by `.github/workflows/deploy.yml`)
+**Live site:** https://opencalloway.org/ (GitHub Pages, deployed by `.github/workflows/deploy.yml`)
 
 ## How it is built
 
@@ -31,7 +31,7 @@ Row Level Security, and the anon role can read only the `public.*_public` views.
 
 Pushes to `main` build and deploy to GitHub Pages. The workflow asks GitHub to switch the Pages source to **GitHub Actions**; if that is refused, set it once under Settings → Pages → Source. Until then the repo-root `index.html` + `app.js` (the legacy site) keep serving, so nothing breaks during the switch.
 A scheduled rebuild every 3 hours refreshes link previews for new tickets and keeps the Supabase project awake.
-For a custom domain, add `public/CNAME`; `vite.config.ts` then uses `/` as the base path.
+The custom domain is set in GitHub Pages settings and mirrored in `public/CNAME`. The workflow builds with `/` as its base path and uses `https://opencalloway.org` for social previews.
 
 ### Backend
 

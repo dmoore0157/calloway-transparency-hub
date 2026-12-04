@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const county = read('data/calendar/county.json'), added = read('data/calendar/added.json'), meetings = read('data/meetings.json').meetings;
-const SITE = 'https://dmoore0157.github.io/calloway-transparency-hub';
+const SITE = 'https://opencalloway.org';
 const COURT_PLACE = 'Calloway County Courthouse Annex, 201 S. 4th St., Murray';
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
 const dayOf = (iso) => (iso.length === 10 ? iso : dayFmt.format(new Date(iso)));

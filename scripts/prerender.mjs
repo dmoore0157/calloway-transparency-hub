@@ -77,7 +77,7 @@ function withCsp(doc) {
 const seen = new Set();
 // share cards (public/og/*.png, made by scripts/make-brand.cjs); og:image must be an absolute URL for social sites
 const OG_CARDS = new Set(['money', 'decisions', 'roads', 'leaders', 'records', 'ask']);
-const ORIGIN = process.env.SITE_ORIGIN ?? 'https://dmoore0157.github.io';
+const ORIGIN = process.env.SITE_ORIGIN ?? 'https://opencalloway.org';
 for (const [route, title, desc] of routes) {
   if (seen.has(route)) continue; seen.add(route);
   const t = `${title} · Calloway County Transparency Hub`;

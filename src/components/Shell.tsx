@@ -22,7 +22,7 @@ export function Lockup() {
   return <Link to="/" className="lockup" aria-label="Calloway County Transparency Hub, home"><Mark /><span><span className="name">Calloway County</span><span className="tag">TRANSPARENCY HUB</span></span></Link>;
 }
 
-const THEMES = [['reel', 'Reel'], ['light', 'Light']] as const;
+const THEMES = [['reel', 'Dark'], ['light', 'Light']] as const;
 
 export function Shell() {
   const [menu, setMenu] = useState(false);

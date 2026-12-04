@@ -227,6 +227,17 @@ textarea.input { min-height: 96px; resize: vertical; }
 label.field { display: block; font-size: 13px; font-weight: 700; margin-bottom: 12px; } label.field > span { display: block; margin-bottom: 4px; } label.field .hint { font-weight: 400; color: var(--ink-muted); font-size: 12px; }
 .searchbar { display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 999px; box-shadow: var(--shadow); color: var(--navy); }
 .searchbar input { color: var(--navy); }
+/* road finder on the report form: an in-flow combobox (not a popover) so it never covers the map on a phone */
+.combobox-input { position: relative; display: block; } .combobox-input > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #4D5D73; pointer-events: none; }
+.combobox-input .input { padding-left: 36px; }
+.combobox-input .input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.combobox-list { list-style: none; margin: 6px 0 0; padding: 4px; background: #FFFFFF; color: var(--navy); border: 1px solid #C9D5E3; border-radius: 10px; box-shadow: var(--shadow); max-height: 320px; overflow: auto; }
+.combobox-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.combobox-option .sub { font-size: 12px; color: #4D5D73; }
+.combobox-option[aria-selected="true"] { background: var(--amber); color: var(--navy); } .combobox-option[aria-selected="true"] .sub { color: var(--navy); }
+.combobox-status:empty { display: none; }
+.road-pick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); border-left: 4px solid var(--amber); }
+.map-hint { display: flex; align-items: center; gap: 8px; }
 
 /* tables */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow); }

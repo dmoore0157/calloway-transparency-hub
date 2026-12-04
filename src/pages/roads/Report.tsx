@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import * as maplibregl from 'maplibre-gl';
+import type { Map as MLMap } from 'maplibre-gl';
 import exifr from 'exifr';
-import { Camera, Copy, Check, ExternalLink, MapPin, Phone } from 'lucide-react';
+import { Camera, Copy, Check, ExternalLink, MapPin, Phone, Crosshair } from 'lucide-react';
 import { useMap, COUNTY_CENTER } from '../../components/MapView';
 import { backendReady, callFn } from '../../lib/supabase';
 import { deviceToken, recall, remember } from '../../lib/device';
 import { api, type Ticket } from '../../lib/api';
+import { nearestOnRoad, roadBounds, roadById, roadGeoJSON, roadMidpoint, type Road } from '../../lib/roads';
 import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL, COUNTY } from './labels';
+import { RoadSearch } from './RoadSearch';
 import { members } from '../../lib/data';
 import { Empty } from '../../components/ui';
 
@@ -15,24 +18,67 @@ type Photo = { id?: string; file: File; url: string; uploading: boolean; error?:
 type Handoff = { form_url: string; fields: { label: string; value: string }[]; clipboard_text: string; mailto: string };
 type Result = { id: string; reporter_secret: string; status: string; maintainer: string; district: { id: number | null; magistrate: string | null }; handoff: Handoff; possible_duplicates: Ticket[] };
 
+/** A tap this close to the chosen road (in metres) lands the pin on the road itself. */
+const SNAP_M = 60;
+
 export default function Report() {
+  const [params] = useSearchParams();
   const [step, setStep] = useState(0);
   const [pos, setPos] = useState<[number, number] | null>(null); const [locText, setLocText] = useState(''); const [roadName, setRoadName] = useState(''); const [maintainer, setMaintainer] = useState('unknown');
+  // Where the road name came from decides whether the map may overwrite it: a chosen road or typed name wins; a reverse-geocoded guess yields.
+  const roadFrom = useRef<'' | 'search' | 'typed' | 'map'>('');
+  const locAuto = useRef(false); // true while "Describe the spot" holds the geocoder's text rather than the resident's
+  const [road, setRoad] = useState<Road | null>(null); const [pinOnRoad, setPinOnRoad] = useState(false); const [approx, setApprox] = useState(false);
   const [category, setCategory] = useState('pothole'); const [severity, setSeverity] = useState('routine'); const [description, setDescription] = useState(''); const [photos, setPhotos] = useState<Photo[]>([]);
   const [contact, setContact] = useState(() => recall('contact', { first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true }));
   const [district, setDistrict] = useState<string>('');
   const [nearby, setNearby] = useState<Ticket[]>([]); const [confirmNotDup, setConfirmNotDup] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [result, setResult] = useState<Result | null>(null);
-  const mapEl = useRef<HTMLDivElement>(null); const marker = useRef<maplibregl.Marker | null>(null);
-  const map = useMap(mapEl, { zoom: 10.5, onReady: (m) => { m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
-  const place = (ll: [number, number]) => {
-    setPos(ll);
+  const mapEl = useRef<HTMLDivElement>(null); const marker = useRef<maplibregl.Marker | null>(null); const roadRef = useRef<Road | null>(null); const pendingRoad = useRef<Road | null | undefined>(undefined);
+  const map = useMap(mapEl, { zoom: 10.5, onReady: (m) => { m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); if (pendingRoad.current !== undefined) { drawRoad(m, pendingRoad.current); pendingRoad.current = undefined; } }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
+
+  const place = (ll: [number, number], opts: { approximate?: boolean } = {}) => {
+    const r = roadRef.current;
+    let onRoad = false;
+    if (r && !opts.approximate) { const n = nearestOnRoad(r, ll); if (n.distance <= SNAP_M) { ll = n.point; onRoad = true; } }
+    if (opts.approximate) onRoad = true;
+    setPinOnRoad(onRoad); setApprox(Boolean(opts.approximate)); setPos(ll);
+    if (onRoad && r) { setRoadName(r.name); roadFrom.current = 'search'; if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); }
+    else if (r && roadFrom.current === 'search') roadFrom.current = 'map'; // off the chosen road: the geocoder may name the road under the pin
     const m = map.current; if (!m) return;
-    if (!marker.current) marker.current = new maplibregl.Marker({ color: '#FCBA45', draggable: true }).setLngLat(ll).addTo(m); else marker.current.setLngLat(ll);
-    marker.current.on('dragend', () => { const p = marker.current!.getLngLat(); setPos([p.lng, p.lat]); });
+    if (!marker.current) { marker.current = new maplibregl.Marker({ color: '#FCBA45', draggable: true }).setLngLat(ll).addTo(m); marker.current.on('dragend', () => { const p = marker.current!.getLngLat(); placeRef.current([p.lng, p.lat]); }); } else marker.current.setLngLat(ll);
     if (m.getZoom() < 14) m.easeTo({ center: ll, zoom: 15 });
   };
-  useEffect(() => { if (!pos) return; api.nearby(pos[1], pos[0]).then(setNearby); reverseGeocode(pos).then((r) => { if (r) { if (!roadName) setRoadName(r.road); if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); if (!locText) setLocText(r.display); } }); }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps
+  const placeRef = useRef(place); placeRef.current = place; // the marker's drag handler is registered once and always calls the latest place()
+
+  /** Draws (or clears) the chosen road under the map's labels and fits the view to it. */
+  const drawRoad = (m: MLMap, r: Road | null) => {
+    const src = m.getSource('road-highlight') as maplibregl.GeoJSONSource | undefined;
+    const fc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: r ? [roadGeoJSON(r)] : [] };
+    if (src) src.setData(fc);
+    else {
+      const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+      m.addSource('road-highlight', { type: 'geojson', data: fc });
+      m.addLayer({ id: 'road-highlight-casing', type: 'line', source: 'road-highlight', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#13304E', 'line-width': 9, 'line-opacity': 0.55 } }, firstSymbol);
+      m.addLayer({ id: 'road-highlight-line', type: 'line', source: 'road-highlight', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FCBA45', 'line-width': 5 } }, firstSymbol);
+    }
+    if (r) m.fitBounds(roadBounds(r), { padding: 48, maxZoom: 16, duration: 700 });
+  };
+  const selectRoad = (r: Road | null) => {
+    const prev = roadRef.current;
+    roadRef.current = r; setRoad(r); setPinOnRoad(false); setApprox(false);
+    if (!r && prev && maintainer === prev.maintainer) setMaintainer('unknown'); // the chip came from the road just cleared
+    if (r) { setRoadName(r.name); roadFrom.current = 'search'; if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); }
+    else if (roadFrom.current === 'search') { setRoadName(''); roadFrom.current = ''; }
+    const m = map.current;
+    if (m && m.isStyleLoaded()) drawRoad(m, r); else pendingRoad.current = r;
+    if (r && pos) { // an earlier pin: keep it only if it is on this road
+      if (nearestOnRoad(r, pos).distance <= SNAP_M) place(pos); else { marker.current?.remove(); marker.current = null; setPos(null); setNearby([]); if (locAuto.current) { setLocText(''); locAuto.current = false; } }
+    }
+  };
+  // Deep link: /roads/report?road=doores-trail preselects the road (used by ticket pages and site search).
+  useEffect(() => { const id = params.get('road'); if (id) roadById(id).then((r) => { if (r) selectRoad(r); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!pos) return; api.nearby(pos[1], pos[0]).then(setNearby); reverseGeocode(pos).then((r) => { if (!r) return; if (roadFrom.current !== 'typed' && roadFrom.current !== 'search' && r.road) { setRoadName(r.road); roadFrom.current = 'map'; } if (r.maintainer !== 'unknown' && !pinOnRoad) setMaintainer(r.maintainer); if (!locText && !approx && r.display) { setLocText(r.display); locAuto.current = true; } }); }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
@@ -49,12 +95,18 @@ export default function Report() {
     if (!pos) return; setBusy(true); setErr('');
     try {
       remember('contact', contact);
-      const r = await callFn<Result>('submit-ticket', { device_token: deviceToken(), category, severity, description, location: { lat: pos[1], lng: pos[0] }, location_text: locText, road_name: roadName || undefined, maintainer, district_hint: district ? Number(district) : undefined, contact, photo_ids: photos.filter((p) => p.id).map((p) => p.id), confirm_not_duplicate: confirmNotDup, website: '' });
+      const location_text = approx && road ? `${locText.trim()} (pin placed at the middle of ${road.name}; the exact spot is described, not marked)` : locText;
+      const r = await callFn<Result>('submit-ticket', { device_token: deviceToken(), category, severity, description, location: { lat: pos[1], lng: pos[0] }, location_text, road_name: roadName || undefined, maintainer, district_hint: district ? Number(district) : undefined, contact, photo_ids: photos.filter((p) => p.id).map((p) => p.id), confirm_not_duplicate: confirmNotDup, website: '' });
       setResult(r); setStep(4); window.scrollTo({ top: 0 });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   if (!backendReady) return <Empty>Reporting needs the hub's backend, which is not configured in this build. Use the <a href={COUNTY.form_url}>county's form</a> directly.</Empty>;
-  const canNext = [Boolean(pos && locText.trim().length >= 3), description.trim().length >= 10 && !photos.some((p) => p.uploading), Object.values(contact).every((v) => typeof v !== 'string' || v.trim().length > 0), true][step];
+  const locOk = approx ? locText.trim().length >= 10 : locText.trim().length >= 3;
+  const canNext = [Boolean(pos && locOk), description.trim().length >= 10 && !photos.some((p) => p.uploading), Object.values(contact).every((v) => typeof v !== 'string' || v.trim().length > 0), true][step];
+  const mapHint = road
+    ? pos ? (approx ? <>The pin sits at the middle of <strong>{road.name}</strong>. Describe the exact spot below so a crew can find it.</> : pinOnRoad ? <>Pin is on <strong>{road.name}</strong>. Drag it along the road to the exact spot.</> : <>The pin is not on {road.name}. Drag it onto the amber line, or leave it here if the problem is on another road and check the road name below.</>)
+      : <>Now tap the spot on <strong>{road.name}</strong> where the problem is. Drag the pin to adjust.</>
+    : <>Find the road above, or tap the map, use the location button, or add a photo taken at the spot and we'll read its location. Drag the pin to adjust.</>;
   return (<>
     {step < 4 && <>
       <div className="steps">{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'done' : ''} />)}</div>
@@ -62,11 +114,13 @@ export default function Report() {
     </>}
     <div style={{ display: step === 0 ? 'block' : 'none' }}>
       <h2>1. Where is the problem?</h2>
-      <p className="small muted">Tap the map, use the location button, or add a photo taken at the spot and we'll read its location. Drag the pin to adjust.</p>
+      <RoadSearch selected={road} onSelect={selectRoad} onClear={() => selectRoad(null)} />
+      <p className="small muted map-hint" aria-live="polite"><MapPin size={14} aria-hidden="true" /><span>{mapHint}</span></p>
       <div ref={mapEl} className="map" role="region" aria-label="Pick the location" />
+      {road && !pos && <p className="small" style={{ marginTop: 8 }}><button type="button" className="btn small" onClick={() => place(roadMidpoint(road), { approximate: true })}><Crosshair size={13} aria-hidden="true" /> I can't point to it on the map: put the pin at the middle of {road.name} and I'll describe the spot</button></p>}
       <div className="grid cols-2" style={{ marginTop: 10 }}>
-        <label className="field"><span>Describe the spot <span className="hint">road name, nearest address, landmark, or mile marker</span></span><input className="input" value={locText} onChange={(e) => setLocText(e.target.value)} placeholder="e.g. Doores Trail, 200 ft east of the culvert" /></label>
-        <label className="field"><span>Road name</span><input className="input" value={roadName} onChange={(e) => setRoadName(e.target.value)} placeholder="auto-filled from the map when possible" /></label>
+        <label className="field"><span>Describe the spot <span className="hint">{approx ? 'required: nearest address, landmark, mile marker, or distance from a crossroad' : 'road name, nearest address, landmark, or mile marker'}</span></span><input className="input" value={locText} onChange={(e) => { setLocText(e.target.value); locAuto.current = false; }} placeholder={road ? `e.g. ${road.name}, 200 ft east of the culvert` : 'e.g. Doores Trail, 200 ft east of the culvert'} /></label>
+        <label className="field"><span>Road name</span><input className="input" value={roadName} onChange={(e) => { setRoadName(e.target.value); roadFrom.current = 'typed'; }} placeholder="auto-filled from the map when possible" /></label>
       </div>
       <div className="row"><span className="small muted">Who maintains it?</span>{Object.entries(MAINTAINER_LABEL).map(([k, l]) => <button key={k} type="button" className={`chip ${maintainer === k ? 'active' : ''}`} onClick={() => setMaintainer(k)}>{l}</button>)}</div>
       {maintainer === 'state' && <div className="notice warn" style={{ marginTop: 8 }}>State routes (US and KY highways) are maintained by the Kentucky Transportation Cabinet, {COUNTY.kytc_label}: <a href={`tel:${COUNTY.kytc_phone.replace(/\D/g, '')}`}>{COUNTY.kytc_phone}</a>. You can still post it here so it is on the public record.</div>}
@@ -96,7 +150,7 @@ export default function Report() {
     </>}
     {step === 3 && <>
       <h2>4. Review and post</h2>
-      <div className="card"><div className="row between"><strong>{CATEGORY_LABEL[category]}</strong><span className="badge warn">{SEVERITY.find((s) => s.key === severity)?.label}</span></div><p className="small" style={{ margin: '6px 0' }}><MapPin size={13} /> {locText}{roadName && ` · ${roadName}`} · {MAINTAINER_LABEL[maintainer]}</p><p style={{ whiteSpace: 'pre-wrap' }}>{description}</p><p className="small muted" style={{ margin: 0 }}>{photos.filter((p) => p.id).length} photo(s) attached · reported by {contact.first_name} (name not shown publicly)</p></div>
+      <div className="card"><div className="row between"><strong>{CATEGORY_LABEL[category]}</strong><span className="badge warn">{SEVERITY.find((s) => s.key === severity)?.label}</span></div><p className="small" style={{ margin: '6px 0' }}><MapPin size={13} /> {locText}{roadName && ` · ${roadName}`} · {MAINTAINER_LABEL[maintainer]}{approx && ' · pin placed at the middle of the road'}</p><p style={{ whiteSpace: 'pre-wrap' }}>{description}</p><p className="small muted" style={{ margin: 0 }}>{photos.filter((p) => p.id).length} photo(s) attached · reported by {contact.first_name} (name not shown publicly)</p></div>
       <p className="small muted" style={{ marginTop: 8 }}>Posting creates a public ticket. Next you'll get the county's form pre-filled so it reaches the Road Department too.</p>
       {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
     </>}

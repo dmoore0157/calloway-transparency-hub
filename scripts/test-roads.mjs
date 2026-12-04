@@ -8,7 +8,7 @@ import { build } from 'esbuild';
 
 const outfile = path.join(os.tmpdir(), `roads-core-${process.pid}.mjs`);
 await build({ entryPoints: ['src/lib/roads.ts'], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'warning' });
-const { normalizeRoadName, searchRoads, loadRoads, nearestOnRoad, roadMidpoint, roadBounds, distanceM } = await import(outfile);
+const { normalizeRoadName, searchRoads, loadRoads, nearestOnRoad, roadMidpoint, roadBounds, distanceM, parseAddress, locateAddress, searchAddresses, ticketOnRoad } = await import(outfile);
 
 let pass = 0, failn = 0;
 const t = (name, cond, extra = '') => { if (cond) pass++; else { failn++; console.log(`FAIL ${name} ${extra}`); } };
@@ -55,6 +55,47 @@ t('at most 6 results', (await searchRoads('road')).length <= 6);
   const mid = roadMidpoint(r);
   t('midpoint lies on the road', nearestOnRoad(r, mid).distance < 0.5, String(nearestOnRoad(r, mid).distance));
   t('midpoint inside bounds', mid[0] >= w && mid[0] <= e && mid[1] >= s && mid[1] <= n);
+}
+
+// The state's data: maintainer facts, routes, towns, split roads
+{
+  const by = (k) => file.roads.filter((r) => r.maintainer === k).length;
+  t('source names the state data', /KYTC|Kentucky/.test(file.source), file.source);
+  t('county, state, city and private roads all present', by('county') > 500 && by('state') > 50 && by('city_murray') > 100 && by('private') > 50, JSON.stringify({ county: by('county'), state: by('state'), city: by('city_murray'), private: by('private') }));
+  t('few unknown maintainers', by('unknown') < file.roads.length * 0.05, String(by('unknown')));
+  const routes = file.roads.filter((r) => /^(KY|US) \d/.test(r.name));
+  t('route entries are named by their ref', routes.length > 20 && routes.every((r) => r.ref === r.name), routes.filter((r) => r.ref !== r.name).map((r) => r.name).join(' | '));
+  t('a road with a route ref is a state road', file.roads.filter((r) => r.ref).every((r) => r.maintainer === 'state'));
+  t('named state roads keep their name and carry the ref', file.roads.some((r) => r.name === 'Glendale Road' && /^(KY|US) \d/.test(r.ref ?? '')));
+  t('KY 121 is a state road', file.roads.find((r) => r.name === 'KY 121')?.maintainer === 'state');
+  const hazel = file.roads.filter((r) => r.town === 'Hazel');
+  t('Hazel streets are listed with their town', hazel.length >= 5, String(hazel.length));
+  t('Hazel streets are not labelled as Murray or county', hazel.filter((r) => /Street|Avenue/.test(r.name)).every((r) => r.maintainer !== 'city_murray'));
+  const mains = file.roads.filter((r) => r.name === 'Main Street');
+  t('same-named roads in different towns are separate entries', mains.length >= 2 && new Set(mains.map((r) => r.town)).size === mains.length, mains.map((r) => r.id + ':' + r.town).join(' | '));
+  t('most roads carry address ranges', file.roads.filter((r) => r.rng?.some(Boolean)).length > file.roads.length * 0.8);
+  t('every range is a pair of numbers', file.roads.every((r) => !r.rng || (r.rng.length === r.geom.length && r.rng.every((x) => x === null || (x.length === 2 && x.every(Number.isFinite))))));
+}
+
+// Addresses: "1204 doores trl" lands on Doores Trail within its number range
+{
+  t('parseAddress reads number and street', JSON.stringify(parseAddress('1204 doores trl')) === JSON.stringify({ number: 1204, street: 'doores trl' }));
+  t('parseAddress drops what follows a comma', parseAddress('1204 Doores Trail, Murray, KY')?.street === 'Doores Trail');
+  t('parseAddress ignores a bare number', parseAddress('121') === null && parseAddress('641 ') === null);
+  t('parseAddress ignores a route number', parseAddress('94 east') === null);
+  const r = file.roads.find((x) => x.name === 'Doores Trail');
+  const ranges = (r.rng ?? []).filter(Boolean);
+  const inside = ranges[0] ? Math.round((ranges[0][0] + ranges[0][1]) / 2) : 0;
+  const p = inside ? locateAddress(r, inside) : null;
+  t('locateAddress puts a number inside a range on the road', p && nearestOnRoad(r, p).distance < 0.5, String(p && nearestOnRoad(r, p).distance));
+  t('locateAddress gives nothing far outside every range', locateAddress(r, 999999) === null);
+  const hits = inside ? await searchAddresses(`${inside} doores trl`) : [];
+  t('searchAddresses finds the road and a point on it', hits[0]?.road.name === 'Doores Trail' && nearestOnRoad(r, hits[0].point).distance < 0.5 && hits[0].label === `${inside} Doores Trail`, JSON.stringify(hits[0]?.label));
+  t('searchAddresses ignores a non-address', (await searchAddresses('doores trail')).length === 0);
+  const mid = roadMidpoint(r);
+  t('ticketOnRoad by pin', ticketOnRoad(r, mid, null));
+  t('ticketOnRoad by typed name', ticketOnRoad(r, [mid[0] + 0.05, mid[1]], 'doores tr'));
+  t('ticketOnRoad rejects an unrelated ticket', !ticketOnRoad(r, [mid[0] + 0.05, mid[1]], 'Glendale Road'));
 }
 
 fs.rmSync(outfile, { force: true });

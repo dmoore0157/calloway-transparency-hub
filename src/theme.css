@@ -235,7 +235,9 @@ label.field { display: block; font-size: 13px; font-weight: 700; margin-bottom: 
 .combobox-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .combobox-option .sub { font-size: 12px; color: #4D5D73; }
 .combobox-option[aria-selected="true"] { background: var(--amber); color: var(--navy); } .combobox-option[aria-selected="true"] .sub { color: var(--navy); }
+.combobox-head { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-muted); font-weight: 800; padding: 8px 10px 2px; }
 .combobox-status:empty { display: none; }
+.road-filter { margin-bottom: 10px; } .road-filter .road-pick { margin-bottom: 0; }
 .road-pick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); border-left: 4px solid var(--amber); }
 .map-hint { display: flex; align-items: center; gap: 8px; }
 

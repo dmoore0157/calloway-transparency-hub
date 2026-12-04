@@ -60,6 +60,23 @@ export function addTicketLayer(m: MLMap, fc: GeoJSON.FeatureCollection, onClick?
   for (const l of ['clusters', 'points']) { m.on('mouseenter', l, () => (m.getCanvas().style.cursor = 'pointer')); m.on('mouseleave', l, () => (m.getCanvas().style.cursor = '')); }
 }
 
+/**
+ * Draws (or clears) a chosen road under the map's labels: a navy casing with an amber centerline, the same on every
+ * roads page. With `fit`, the view moves to show the whole road.
+ */
+export function setRoadHighlight(m: MLMap, geom: GeoJSON.Feature | null, opts: { fit?: boolean; bounds?: [[number, number], [number, number]] } = {}) {
+  const src = m.getSource('road-highlight') as maplibregl.GeoJSONSource | undefined;
+  const fc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: geom ? [geom] : [] };
+  if (src) src.setData(fc);
+  else {
+    const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+    m.addSource('road-highlight', { type: 'geojson', data: fc });
+    m.addLayer({ id: 'road-highlight-casing', type: 'line', source: 'road-highlight', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#13304E', 'line-width': 9, 'line-opacity': 0.55 } }, firstSymbol);
+    m.addLayer({ id: 'road-highlight-line', type: 'line', source: 'road-highlight', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FCBA45', 'line-width': 5 } }, firstSymbol);
+  }
+  if (geom && opts.fit && opts.bounds) m.fitBounds(opts.bounds, { padding: 48, maxZoom: 16, duration: 700 });
+}
+
 export function MapLegend() {
   const items: [string, string][] = [['reported', 'Reported'], ['submitted_to_county', 'Sent to county'], ['acknowledged', 'Acknowledged / in progress'], ['fixed', 'Fixed'], ['closed_not_county', 'Not a county road']];
   return <div className="row small" style={{ marginTop: 8 }}>{items.map(([k, l]) => <span key={k}><span className="vote-dot" style={{ background: STATUS_COLORS[k] }} />{l}</span>)}</div>;

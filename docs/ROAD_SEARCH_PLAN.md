@@ -1,12 +1,17 @@
 # Report a road problem: find the road by name
 
-> **Status (Dec 4, 2026): phase 1 built** on the recommended defaults in section 7 (bundled road list, 60 m snap,
-> midpoint fallback; KYTC data left for phase 3). What shipped: `scripts/build-roads.mjs` and the committed
-> `data/roads.json` (OpenStreetMap via Overpass), `src/lib/roads.ts` (normalizing, MiniSearch index, geometry helpers),
-> `src/pages/roads/RoadSearch.tsx` (the combobox), the step 1 changes in `src/pages/roads/Report.tsx` (fly-to, amber
-> centerline, snap, prefilled name and maintainer, "Change road", the no-map fallback, `?road=` deep links), styles in
-> `src/theme.css`, and `scripts/test-roads.mjs` in CI. Phases 2 to 4 are still open. Two things learned while building
-> are in section 8.
+> **Status (Dec 4, 2026): all four phases built.** Phase 1 shipped on the recommended defaults in section 7 (bundled
+> road list, 60 m snap, midpoint fallback). Phases 2 to 4 followed the same day, with one change of plan: the road list
+> now comes from the state's own data (KYTC All Roads joined to the Kentucky 911 centerlines) instead of OpenStreetMap,
+> which gives every road its recorded maintainer, its 911 address ranges and its town. What shipped: `scripts/build-roads.mjs`
+> and the committed `data/roads.json`; `src/lib/roads.ts` (normalizing, MiniSearch index, geometry, house-number
+> placement); `src/lib/places.ts` and the forward mode of the `geocode` function (places and addresses, county only);
+> `src/pages/roads/RoadSearch.tsx` (one combobox for roads, house numbers and places, used by the report form, the map
+> and the list); `setRoadHighlight` in `MapView.tsx`; `?road=` deep links on `/roads` and `/roads/report`;
+> "Report another problem on this road" and "All requests on this road" on ticket pages; migration
+> `0009_roads_from_state_data.sql` (`hub.refresh_roads()` loads the published list into `hub.roads`, `hub.nearest_road()`
+> serves the geocoder, the ticket trigger fills road and maintainer from it); and `scripts/test-roads.mjs` in CI.
+> Section 8 has what was learned.
 
 ## 1. The problem
 
@@ -174,3 +179,29 @@ Phase 1 alone fixes the reported problem. Phases 2 to 4 are independent of each 
 - **Routes versus streets.** US 641 runs along 12th Street and Main Street inside Murray. The list carries one entry
   for the route (aliases: its street names) and one for each street (its route number only where most of the street is
   the route), so "641", "12th st" and "main street" each find what the resident means.
+
+## 9. Notes from building phases 2 to 4
+
+- **Source switch.** Every public Overpass instance was down for the whole working day (a database error on the mirrors,
+  connection resets on the main instance), and OpenStreetMap could only ever guess the maintainer. The Kentucky
+  Transportation Cabinet publishes "All Roads in Kentucky" (CC0, weekly) with the government level that maintains each
+  segment, and the state's 911 program publishes the road centerlines with names, address ranges and city limits. The
+  script now downloads both for Calloway County, matches each 911 piece to the nearest KYTC segment (five sample points,
+  25 m, majority vote), and writes one road per 911 name, split where two unconnected roads share a name ("Main Street"
+  in Murray, Hazel and Kirksey), plus one entry per KY or US route and the KYTC-only roads the 911 system has not named.
+  `--save` and `--from` keep the raw downloads for offline reruns. Both portals need to be reachable from wherever the
+  script runs; GitHub Actions can reach them.
+- **What the state data adds.** The maintainer is a fact (county 1,064 roads, Murray 322, private 279, state 101), the
+  911 address ranges let "1204 Doores Trl" put the pin about where that number falls, and the town disambiguates split
+  names. Hazel's streets are listed with their town and an unknown maintainer because the hub has no contact for Hazel.
+- **One list, two consumers.** `data/roads.json` is the single artifact. The site bundles it; the database loads it with
+  `select * from hub.refresh_roads()` (the `http` extension fetches the published file, so nothing large passes through a
+  migration), re-snapping every ticket afterwards. Run that after each `npm run roads` deploy. The `geocode` function
+  answers a pin with the road from `hub.roads` and uses Photon or Nominatim only for a readable address line.
+- **Places are a fallback, not the first answer.** The box searches the local list first. It asks the geocoder for
+  places only when fewer than three roads match, or the query looks like an address with no listed range, so the typical
+  search never leaves the browser and the Photon and Nominatim usage policies are respected.
+- **The edge functions cannot reach the OpenStreetMap geocoders.** Photon and Nominatim answer 403 to requests from
+  Supabase's edge network (they did before this work too; the function now logs it). So the browser asks Photon directly
+  (it allows cross-origin calls and serves residential clients), with the function's forward mode as the fallback, and the
+  reverse answer for a pin comes from `hub.roads`: road, maintainer and town, which is what the form needs.

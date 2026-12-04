@@ -10,12 +10,19 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 | ticket-action | Resident confirmations, reporter "submitted to county", reporter edits |
 | feedback | Ideas, votes, data-error flags, contact messages, official responses |
 | admin-action | Editor actions: photo moderation, ticket status, ideas, flags, commitments, ratings, publish |
-| geocode | Cached reverse geocoding (Nominatim) with a county/state/city maintainer guess |
+| geocode | `{lat,lng}`: the road under a pin from `hub.roads` (the state's road data; Photon/Nominatim only add an address line). `{q}`: places and addresses in Calloway County (Photon, then Nominatim) for the road finder's fallback. Both cached in `hub.geocode_cache`, 300 lookups per IP per day. Photon and Nominatim answer 403 to Supabase's edge network, so the road data is the only reliable part of the reverse answer and the site asks Photon from the browser first (`src/lib/places.ts`); failures are logged |
 
 Secrets (set in the Supabase dashboard, Edge Functions → Secrets): `TURNSTILE_SECRET` (optional captcha),
 `RESEND_API_KEY` + `EMAIL_FROM` (optional email), `ADMIN_EMAIL` (flag notifications), `SITE_URL`,
-`GITHUB_DISPATCH_TOKEN` + `GITHUB_REPO` (Publish button), `TOKEN_HASH_SALT`, `ALLOWED_ORIGIN`.
+`GITHUB_DISPATCH_TOKEN` + `GITHUB_REPO` (Publish button), `TOKEN_HASH_SALT`, `ALLOWED_ORIGIN`, `ROAD_DEPT_EMAIL` (optional: once the
+Road Department agrees to take reports by email, every new ticket is emailed there at once on the resident's behalf, reply-to and
+copy to the resident, and the ticket is marked submitted; needs `RESEND_API_KEY` and `EMAIL_FROM`. Without it residents get the
+county's web form pre-filled to paste, because that form carries Google reCAPTCHA and the hub will not submit it for them).
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically.
+
+Road list in the database: migration `0009_roads_from_state_data.sql` adds `hub.refresh_roads(url)`, which loads the
+published `data/roads.json` into `hub.roads` and re-snaps every ticket. Run `select * from hub.refresh_roads();` as the
+owner after each road-list deploy (or pass a branch's raw GitHub URL to load before the deploy).
 
 ## ask (Ask the records)
 

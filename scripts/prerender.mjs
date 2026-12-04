@@ -55,6 +55,7 @@ import { createHash } from 'node:crypto';
 const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || (fs.readFileSync('.env.production', 'utf8').match(/^VITE_SUPABASE_URL=(\S+)/m) || [])[1] || '').replace(/\/$/, '');
 const TILES = 'https://tiles.openfreemap.org';
 const TURNSTILE = 'https://challenges.cloudflare.com';
+const PHOTON = 'https://photon.komoot.io'; // places and addresses for the road finder, asked from the browser (src/lib/places.ts)
 function withCsp(doc) {
   const hashes = [...doc.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const policy = [
@@ -63,7 +64,7 @@ function withCsp(doc) {
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: ${SUPABASE_URL} ${TILES}`,
     `font-src 'self' data:`,
-    `connect-src 'self' ${SUPABASE_URL} ${TILES}`,
+    `connect-src 'self' ${SUPABASE_URL} ${TILES} ${PHOTON}`,
     `worker-src 'self' blob:`,
     `child-src blob: ${TURNSTILE}`,
     `frame-src ${TURNSTILE}`,

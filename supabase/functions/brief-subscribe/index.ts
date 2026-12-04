@@ -35,7 +35,11 @@ Deno.serve(async (req) => {
     const url = new URL(req.url), action = url.searchParams.get('action'), value = url.searchParams.get('token');
     if (!value || !['confirm', 'unsubscribe'].includes(action ?? '')) return redirect('invalid');
     if (action === 'confirm') {
-      const { data } = await hub(sb).from('brief_subscribers').update({ status: 'active', confirmed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('confirmation_hash', await sha256(value)).eq('status', 'pending').select('id').maybeSingle();
+      const hash = await sha256(value);
+      const { data: subscriber } = await hub(sb).from('brief_subscribers').select('id,status').eq('confirmation_hash', hash).maybeSingle();
+      if (subscriber?.status === 'active') return redirect('confirmed');
+      if (subscriber?.status !== 'pending') return redirect('unavailable');
+      const { data } = await hub(sb).from('brief_subscribers').update({ status: 'active', confirmed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', subscriber.id).eq('status', 'pending').select('id').maybeSingle();
       return redirect(data ? 'confirmed' : 'unavailable');
     }
     // Compatibility for older issues. New issues ask the reader to confirm on the hub first.

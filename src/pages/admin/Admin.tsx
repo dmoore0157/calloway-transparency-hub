@@ -4,7 +4,7 @@ import { palette, tooltipStyle } from '../../lib/palette';
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { Meta } from '../../components/Meta';
-import { supabase, backendReady, callFn } from '../../lib/supabase';
+import { supabase, backendReady, callFn, publicPhotoUrl } from '../../lib/supabase';
 import { Empty, Section, StatusBadge, Stat } from '../../components/ui';
 import { useAsync } from '../../lib/useAsync';
 import { members, meetings, memberById } from '../../lib/data';
@@ -59,13 +59,54 @@ export function AdminOverview() {
 }
 
 export function AdminPhotos() {
-  const { data, loading, reload } = useAsync(async () => (await hub().from('ticket_photos').select('*').eq('status', 'pending').order('created_at')).data ?? [], [], [] as Record<string, unknown>[]);
+  const { data, loading, reload } = useAsync(async () => {
+    const { data: rows, error } = await hub().from('ticket_photos').select('id,ticket_id,private_path,created_at').eq('status', 'pending').order('created_at');
+    if (error) throw error;
+    return rows ?? [];
+  }, [], [] as Record<string, unknown>[]);
+  const { data: approved, reload: reloadApproved } = useAsync(async () => {
+    const { data: rows } = await hub().from('ticket_photos').select('id,ticket_id,public_path,created_at').eq('status', 'approved').order('created_at', { ascending: false }).limit(12);
+    return rows ?? [];
+  }, [], [] as Record<string, unknown>[]);
   const [urls, setUrls] = useState<Record<string, string>>({});
-  useEffect(() => { data.forEach(async (p) => { const { data: s } = await supabase().storage.from('ticket-photos-private').createSignedUrl(String(p.private_path), 600); if (s) setUrls((u) => ({ ...u, [String(p.id)]: s.signedUrl })); }); }, [data]);
-  const act = async (id: string, action: 'approve' | 'reject', reason?: string) => { await callFn('admin-action', { action: action === 'approve' ? 'approve_photo' : 'reject_photo', photo_id: id, reason }); reload(); };
+  const [previewErrors, setPreviewErrors] = useState<Record<string, string>>({});
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({});
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [busyPhoto, setBusyPhoto] = useState('');
+  const [actionError, setActionError] = useState('');
+  useEffect(() => {
+    let active = true;
+    data.forEach(async (p) => {
+      try {
+        const { url } = await callFn<{ url: string }>('admin-action', { action: 'photo_preview', photo_id: p.id });
+        if (active) setUrls((u) => ({ ...u, [String(p.id)]: url }));
+      } catch (e) { if (active) setPreviewErrors((errors) => ({ ...errors, [String(p.id)]: (e as Error).message })); }
+    });
+    return () => { active = false; };
+  }, [data]);
+  const act = async (id: string, action: 'approve' | 'reject', reason?: string) => {
+    setBusyPhoto(id); setActionError('');
+    try { await callFn('admin-action', { action: action === 'approve' ? 'approve_photo' : 'reject_photo', photo_id: id, reason }); reload(); reloadApproved(); }
+    catch (e) { setActionError((e as Error).message); }
+    finally { setBusyPhoto(''); }
+  };
   if (loading) return <p className="muted">Loading…</p>;
-  if (!data.length) return <Empty>No photos waiting.</Empty>;
-  return (<div className="grid cols-3">{data.map((p) => <div key={String(p.id)} className="card"><img src={urls[String(p.id)]} alt="" style={{ width: '100%', borderRadius: 8 }} /><p className="small muted">Ticket <Link to={`/roads/tickets/${p.ticket_id}`}>{String(p.ticket_id ?? 'unattached')}</Link> · {relTime(String(p.created_at))}</p><div className="row"><button className="btn primary small" onClick={() => act(String(p.id), 'approve')}>Approve</button>{['Not a road issue', 'Identifiable person or plate', 'Offensive', 'Duplicate', 'Unreadable'].map((r) => <button key={r} className="btn small" onClick={() => act(String(p.id), 'reject', r)}>{r}</button>)}</div></div>)}</div>);
+  return (<>
+    <Section title={`Awaiting review (${data.length})`} />
+    {actionError && <div className="notice bad" role="alert">Could not review photo: {actionError}</div>}
+    {!data.length ? <Empty>No photos waiting.</Empty> : <div className="grid cols-3">{data.map((p) => {
+      const id = String(p.id); const url = urls[id];
+      return <div key={id} className="card">
+        {url ? <img src={url} alt={`Photo awaiting review for ticket ${String(p.ticket_id ?? 'unattached')}`} onLoad={() => setLoaded((v) => ({ ...v, [id]: true }))} onError={() => setPreviewErrors((v) => ({ ...v, [id]: 'The photo could not be displayed.' }))} style={{ width: '100%', borderRadius: 8 }} /> : <p className="small muted">Loading private preview…</p>}
+        {previewErrors[id] && <p className="small" role="alert">Preview unavailable: {previewErrors[id]}</p>}
+        <p className="small muted">Ticket <Link to={`/roads/tickets/${p.ticket_id}`}>{String(p.ticket_id ?? 'unattached')}</Link> · {relTime(String(p.created_at))}</p>
+        <label className="small" style={{ display: 'block', marginBottom: 8 }}><input type="checkbox" checked={Boolean(checked[id])} onChange={(e) => setChecked((v) => ({ ...v, [id]: e.target.checked }))} disabled={!loaded[id] || Boolean(previewErrors[id])} /> I checked for visible people, plates, and home or mailbox numbers.</label>
+        <div className="row"><button className="btn primary small" disabled={!loaded[id] || !checked[id] || Boolean(previewErrors[id]) || Boolean(busyPhoto)} onClick={() => act(id, 'approve')}>Approve</button>{['Identifiable person, plate, or address', 'Not a road issue', 'Offensive', 'Duplicate', 'Unreadable'].map((r) => <button key={r} className="btn small" disabled={Boolean(busyPhoto)} onClick={() => act(id, 'reject', r)}>{r}</button>)}</div>
+      </div>;
+    })}</div>}
+    <Section title="Recently approved" />
+    {!approved.length ? <p className="small muted">No approved photos yet.</p> : <div className="grid cols-3">{approved.map((p) => <div key={String(p.id)} className="card"><a href={publicPhotoUrl(String(p.public_path))} target="_blank" rel="noopener noreferrer"><img src={publicPhotoUrl(String(p.public_path))} alt={`Approved photo for ticket ${String(p.ticket_id)}`} style={{ width: '100%', borderRadius: 8 }} /></a><p className="small muted">Ticket <Link to={`/roads/tickets/${p.ticket_id}`}>{String(p.ticket_id ?? 'unattached')}</Link> · {relTime(String(p.created_at))}</p></div>)}</div>}
+  </>);
 }
 
 export function AdminTickets() {

@@ -8,8 +8,18 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>; try { b = await req.json(); } catch { return fail('bad_json', 'Body must be JSON'); }
   const action = str(b.action, 40); const who = admin.email;
 
+  if (action === 'photo_preview') {
+    const id = str(b.photo_id, 60);
+    const { data: p, error: lookupError } = await hub(sb).from('ticket_photos').select('private_path,status').eq('id', id).maybeSingle();
+    if (lookupError) return fail('db', lookupError.message, 500);
+    if (!p || p.status !== 'pending') return fail('not_found', 'No pending photo', 404);
+    const { data: signed, error } = await sb.storage.from('ticket-photos-private').createSignedUrl(p.private_path, 600);
+    if (error || !signed) return fail('storage', error?.message ?? 'Could not open photo', 500);
+    return json({ url: signed.signedUrl });
+  }
   if (action === 'approve_photo' || action === 'reject_photo') {
     const id = str(b.photo_id, 60); const { data: p } = await hub(sb).from('ticket_photos').select('*').eq('id', id).maybeSingle(); if (!p) return fail('not_found', 'No photo', 404);
+    if (p.status !== 'pending') return fail('validation', 'This photo has already been reviewed');
     if (action === 'approve_photo') {
       const { data: file, error } = await sb.storage.from('ticket-photos-private').download(p.private_path); if (error || !file) return fail('storage', error?.message ?? 'download failed', 500);
       const { error: up } = await sb.storage.from('ticket-photos').upload(p.private_path, file, { contentType: file.type || 'image/jpeg', upsert: true, cacheControl: '31536000' }); if (up) return fail('storage', up.message, 500);

@@ -8,16 +8,25 @@ function sniff(b: Uint8Array): string | null {
   if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
   return null;
 }
-/** True if a JPEG carries an APP1 Exif segment (which can hold GPS). The hub's client strips it by re-encoding; API callers must too. */
-function jpegHasExif(b: Uint8Array): boolean {
+/** Drop JPEG metadata segments before storage, including EXIF/GPS and XMP. */
+function stripJpegMetadata(b: Uint8Array): Uint8Array | null {
+  const parts: Uint8Array[] = [b.subarray(0, 2)];
   let i = 2;
-  while (i + 4 < b.length && b[i] === 0xff) {
-    const marker = b[i + 1]; const len = (b[i + 2] << 8) | b[i + 3];
-    if (marker === 0xe1 && b[i + 4] === 0x45 && b[i + 5] === 0x78 && b[i + 6] === 0x69 && b[i + 7] === 0x66) return true;
-    if (marker === 0xda) break; // start of scan
+  while (i + 4 <= b.length && b[i] === 0xff) {
+    const marker = b[i + 1];
+    if (marker === 0xda) { parts.push(b.subarray(i)); return concat(parts); } // compressed image data
+    const len = (b[i + 2] << 8) | b[i + 3];
+    if (len < 2 || i + 2 + len > b.length) return null;
+    // APP1 (EXIF/XMP), APP13 (IPTC), and comments can carry identifying information.
+    if (marker !== 0xe1 && marker !== 0xed && marker !== 0xfe) parts.push(b.subarray(i, i + 2 + len));
     i += 2 + len;
   }
-  return false;
+  return null;
+}
+function concat(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let offset = 0; for (const part of parts) { out.set(part, offset); offset += part.length; }
+  return out;
 }
 function jpegSize(b: Uint8Array): { w: number; h: number } | null {
   let i = 2;
@@ -34,9 +43,10 @@ Deno.serve(async (req) => {
   const file = form.get('file'); const ticketId = String(form.get('ticket_id') ?? '') || null;
   if (!(file instanceof File)) return fail('validation', 'Missing file');
   if (file.size > MAX) return fail('too_large', 'Photos must be under 5 MB');
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = sniff(bytes); if (!type) return fail('type', 'Only JPEG, PNG or WebP photos are accepted');
-  if (type === 'image/jpeg' && jpegHasExif(bytes)) return fail('exif', 'Photo still contains metadata (EXIF). Please upload through the hub, which removes it.');
+  const original = new Uint8Array(await file.arrayBuffer());
+  const type = sniff(original); if (!type) return fail('type', 'Only JPEG, PNG or WebP photos are accepted');
+  const bytes = type === 'image/jpeg' ? stripJpegMetadata(original) : original;
+  if (!bytes) return fail('type', 'This JPEG could not be processed. Please choose another photo.');
   const size = type === 'image/jpeg' ? jpegSize(bytes) : null;
   const id = crypto.randomUUID(); const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg'; const path = `${new Date().getUTCFullYear()}/${id}.${ext}`;
   const { error: upErr } = await sb.storage.from('ticket-photos-private').upload(path, bytes, { contentType: type, upsert: false });

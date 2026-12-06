@@ -26,13 +26,18 @@ export default function TicketPage() {
   // Photos anyone adds after the report: shrunk on the device (EXIF and GPS dropped), uploaded for review, shown here once approved.
   type Adding = { url: string; uploading: boolean; error?: string };
   const [adding, setAdding] = useState<Adding[]>([]);
+  const [photoError, setPhotoError] = useState('');
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
+    setPhotoError('');
     for (const f of Array.from(files).slice(0, MAX_PHOTOS - adding.filter((p) => !p.error).length)) {
-      const resized = await resizePhoto(f); const url = URL.createObjectURL(resized);
+      let resized: File;
+      try { resized = await resizePhoto(f); }
+      catch (e) { setPhotoError((e as Error).message); continue; }
+      const url = URL.createObjectURL(resized);
       setAdding((ps) => [...ps, { url, uploading: true }]);
       try { await uploadPhoto(resized, id); setAdding((ps) => ps.map((x) => (x.url === url ? { ...x, uploading: false } : x))); reloadEvents(); }
-      catch (e) { setAdding((ps) => ps.map((x) => (x.url === url ? { ...x, uploading: false, error: (e as Error).message } : x))); }
+      catch (e) { const message = (e as Error).message; setPhotoError(message); setAdding((ps) => ps.map((x) => (x.url === url ? { ...x, uploading: false, error: message } : x))); }
     }
   };
   const addedOk = adding.filter((p) => !p.uploading && !p.error).length;
@@ -70,6 +75,7 @@ export default function TicketPage() {
     {photos.length === 0 ? <div className="card small muted">No approved photos yet. Photos appear after a quick review. Have one? Add it below.</div> : <div className="photo-grid">{photos.map((p) => <a key={p.id} href={publicPhotoUrl(p.public_path)} target="_blank" rel="noopener noreferrer"><img src={publicPhotoUrl(p.public_path)} alt={p.caption ?? 'Resident-submitted photo'} loading="lazy" /><div className="tiny muted">{p.taken_at ? dateLong(p.taken_at.slice(0, 10)) : relTime(p.created_at)} · resident-submitted</div></a>)}</div>}
     <div className="card" style={{ marginTop: 10 }}>
       <div className="row between"><span className="small"><Camera size={14} /> <strong>Add photos</strong> <span className="muted">anyone can; up to {MAX_PHOTOS} at a time, reviewed before they appear, location data removed on your device</span></span><label className="btn small primary">Take or choose photos<input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} disabled={adding.some((p) => p.uploading)} /></label></div>
+      {photoError && <p className="small" role="alert">Photo upload: {photoError}</p>}
       {adding.length > 0 && <div className="photo-grid" style={{ marginTop: 8 }}>{adding.map((p) => <div key={p.url} style={{ position: 'relative' }}><img src={p.url} alt="" style={{ opacity: p.uploading ? .5 : 1 }} />{p.error ? <span className="badge bad" style={{ position: 'absolute', bottom: 4, left: 4 }}>failed: {p.error}</span> : <span className="badge" style={{ position: 'absolute', bottom: 4, left: 4 }}>{p.uploading ? 'uploading' : 'awaiting review'}</span>}</div>)}</div>}
       {addedOk > 0 && <p className="small" style={{ margin: '8px 0 0' }} aria-live="polite">Thank you. {addedOk} photo{addedOk > 1 ? 's' : ''} added to {t.id}; {addedOk > 1 ? 'they appear' : 'it appears'} here once the hub team has reviewed {addedOk > 1 ? 'them' : 'it'}.</p>}
     </div>

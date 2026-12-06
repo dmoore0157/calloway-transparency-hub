@@ -9,7 +9,7 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 | brief-subscribe | Double opt-in newsletter signup, confirmation and unsubscribe |
 | brief-admin | Source-linked editorial queue, issue approval, and retryable email delivery |
 | submit-ticket | Create a public road ticket plus private contact record; return the county hand-off packet |
-| upload-photo | Accept a photo (JPEG/PNG/WebP, ≤5 MB, no EXIF), store privately pending review |
+| upload-photo | Accept a photo (JPEG/PNG/WebP, ≤5 MB); remove JPEG EXIF/XMP before private storage pending review. The browser converts selected photos to JPEG first. |
 | ticket-action | Resident confirmations, reporter "submitted to county", reporter edits |
 | feedback | Ideas, votes, data-error flags, contact messages, official responses |
 | admin-action | Editor actions: photo moderation, ticket status, ideas, flags, commitments, ratings, publish; `county_packet` and `county_submitted` for the Send-to-county helper (`docs/COUNTY_FORM.md`) |

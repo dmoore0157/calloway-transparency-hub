@@ -21,12 +21,14 @@ Three paths, in the order the hub tries them:
    resident's behalf, reply-to and copy to the resident, and marks the ticket submitted. Nothing else to do. Ask the
    Road Department for an intake address, or to turn on dynamic field population (then the hub can open their form
    filled and the resident only presses Submit).
-2. **The hub team submits the form, without typing.** Admin → Tickets → **Send to county** opens the county's form
-   with the ticket's fields encoded after the `#` in the link (a URL fragment never leaves the browser; the county's
-   server does not see it). On that page the editor taps the **Fill county form** bookmark. It loads
-   `public/county-fill.js` from this site, types every field in, picks the magistrate and severity, never touches the
-   honeypot fields, and stops. The editor reads the form and presses *Submit Concern*. When the county's thank-you
-   appears, the banner's link returns to Admin → Tickets, where **Yes, mark as submitted** records the hand-off:
+2. **The hub team prepares and submits the form.** Admin → Tickets → **Prepare county form** shows the ticket's
+   fields and copy buttons before opening the county's page. On a computer, the optional **Fill county form** bookmark
+   loads `public/county-fill.js` and types the fields into the county form; on a phone the editor copies each field.
+   The optional desktop autofill link carries the packet after `#` for the bookmark helper. The regular phone link
+   does not carry private contact details. The fragment is not sent in the initial HTTP
+   request, but page scripts can read it, so only contact details authorized for sharing should be included.
+   The editor checks the form and presses *Submit Concern*. After the county confirms it, **Record that I submitted**
+   opens the hub confirmation, where **Yes, mark as submitted** records the hand-off:
    public status "submitted to county", today's date, the county's confirmation number if there was one, and a
    timeline entry. Every submission is a real person's, in a real browser, so reCAPTCHA behaves.
 3. **The resident does it.** The hand-off page after a report lists the form's fields in its order with a copy button
@@ -41,9 +43,8 @@ the editor to enter the hub team's own details.
 
 ### Setting up the bookmark (once per device)
 
-- Computer: Admin → Tickets → open "Sending reports to the county" and drag **Fill county form** to the bookmarks bar.
-- Phone: tap **Copy the bookmark code**, bookmark any page, edit that bookmark and paste the code in place of its
-  address; name it "Fill county form". On the county's page, type the name in the address bar and choose it.
+- Computer: Admin → Tickets → open "Optional desktop autofill setup" and drag **Fill county form** to the bookmarks bar.
+- Phone: use the prepared packet's copy buttons; no bookmark setup is required.
 
 The bookmark is only a loader (`src/lib/county.ts`, `bookmarklet()`), so changes to the fill script ship with the
 site; nobody re-saves the bookmark.

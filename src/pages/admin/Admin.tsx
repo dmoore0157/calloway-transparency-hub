@@ -113,6 +113,10 @@ export function AdminTickets() {
   const { data, loading, reload } = useAsync(async () => (await hub().from('tickets').select('id,status,category,severity,location_text,road_name,district_id,submitted_to_county_at,county_reference,created_at').order('created_at', { ascending: false }).limit(200)).data ?? [], [], [] as Record<string, unknown>[]);
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: ReactNode } | null>(null);
+  const [packet, setPacket] = useState<CountyPacket | null>(null);
+  const [preparing, setPreparing] = useState('');
+  const [copiedField, setCopiedField] = useState('');
+  const packetPanel = useRef<HTMLDivElement>(null);
   const [params, setParams] = useSearchParams(); const sent = params.get('sent');
   const set = async (id: string, to_status: string) => {
     setMsg(null);
@@ -120,25 +124,39 @@ export function AdminTickets() {
     catch (e) { setMsg({ ok: false, text: `Couldn't change ${id}: ${(e as Error).message}` }); }
     reload();
   };
-  // Open the county's form with the ticket's fields in the link; the bookmarklet types them in. The tab is opened at once,
-  // inside the click, so popup blockers allow it; its address is set when the packet arrives.
+  // Prepare the county's fields here first. A separate bookmark helper is needed to type into their site.
   const sendToCounty = async (id: string) => {
-    setMsg(null); const tab = window.open('about:blank', '_blank');
+    setMsg(null); setPacket(null); setCopiedField(''); setPreparing(id);
     try {
-      const p = await callFn<CountyPacket>('admin-action', { action: 'county_packet', ticket_id: id }); const url = countyFormLink(p);
-      if (tab) tab.location.href = url;
-      setMsg({ ok: true, text: <>{tab ? 'Opened the county’s form for ' : 'Your browser blocked the new tab. Open the county’s form for '}{id}{tab ? '' : <> <a href={url} target="_blank" rel="noopener noreferrer">here</a></>}. On that page tap your <strong>Fill county form</strong> bookmark, check the fields, press Submit Concern, then follow the banner’s link back here.{!p.shared && <> <strong>The resident did not share contact details</strong>; enter the hub team’s own.</>}{p.already_submitted && <> Note: this ticket was already marked sent on {dateShort(p.already_submitted.slice(0, 10))}.</>}</> });
-    } catch (e) { tab?.close(); setMsg({ ok: false, text: `Couldn't prepare ${id}: ${(e as Error).message}` }); }
+      const p = await callFn<CountyPacket>('admin-action', { action: 'county_packet', ticket_id: id });
+      setPacket(p); window.setTimeout(() => packetPanel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+    } catch (e) { setMsg({ ok: false, text: `Couldn't prepare ${id}: ${(e as Error).message}` }); }
+    finally { setPreparing(''); }
+  };
+  const copyField = async (key: string, value: string) => {
+    try { await navigator.clipboard.writeText(value); setCopiedField(key); }
+    catch { setMsg({ ok: false, text: 'Clipboard access failed. Select and copy the value in the field instead.' }); }
   };
   if (loading) return <p className="muted">Loading…</p>;
   const unsent = data.filter((t) => !t.submitted_to_county_at && !String(t.status).startsWith('closed')).length;
   return (<>
     {sent && <CountySent id={sent} onDone={() => { setParams((q) => { const n = new URLSearchParams(q); n.delete('sent'); return n; }, { replace: true }); reload(); }} />}
     <CountySetup unsent={unsent} />
+    {packet && <div ref={packetPanel} className="card" style={{ borderLeft: '4px solid var(--amber)', marginBottom: 12 }} role="region" aria-label={`Prepare county form for ${packet.id}`}>
+      <div className="row between"><h2 style={{ margin: 0 }}>County form for {packet.id}</h2><button className="btn small" onClick={() => setPacket(null)}>Close</button></div>
+      <p className="small"><strong>1.</strong> Open the county form below. On a phone, use the copy buttons to paste each field. On a computer, the optional autofill link carries the fields to the <strong>Fill county form</strong> bookmark described above. <strong>2.</strong> Check the entries and press the county’s <em>Submit Concern</em> button yourself.</p>
+      <p className="small muted">The county asks for the <strong>reporter’s street address</strong>, separately from the <strong>exact location of the issue</strong>. The reporter’s address may be nowhere near the road problem.</p>
+      {!packet.shared && <p className="notice warn small">The resident did not authorize sharing contact details. The contact fields below are blank; use the hub team’s own details if the county requires them.</p>}
+      {packet.already_submitted && <p className="notice warn small">This ticket was already marked sent on {dateShort(packet.already_submitted.slice(0, 10))}. Check before submitting it again.</p>}
+      <div className="row"><a className="btn primary" href={packet.form_url} target="_blank" rel="noopener noreferrer">Open county form ↗</a><a className="btn small" href={countyFormLink(packet)} target="_blank" rel="noopener noreferrer">Open for desktop autofill ↗</a></div>
+      <h3>Fields to check or copy</h3>
+      <div className="grid cols-2">{([['first', 'Reporter first name'], ['last', 'Reporter last name'], ['address', 'Reporter street address (not the issue location)'], ['phone', 'Reporter phone'], ['email', 'Reporter email'], ['magistrate', 'Magistrate'], ['location', 'Exact location of the issue'], ['description', 'Description of the concern'], ['severity', 'Severity']] as const).map(([key, label]) => <div key={key} className="field"><span>{label}</span><div className="row"><textarea className="input" readOnly rows={key === 'location' || key === 'description' ? 3 : 1} value={packet.fields[key] ?? ''} style={{ flex: 1, resize: 'vertical' }} /><button className="btn small" disabled={!packet.fields[key]} onClick={() => copyField(key, packet.fields[key])}>{copiedField === key ? 'Copied' : 'Copy'}</button></div></div>)}</div>
+      <p className="small">After the county confirms submission, return here and <button className="btn small" onClick={() => setParams((q) => { const n = new URLSearchParams(q); n.set('sent', packet.id); return n; })}>Record that I submitted {packet.id}</button>. This updates the hub’s public tracking status; it does not send the form.</p>
+    </div>}
     <label className="field"><span>Note to attach to the next status change (public)</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></label>
     {msg && <div className={`notice ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ marginBottom: 12 }}>{msg.text}</div>}
     <div className="table-wrap"><table className="data"><thead><tr><th>Ticket</th><th>Where</th><th>Status</th><th>County form</th><th>Set status</th></tr></thead><tbody>{data.map((t) => <tr key={String(t.id)}><td><Link to={`/roads/tickets/${t.id}`}>{String(t.id)}</Link><div className="tiny muted">{String(t.category)} · {String(t.severity)} · {dateShort(String(t.created_at).slice(0, 10))}</div></td><td className="small">{String(t.road_name ?? '')} {String(t.location_text)}</td><td><StatusBadge status={String(t.status)} /></td>
-      <td className="small">{t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} onClick={() => sendToCounty(String(t.id))}>Send again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" onClick={() => sendToCounty(String(t.id))}>Send to county</button>}</td>
+      <td className="small">{t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>Prepare again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>{preparing === String(t.id) ? 'Preparing…' : 'Prepare county form'}</button>}</td>
       <td><select className="input" value={String(t.status)} onChange={(e) => set(String(t.id), e.target.value)}>{['reported', 'submitted_to_county', 'acknowledged', 'in_progress', 'fixed', 'closed_not_county', 'closed_duplicate', 'closed_invalid'].map((s) => <option key={s} value={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>
   </>);
 }
@@ -157,16 +175,15 @@ function CountySent({ id, onDone }: { id: string; onDone: () => void }) {
 
 /** One-time setup per device: the "Fill county form" bookmark. React refuses javascript: hrefs, so the link is set by hand. */
 function CountySetup({ unsent }: { unsent: number }) {
-  const a = useRef<HTMLAnchorElement>(null); const [copied, setCopied] = useState(false);
+  const a = useRef<HTMLAnchorElement>(null);
   useEffect(() => { a.current?.setAttribute('href', bookmarklet()); }, []);
-  const copy = async () => { try { await navigator.clipboard.writeText(bookmarklet()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ } };
   return (<details className="card" style={{ marginBottom: 12 }}>
-    <summary style={{ cursor: 'pointer' }}><strong>Sending reports to the county</strong> <span className="small muted">· {unsent} not yet sent · one-time setup: the "Fill county form" bookmark</span></summary>
+    <summary style={{ cursor: 'pointer' }}><strong>Optional desktop autofill setup</strong> <span className="small muted">· {unsent} not yet sent · the "Fill county form" bookmark</span></summary>
     <div className="small" style={{ marginTop: 10 }}>
-      <p>The Road Department's form runs Google reCAPTCHA, so nothing submits it automatically; a person does, and this takes the typing out of it. <strong>Send to county</strong> opens the county's form with the ticket's details carried in the link. On that page, tap the bookmark: it fills every field and tells you anything it could not. Read it, press <em>Submit Concern</em>, then use the banner's link to come back here and mark the ticket as sent.</p>
+      <p>The Road Department's form runs Google reCAPTCHA, so a person must submit it. <strong>Prepare county form</strong> shows every field on this page. On a computer, the optional bookmark can then fill the county's form; on a phone, use the copy buttons in the prepared packet. Read the county form and press <em>Submit Concern</em>, then return to mark the ticket sent.</p>
       <p style={{ margin: '10px 0' }}><strong>On a computer:</strong> drag this link to your bookmarks bar → <a ref={a} className="btn small brand" onClick={(e) => e.preventDefault()} title="Drag me to the bookmarks bar">Fill county form</a> <span className="muted">(clicking it here does nothing)</span></p>
-      <p style={{ margin: '10px 0' }}><strong>On a phone:</strong> <button className="btn small" onClick={copy}>{copied ? 'Copied' : 'Copy the bookmark code'}</button>, then bookmark any page, edit that bookmark, and paste the code in place of its address. Name it "Fill county form". On the county's page, type the bookmark's name in the address bar and choose it.</p>
-      <p className="muted">The bookmark only loads the helper from this site, so updates to the county's form are fixed here once, without anyone re-saving the bookmark. Residents' contact details travel inside the link's fragment, which the county's server never receives, and only when the resident ticked "the hub team may send this for me".</p>
+      <p style={{ margin: '10px 0' }}><strong>On a phone:</strong> no setup is needed. Use the copy buttons in the prepared packet to paste the county's required fields.</p>
+      <p className="muted">The bookmark loads the helper from this site, so updates do not require re-saving it. The desktop autofill link includes the authorized contact details in its URL fragment; the ordinary county-form link does not.</p>
     </div>
   </details>);
 }

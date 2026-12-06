@@ -26,11 +26,12 @@ jobs:
         run: |
           if [ -z "$CRON_SECRET" ]; then echo 'BRIEF_CRON_SECRET is not configured'; exit 1; fi
           for i in $(seq 1 15); do
-            result=$(curl --fail-with-body --retry 2 --max-time 130 -sS \
+            status=$(curl --max-time 130 -sS -o /tmp/brief-image-result.json -w '%{http_code}' \
               'https://ccvfdtgjwwjfrzcvocom.supabase.co/functions/v1/brief-admin' \
               -H 'Content-Type: application/json' \
               -H "x-brief-cron: ${CRON_SECRET}" \
               -d '{"action":"image_backfill"}') || exit 1
-            echo "$result" | jq -c '{id,remaining,done,error}'
-            if [ "$(echo "$result" | jq -r '.done // false')" = true ]; then break; fi
+            jq -c '{id,remaining,done,error}' /tmp/brief-image-result.json
+            if [ "$status" -ge 400 ]; then exit 1; fi
+            if [ "$(jq -r '.done // false' /tmp/brief-image-result.json)" = true ]; then break; fi
           done

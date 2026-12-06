@@ -93,6 +93,7 @@ Deno.serve(async (req) => {
     return json(data?.length ? await sendIssue(data[0].id) : { sent: 0, note: 'No approved issue' });
   }
   if (action === 'image_backfill' && cron) {
+    if (!Deno.env.get('OPENAI_API_KEY')) return json({ configured: false, note: 'OPENAI_API_KEY is not configured' });
     const { data, error } = await table().from('brief_stories').select('id,status').in('status', ['published','review','draft']).is('image_url', null).order('published_at', { ascending: false }).limit(100);
     if (error) return fail('database', error.message, 500);
     const next = (data ?? []).find((story) => story.status === 'published') ?? data?.[0];

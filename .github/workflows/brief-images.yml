@@ -31,7 +31,8 @@ jobs:
               -H 'Content-Type: application/json' \
               -H "x-brief-cron: ${CRON_SECRET}" \
               -d '{"action":"image_backfill"}') || exit 1
-            jq -c '{id,remaining,done,error}' /tmp/brief-image-result.json
+            jq -c '{id,remaining,done,configured,note,error}' /tmp/brief-image-result.json
             if [ "$status" -ge 400 ]; then exit 1; fi
+            if [ "$(jq -r '.configured == false' /tmp/brief-image-result.json)" = true ]; then break; fi
             if [ "$(jq -r '.done // false' /tmp/brief-image-result.json)" = true ]; then break; fi
           done

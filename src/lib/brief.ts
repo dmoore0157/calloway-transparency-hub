@@ -14,7 +14,16 @@ export const launchStories: Story[] = [
 export const recentCutoff = () => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().slice(0, 10); };
 export const recentStories = (stories: Story[]) => stories.filter((s) => s.published_at >= recentCutoff()).sort((a, b) => a.priority - b.priority || b.published_at.localeCompare(a.published_at));
 export const archivedStories = (stories: Story[]) => stories.filter((s) => s.published_at < recentCutoff()).sort((a, b) => b.published_at.localeCompare(a.published_at));
-export const storyImage = (s: Story) => s.image_url?.startsWith('http') ? s.image_url : s.image_url ? `${import.meta.env.BASE_URL}brief/${s.image_url}` : null;
+export const fallbackStoryImage = (s: Story) => {
+  const topic = `${s.category} ${s.title}`.toLowerCase();
+  const name = /school|education|university|student/.test(topic) ? 'schools-illustration.webp'
+    : /election|candidate|vote|ballot/.test(topic) ? 'election-illustration.webp'
+    : /park|recreation/.test(topic) ? 'parks-illustration.webp'
+    : 'city-budget-illustration.webp';
+  return `${import.meta.env.BASE_URL}brief/${name}`;
+};
+export const storyImage = (s: Story) => s.image_url?.startsWith('http') ? s.image_url : s.image_url ? `${import.meta.env.BASE_URL}brief/${s.image_url}` : fallbackStoryImage(s);
+export const storyImageCredit = (s: Story) => s.image_url ? (s.image_credit || 'Editorial image') : 'Generic topic illustration';
 
 export async function loadStories(): Promise<Story[]> {
   if (!backendReady) return launchStories;

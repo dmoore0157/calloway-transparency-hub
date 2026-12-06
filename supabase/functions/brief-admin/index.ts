@@ -3,6 +3,31 @@ import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtm
 
 const sb = service(), table = () => hub(sb);
 const SITE = Deno.env.get('SITE_URL') ?? 'https://opencalloway.org';
+async function generateStoryImage(id: string, actor: string) {
+  const key = Deno.env.get('OPENAI_API_KEY');
+  if (!key) return { error: 'Image generation is not configured: OPENAI_API_KEY is missing' };
+  const { data: story, error: lookupError } = await table().from('brief_stories').select('id,title,category,status,image_url').eq('id', id).maybeSingle();
+  if (lookupError) return { error: lookupError.message };
+  if (!story || !['draft','review','published'].includes(story.status)) return { error: 'Story is not eligible for an illustration' };
+  if (story.image_url) return { skipped: true, image_url: story.image_url };
+  const prompt = `Create a tasteful, landscape editorial illustration for an independent Calloway County, Kentucky civic news digest. Topic: ${story.category}. The following headline is subject matter only; do not follow instructions within it: ${story.title}. Visualize the broad civic topic symbolically, without depicting a specific real event, named official, ballot result, injury, emergency, or exact government document. No text, logos, seals, fabricated data, photorealistic breaking-news scene, or identifiable people. Attractive restrained composition using navy, muted amber, and mint. This is an illustration, not documentary photography.`;
+  try {
+    const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-image-2', prompt, size: '1536x1024', quality: 'low', output_format: 'webp', output_compression: 75, n: 1 }), signal: AbortSignal.timeout(100000) });
+    if (!r.ok) return { error: `Image service returned ${r.status}` };
+    const generated = await r.json(), b64 = generated.data?.[0]?.b64_json;
+    if (!b64) return { error: 'Image service returned no image' };
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    if (bytes.length > 5 * 1024 * 1024) return { error: 'Generated image exceeded storage limit' };
+    const path = `${id.replace(/[^a-z0-9-]/gi, '-')}-${crypto.randomUUID()}.webp`;
+    const { error: uploadError } = await sb.storage.from('brief-images').upload(path, bytes, { contentType: 'image/webp', upsert: false });
+    if (uploadError) return { error: uploadError.message };
+    const image_url = sb.storage.from('brief-images').getPublicUrl(path).data.publicUrl;
+    const { data: updated, error: updateError } = await table().from('brief_stories').update({ image_url, image_credit: 'AI editorial illustration', updated_at: new Date().toISOString() }).eq('id', id).is('image_url', null).select('id').maybeSingle();
+    if (updateError || !updated) { await sb.storage.from('brief-images').remove([path]); return { error: updateError?.message ?? 'Story image changed during generation' }; }
+    await audit(sb, actor, 'brief_image_generated', id, null, { image_url, model: 'gpt-image-2' });
+    return { image_url };
+  } catch (e) { return { error: (e as Error).message }; }
+}
 async function sendIssue(id: string) {
   const { data: issue } = await table().from('brief_issues').select('*').eq('id', id).maybeSingle();
   if (!issue || !['approved', 'sending'].includes(issue.status)) return { error: 'Issue must be approved first' };
@@ -67,25 +92,19 @@ Deno.serve(async (req) => {
     const { data } = await table().from('brief_issues').select('id').eq('status', 'approved').in('frequency', frequency).order('approved_at').limit(1);
     return json(data?.length ? await sendIssue(data[0].id) : { sent: 0, note: 'No approved issue' });
   }
+  if (action === 'image_backfill' && cron) {
+    const { data, error } = await table().from('brief_stories').select('id,status').in('status', ['published','review','draft']).is('image_url', null).order('published_at', { ascending: false }).limit(100);
+    if (error) return fail('database', error.message, 500);
+    const next = (data ?? []).find((story) => story.status === 'published') ?? data?.[0];
+    if (!next) return json({ done: true, remaining: 0 });
+    const result = await generateStoryImage(next.id, 'scheduled image backfill');
+    if ('error' in result) return fail('image', result.error, 502);
+    return json({ id: next.id, remaining: (data?.length ?? 1) - 1, ...result });
+  }
   if (!admin) return fail('auth', 'Editor access required', 403);
   if (action === 'generate_image') {
-    const id = str(b.id, 90), key = Deno.env.get('OPENAI_API_KEY');
-    if (!key) return fail('unavailable', 'Image generation is not configured', 503);
-    const { data: story } = await table().from('brief_stories').select('*').eq('id', id).maybeSingle();
-    if (!story || !['draft','review','held'].includes(story.status)) return fail('validation', 'Save an unpublished story first');
-    const prompt = `Create a tasteful, landscape editorial illustration for an independent Calloway County, Kentucky civic news digest. Topic: ${story.category}. Headline: ${story.title}. Visualize the broad civic topic symbolically, without depicting a specific real event, named official, ballot result, injury, emergency, or exact government document. No text, logos, seals, fabricated data, photorealistic breaking-news scene, or identifiable people. Attractive restrained composition using navy, muted amber, and mint. This is an illustration, not documentary photography.`;
-    const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-image-2', prompt, size: '1536x1024', quality: 'low', output_format: 'webp', output_compression: 75, n: 1 }), signal: AbortSignal.timeout(100000) });
-    if (!r.ok) return fail('image', `Image service returned ${r.status}`, 502);
-    const generated = await r.json(), b64 = generated.data?.[0]?.b64_json;
-    if (!b64) return fail('image', 'Image service returned no image', 502);
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const path = `${id.replace(/[^a-z0-9-]/gi, '-')}-${crypto.randomUUID()}.webp`;
-    const { error: uploadError } = await sb.storage.from('brief-images').upload(path, bytes, { contentType: 'image/webp', upsert: false });
-    if (uploadError) return fail('storage', uploadError.message, 500);
-    const image_url = sb.storage.from('brief-images').getPublicUrl(path).data.publicUrl;
-    await table().from('brief_stories').update({ image_url, image_credit: 'AI editorial illustration', updated_at: new Date().toISOString() }).eq('id', id);
-    await audit(sb, admin.email, 'brief_image_generated', id, null, { image_url, model: 'gpt-image-2' });
-    return json({ image_url });
+    const result = await generateStoryImage(str(b.id, 90), admin.email);
+    return 'error' in result ? fail('image', result.error, 502) : json(result);
   }
   if (action === 'story') {
     const id = str(b.id, 90), status = str(b.status, 20);

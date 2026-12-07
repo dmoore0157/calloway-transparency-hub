@@ -54,14 +54,19 @@ export const FLAGGED = /\b(fuck|shit|bitch|nigg|fag|retard)/i;
 
 const escapeEmail = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const linkedBody = (body: string) => body.split(/(https:\/\/[^\s]+)/g).map((part) => part.startsWith('https://') ? `<a href="${escapeEmail(part)}" style="color:#174c55;text-decoration:underline">${escapeEmail(part)}</a>` : escapeEmail(part).replace(/\n/g, '<br>')).join('');
-export function issueHtml(subject: string, body: string, site: string, address: string, unsubscribe: string) {
+export function issueHtml(subject: string, body: string, site: string, address: string, unsubscribe: string, images: Record<string, unknown> = {}) {
+  const art = (url: unknown, alt: string) => typeof url === 'string' && /^https:\/\//.test(url)
+    ? `<div style="margin:16px 0 24px"><img src="${escapeEmail(url)}" alt="${escapeEmail(alt)}" width="536" style="width:100%;height:auto;border-radius:12px;display:block"><div style="font-size:11px;color:#566779;margin-top:6px">AI editorial illustration · symbolic, not a photo of an event</div></div>` : '';
+  const sections = linkedBody(body)
+    .replace('ROAD REPORTS &amp; RESPONSES<br>', `ROAD REPORTS &amp; RESPONSES<br>${art(images.roads, 'Illustration of road reports and public records')}`)
+    .replace('FISCAL COURT: MINUTES &amp; VOTES<br>', `FISCAL COURT: MINUTES &amp; VOTES<br>${art(images.meetings, 'Illustration of county meeting records and votes')}`);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeEmail(subject)}</title></head>
 <body style="margin:0;padding:0;background:#edf2f5;color:#18243c;font-family:Arial,Helvetica,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Sourced local updates and a clearer week in Calloway County.</div>
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#edf2f5"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden">
 <tr><td style="background:#18243c;padding:24px 32px;color:#fff"><div style="font-size:12px;font-weight:bold;letter-spacing:2px;color:#67d9c4">OPEN CALLOWAY</div><div style="font-size:26px;line-height:1.2;font-weight:bold;margin-top:9px">The Calloway Brief</div><div style="font-size:13px;color:#c9d4e0;margin-top:5px">Local facts. Original sources. A clearer week.</div></td></tr>
-<tr><td style="padding:32px"><div style="font-size:12px;font-weight:bold;letter-spacing:1.6px;color:#9b6409">YOUR LOCAL CIVIC DIGEST</div><h1 style="font-size:26px;line-height:1.25;margin:12px 0 22px;color:#18243c">${escapeEmail(subject)}</h1><div style="font-size:15px;line-height:1.65;overflow-wrap:anywhere">${linkedBody(body)}</div><p style="margin:26px 0 0"><a href="${escapeEmail(site)}/brief" style="display:inline-block;background:#174c55;border-radius:8px;padding:13px 19px;color:#fff;font-size:15px;font-weight:bold;text-decoration:none">Explore the Brief →</a></p></td></tr>
+<tr><td style="padding:32px"><div style="font-size:12px;font-weight:bold;letter-spacing:1.6px;color:#9b6409">YOUR LOCAL CIVIC DIGEST</div><h1 style="font-size:26px;line-height:1.25;margin:12px 0 22px;color:#18243c">${escapeEmail(subject)}</h1>${art(images.hero, 'Illustration of the week in Calloway County')}<div style="font-size:15px;line-height:1.65;overflow-wrap:anywhere">${sections}</div><p style="margin:26px 0 0"><a href="${escapeEmail(site)}/brief" style="display:inline-block;background:#174c55;border-radius:8px;padding:13px 19px;color:#fff;font-size:15px;font-weight:bold;text-decoration:none">Explore the Brief →</a></p></td></tr>
 <tr><td style="padding:22px 32px;background:#f3f6f7;color:#566779;font-size:12px;line-height:1.6">Open Calloway is independent and nonpartisan. Follow the original links to check each source.<br>${escapeEmail(address)}<br><a href="${escapeEmail(unsubscribe)}" style="color:#174c55">Unsubscribe</a> · <a href="${escapeEmail(site)}/brief" style="color:#174c55">Visit the hub</a></td></tr>
 </table></td></tr></table></body></html>`;
 }

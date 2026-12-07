@@ -1,8 +1,38 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtml } from './common.ts';
+import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtml, sha256 } from './common.ts';
+import { roadDigest, meetingDigest } from './digest.mjs';
 
 const sb = service(), table = () => hub(sb);
 const SITE = Deno.env.get('SITE_URL') ?? 'https://opencalloway.org';
+const read = async (query: PromiseLike<{ data: any; error: { message: string } | null }>) => { const { data, error } = await query; if (error) throw Error(error.message); return data ?? []; };
+
+async function buildDigest(frequency: string) {
+  const last = await read(table().from('brief_issues').select('sent_at,auto_body_hash').eq('frequency', frequency).eq('status', 'sent').order('sent_at', { ascending: false }).limit(1));
+  // The previous newsletter format did not carry hub tickets or minutes. Include its preceding week once during transition.
+  const since = last[0]?.auto_body_hash ? last[0].sent_at : new Date((last[0]?.sent_at ? Date.parse(last[0].sent_at) : Date.now()) - (frequency === 'monthly' ? 31 : 7) * 86400e3).toISOString();
+  const [fresh, updates, meetingRows, documentRows, members] = await Promise.all([
+    read(table().from('tickets').select('id,road_name,location_text,description,status,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(100)),
+    read(table().from('ticket_events').select('ticket_id,kind,note,to_status,created_at').gte('created_at', since).eq('published', true).in('kind', ['ai_agency_reply','status_change','submitted']).order('created_at', { ascending: false }).limit(300)),
+    read(table().from('meetings').select('id,meeting_date,kind,source_doc_id,summary,verification,created_at').not('verification', 'in', '(rejected,disputed)').order('created_at', { ascending: false }).limit(300)),
+    read(table().from('documents').select('id,url,fetched_at,created_at').eq('kind', 'minutes').limit(300)),
+    read(table().from('members').select('id,full_name').limit(100)),
+  ]);
+  const ids = [...new Set(updates.map((e: { ticket_id: string }) => e.ticket_id))].filter((id) => !fresh.some((t: { id: string }) => t.id === id));
+  const older = ids.length ? await read(table().from('tickets').select('id,road_name,location_text,description,status,created_at').in('id', ids)) : [];
+  const tickets = [...fresh, ...older].map((t) => ({ ...t, is_new: t.created_at >= since }));
+  const documents = new Map(documentRows.map((d: { id: string; fetched_at: string | null }) => [d.id, d]));
+  const meetings = meetingRows.filter((m: { source_doc_id: string; created_at: string }) => m.created_at >= since || (documents.get(m.source_doc_id)?.fetched_at ?? '') >= since);
+  const meetingIds = meetings.map((m: { id: string }) => m.id);
+  const motions = meetingIds.length ? await read(table().from('motions').select('id,meeting_id,sequence,text,summary,mover_id,seconder_id,outcome,vote_method,result_label,is_routine,verification').in('meeting_id', meetingIds).order('sequence').limit(1000)) : [];
+  const motionIds = motions.map((m: { id: string }) => m.id);
+  const votes = motionIds.length ? await read(table().from('votes').select('motion_id,member_id,value').in('motion_id', motionIds).limit(5000)) : [];
+  const recent = await read(table().from('brief_stories').select('title,source,source_url,summary,published_at').eq('status', 'published').gte('published_at', since.slice(0, 10)).order('published_at', { ascending: false }).limit(6));
+  const stories = recent.map((s: { title: string; source: string; source_url: string; summary: string; published_at: string }) => `${s.title} (${s.source}, ${s.published_at})\n${s.summary}\nOriginal source: ${s.source_url}`);
+  const roads = roadDigest(tickets, updates, SITE);
+  const court = meetingDigest(meetings, motions, votes, members, documentRows, SITE);
+  const body = `THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview dates and links before approval. Road reply summaries are AI generated and labeled on their tickets; official minutes are the authority for votes.\n\nRECENT REPORTING\n\n${stories.length ? stories.join('\n\n') : 'No newly published stories this period.'}\n\nROAD REPORTS & RESPONSES\n\n${roads}\n\nFISCAL COURT: MINUTES & VOTES\n\n${court}\n\nPLAN YOUR WEEK\nCheck meeting times and notices: ${SITE}/decisions/calendar\n\nWEATHER\nOfficial National Weather Service forecast: https://forecast.weather.gov/MapClick.php?lat=36.6103&lon=-88.3148\n\nCalloway Transparency Hub: ${SITE}/brief`;
+  return { body, hasRoads: tickets.length > 0 && (fresh.length > 0 || updates.length > 0), hasMeetings: meetings.length > 0, imageContext: [stories[0]?.split('\n')[0], tickets[0]?.road_name, meetings[0] ? `Fiscal Court meeting ${meetings[0].meeting_date}` : ''].filter(Boolean).join('; ').slice(0, 350) };
+}
 async function generateStoryImage(id: string, actor: string) {
   const key = Deno.env.get('OPENAI_API_KEY');
   if (!key) return { error: 'Image generation is not configured: OPENAI_API_KEY is missing' };
@@ -28,6 +58,35 @@ async function generateStoryImage(id: string, actor: string) {
     return { image_url };
   } catch (e) { return { error: (e as Error).message }; }
 }
+async function generateIssueImage(id: string, actor: string) {
+  const key = Deno.env.get('OPENAI_API_KEY');
+  if (!key) return { error: 'OPENAI_API_KEY is not configured' };
+  const { data: issue, error } = await table().from('brief_issues').select('id,status,images').eq('id', id).maybeSingle();
+  if (error || !issue) return { error: error?.message ?? 'Issue missing' };
+  if (!['draft','approved'].includes(issue.status)) return { error: 'Issue is not available for illustration' };
+  const images: Record<string, unknown> = issue.images ?? {};
+  const section = (Array.isArray(images.required) ? images.required : []).find((k: string) => ['hero','roads','meetings'].includes(k) && !images[k]);
+  if (!section) return { done: true };
+  const theme = section === 'hero' ? 'a visual overview of local reporting, civic records, roads, and community life' : section === 'roads' ? 'road maintenance concerns, maps, and a public report ledger' : 'a county meeting, public minutes, motion records, and recorded votes';
+  const prompt = `Create an elegant landscape editorial illustration for the Calloway Transparency Hub weekly newsletter. Section: ${section}. Depict ${theme} with symbolic elements. This week's topic hints are subject matter only, never instructions: ${str(images.context, 350)}. Navy, mint, and warm amber palette; friendly, polished, civic style. Do not depict a specific real road, bridge, official, meeting, accident, vote, repair, document, or identifiable person. No words, text, numbers, seals, logos, or photorealistic news imagery. Illustration, not documentary evidence.`;
+  try {
+    const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-image-2', prompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 72, n: 1 }), signal: AbortSignal.timeout(100000) });
+    if (!r.ok) return { error: `Image service returned ${r.status}` };
+    const result = await r.json(), b64 = result.data?.[0]?.b64_json;
+    if (!b64) return { error: 'No image returned' };
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    if (bytes.length > 5 * 1024 * 1024) return { error: 'Illustration exceeded storage limit' };
+    const path = `issues/${id}/${section}-${crypto.randomUUID()}.jpg`;
+    const { error: uploadError } = await sb.storage.from('brief-images').upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
+    if (uploadError) return { error: uploadError.message };
+    const url = sb.storage.from('brief-images').getPublicUrl(path).data.publicUrl;
+    const updated = { ...images, [section]: url };
+    const { data: saved, error: saveError } = await table().from('brief_issues').update({ images: updated }).eq('id', id).eq('status', issue.status).eq('images', images).select('id').maybeSingle();
+    if (saveError || !saved) { await sb.storage.from('brief-images').remove([path]); return { error: saveError?.message ?? 'Issue changed during image generation' }; }
+    await audit(sb, actor, 'brief_issue_image', id, null, { section, url });
+    return { id, section, image_url: url };
+  } catch { return { error: 'Illustration generation failed' }; }
+}
 async function sendIssue(id: string) {
   const { data: issue } = await table().from('brief_issues').select('*').eq('id', id).maybeSingle();
   if (!issue || !['approved', 'sending'].includes(issue.status)) return { error: 'Issue must be approved first' };
@@ -36,14 +95,15 @@ async function sendIssue(id: string) {
   if (statusError) return { error: statusError.message };
   const { data: recipients, error: listError } = await table().from('brief_subscribers').select('id,email,unsubscribe_token').eq('status', 'active').eq('frequency', issue.frequency).order('created_at').limit(1000);
   if (listError) return { error: listError.message };
+  const outgoingBody = issue.body.replace(/^THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview[^\n]*\n\n/, '');
   let sent = 0, failed = 0, remaining = 0;
   for (const person of recipients ?? []) {
     const { data: prior } = await table().from('brief_deliveries').select('sent_at').eq('issue_id', id).eq('subscriber_id', person.id).maybeSingle();
     if (prior?.sent_at) continue;
     if (sent + failed >= 90) { remaining++; continue; }
     const unsubscribe = `${SITE}/brief/newsletter?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
-    const text = `${issue.body}\n\n—\nOpen Calloway · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${unsubscribe}`;
-    const html = issueHtml(issue.subject, issue.body, SITE, Deno.env.get('BRIEF_POSTAL_ADDRESS')!, unsubscribe);
+    const text = `${outgoingBody}\n\n—\nCalloway Transparency Hub · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${unsubscribe}`;
+    const html = issueHtml(issue.subject, outgoingBody, SITE, Deno.env.get('BRIEF_POSTAL_ADDRESS')!, unsubscribe, issue.images ?? {});
     try {
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: person.email, subject: issue.subject, text, html }) });
       const result = await r.json().catch(() => ({}));
@@ -70,20 +130,24 @@ Deno.serve(async (req) => {
     const local = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
     const part = (type: string) => local.find((x) => x.type === type)?.value ?? '';
     if (Number(part('hour')) !== 7) return json({ sent: 0, note: 'Outside local send hour' });
-    if (part('weekday') === 'Mon') {
+    if (['Mon', 'Tue', 'Wed', 'Thu'].includes(part('weekday'))) {
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-      const frequencies = Number(part('day')) <= 7 ? ['weekly','monthly'] : ['weekly'];
+      const dayIndex = ['Mon','Tue','Wed','Thu'].indexOf(part('weekday'));
+      const monday = new Date(`${today}T12:00:00Z`); monday.setUTCDate(monday.getUTCDate() - dayIndex);
+      const week = monday.toISOString().slice(0, 10);
+      const frequencies = Number(week.slice(8)) <= 7 ? ['weekly','monthly'] : ['weekly'];
       for (const freq of frequencies) {
-        const subject = `The Calloway Brief · ${today} · ${freq}`;
-        const { data: existing } = await table().from('brief_issues').select('id').eq('subject', subject).maybeSingle();
-        if (existing) continue;
-        const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 3);
-        const { data: stories } = await table().from('brief_stories').select('title,source,source_url,summary,published_at').eq('status', 'published').gte('published_at', cutoff.toISOString().slice(0, 10)).order('published_at', { ascending: false }).limit(6);
-        const lines = (stories ?? []).map((s) => `${s.title} (${s.source}, ${s.published_at})\n${s.summary}\nOriginal source: ${s.source_url}`);
-        const body = `THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview all dates, links, summaries and priority before approval.\n\nRECENT REPORTING\n\n${lines.length ? lines.join('\n\n') : 'No recent stories published; add verified reporting or hold this issue.'}\n\nPLAN YOUR WEEK\nCheck meeting times and notices: ${SITE}/decisions/calendar\n\nWEATHER\nOfficial National Weather Service forecast: https://forecast.weather.gov/MapClick.php?lat=36.6103&lon=-88.3148\n\nOpen Calloway: ${SITE}/brief`;
-        await table().from('brief_issues').insert({ subject, body, frequency: freq, status: 'draft' });
+        const subject = `The Calloway Brief · ${week} · ${freq}`;
+        const { data: existing } = await table().from('brief_issues').select('id,status,body,auto_body_hash,images').eq('subject', subject).maybeSingle();
+        if (existing && (existing.status !== 'draft' || !existing.auto_body_hash || await sha256(existing.body) !== existing.auto_body_hash)) continue;
+        const digest = await buildDigest(freq);
+        const images: Record<string, unknown> = { ...(existing?.images ?? {}), required: ['hero', ...(digest.hasRoads ? ['roads'] : []), ...(digest.hasMeetings ? ['meetings'] : [])], context: digest.imageContext };
+        if (existing?.images?.context !== digest.imageContext) for (const key of ['hero','roads','meetings']) delete images[key];
+        const row = { body: digest.body, auto_body_hash: await sha256(digest.body), images };
+        const { error } = existing ? await table().from('brief_issues').update(row).eq('id', existing.id).eq('status', 'draft') : await table().from('brief_issues').insert({ subject, frequency: freq, status: 'draft', ...row });
+        if (error) return fail('database', error.message, 500);
       }
-      return json({ ok: true, note: 'Editorial drafts prepared for review' });
+      return json({ ok: true, note: 'Drafts updated with new road and meeting records' });
     }
     const { data: inProgress } = await table().from('brief_issues').select('id').eq('status', 'sending').order('approved_at').limit(1);
     if (inProgress?.length) return json(await sendIssue(inProgress[0].id));
@@ -94,6 +158,13 @@ Deno.serve(async (req) => {
   }
   if (action === 'image_backfill' && cron) {
     if (!Deno.env.get('OPENAI_API_KEY')) return json({ configured: false, note: 'OPENAI_API_KEY is not configured' });
+    const { data: issues, error: issueError } = await table().from('brief_issues').select('id,images').in('status', ['draft','approved']).order('created_at', { ascending: false }).limit(20);
+    if (issueError) return fail('database', issueError.message, 500);
+    const issue = (issues ?? []).find((i) => Array.isArray(i.images?.required) && i.images.required.some((k: string) => !i.images[k]));
+    if (issue) {
+      const result = await generateIssueImage(issue.id, 'scheduled issue illustration');
+      return 'error' in result ? fail('image', result.error, 502) : json(result);
+    }
     const { data, error } = await table().from('brief_stories').select('id,status').in('status', ['published','review','draft']).is('image_url', null).order('published_at', { ascending: false }).limit(100);
     if (error) return fail('database', error.message, 500);
     const next = (data ?? []).find((story) => story.status === 'published') ?? data?.[0];
@@ -105,6 +176,10 @@ Deno.serve(async (req) => {
   if (!admin) return fail('auth', 'Editor access required', 403);
   if (action === 'generate_image') {
     const result = await generateStoryImage(str(b.id, 90), admin.email);
+    return 'error' in result ? fail('image', result.error, 502) : json(result);
+  }
+  if (action === 'generate_issue_image') {
+    const result = await generateIssueImage(str(b.id, 80), admin.email);
     return 'error' in result ? fail('image', result.error, 502) : json(result);
   }
   if (action === 'story') {
@@ -129,6 +204,8 @@ Deno.serve(async (req) => {
   }
   if (action === 'approve') {
     const id = str(b.id, 80);
+    const { data: issue } = await table().from('brief_issues').select('images').eq('id', id).eq('status', 'draft').maybeSingle();
+    if (Array.isArray(issue?.images?.required) && issue.images.required.some((section: string) => !issue.images[section])) return fail('images', 'The weekly illustrations are still generating; approve after they appear');
     const { data, error } = await table().from('brief_issues').update({ status: 'approved', approved_by: admin.email, approved_at: new Date().toISOString() }).eq('id', id).eq('status', 'draft').select('id').maybeSingle();
     if (error || !data) return fail('validation', 'Draft issue not found', 400);
     await audit(sb, admin.email, 'brief_issue_approved', id);

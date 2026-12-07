@@ -23,6 +23,26 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
   const mapRef = useRef<MLMap | null>(null);
   useEffect(() => {
     if (!container.current || mapRef.current) return;
+    // MapLibre requires WebGL2. Some in-app browsers disable it; leave a useful location view.
+    if (!maplibregl.supported()) {
+      const fallback = document.createElement('div');
+      fallback.setAttribute('role', 'status');
+      fallback.style.cssText = 'height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:16px;text-align:center;color:#fff';
+      if (opts.center && Number.isFinite(opts.center[0]) && Number.isFinite(opts.center[1])) {
+        const [lng, lat] = opts.center;
+        const embed = document.createElement('iframe');
+        const q = new URLSearchParams({ bbox: [lng - .012, lat - .007, lng + .012, lat + .007].join(','), layer: 'mapnik', marker: [lat, lng].join(',') });
+        embed.src = 'https://www.openstreetmap.org/export/embed.html?' + q;
+        embed.title = 'Ticket location on OpenStreetMap';
+        embed.loading = 'lazy';
+        embed.style.cssText = 'width:100%;height:100%;border:0;border-radius:8px;background:#f4f4f4';
+        fallback.appendChild(embed);
+      } else {
+        fallback.textContent = 'The interactive map is unavailable in this browser. Road requests are listed below.';
+      }
+      container.current.replaceChildren(fallback);
+      return () => { if (container.current) container.current.replaceChildren(); };
+    }
     const map = new maplibregl.Map({ container: container.current, style: mapStyle(), center: opts.center ?? COUNTY_CENTER, zoom: opts.zoom ?? 10.3, maxBounds: [[-89.2, 36.0], [-87.4, 37.3]], attributionControl: { compact: true }, interactive: opts.interactive ?? true });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     if (opts.interactive !== false) {

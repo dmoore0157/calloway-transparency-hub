@@ -141,6 +141,7 @@ export function AdminTickets() {
   const unsent = data.filter((t) => !t.submitted_to_county_at && !String(t.status).startsWith('closed')).length;
   return (<>
     {sent && <CountySent id={sent} onDone={() => { setParams((q) => { const n = new URLSearchParams(q); n.delete('sent'); return n; }, { replace: true }); reload(); }} />}
+    <AgencyReplyIntake tickets={data} onDone={reload} />
     <CountySetup unsent={unsent} />
     {packet && <div ref={packetPanel} className="card" style={{ borderLeft: '4px solid var(--amber)', marginBottom: 12 }} role="region" aria-label={`Prepare county form for ${packet.id}`}>
       <div className="row between"><h2 style={{ margin: 0 }}>County form for {packet.id}</h2><button className="btn small" onClick={() => setPacket(null)}>Close</button></div>
@@ -159,6 +160,36 @@ export function AdminTickets() {
       <td className="small">{t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>Prepare again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>{preparing === String(t.id) ? 'Preparing…' : 'Prepare county form'}</button>}</td>
       <td><select className="input" value={String(t.status)} onChange={(e) => set(String(t.id), e.target.value)}>{['reported', 'submitted_to_county', 'acknowledged', 'in_progress', 'fixed', 'closed_not_county', 'closed_duplicate', 'closed_invalid'].map((s) => <option key={s} value={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>
   </>);
+}
+
+function AgencyReplyIntake({ tickets, onDone }: { tickets: Record<string, unknown>[]; onDone: () => void }) {
+  const [ticketId, setTicketId] = useState('');
+  const [sender, setSender] = useState('');
+  const [receivedOn, setReceivedOn] = useState(() => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }));
+  const [source, setSource] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const submit = async () => {
+    setBusy(true); setMessage('');
+    try {
+      const result = await callFn<{ duplicate?: boolean; status?: string }>('admin-action', { action: 'agency_reply', ticket_id: ticketId, sender, received_on: receivedOn, source_text: source });
+      setMessage(result.duplicate ? 'This exact reply is already on that ticket.' : `AI summary published on ${ticketId}; status: ${result.status?.replace(/_/g, ' ') ?? 'unchanged'}.`);
+      if (!result.duplicate) { setSource(''); onDone(); }
+    } catch (e) { setMessage(`Nothing was published: ${(e as Error).message}`); }
+    finally { setBusy(false); }
+  };
+  return <details className="card" style={{ marginBottom: 12 }}>
+    <summary><strong>Record an agency reply with AI</strong></summary>
+    <p className="small">Paste a reply or the text of a forwarded email. AI publishes a neutral summary and updates the ticket status based on what the reply explicitly confirms. The original correspondence stays private. County tracking and a county reference remain unconfirmed unless the reply provides them.</p>
+    <div className="grid cols-2">
+      <label className="field"><span>Hub ticket</span><select className="input" value={ticketId} onChange={(e) => setTicketId(e.target.value)}><option value="">Choose ticket</option>{tickets.filter((t) => !String(t.status).startsWith('closed')).map((t) => <option key={String(t.id)} value={String(t.id)}>{String(t.id)} · {String(t.road_name ?? t.location_text)}</option>)}</select></label>
+      <label className="field"><span>Agency / sender as shown in the reply</span><input className="input" value={sender} onChange={(e) => setSender(e.target.value)} maxLength={120} placeholder="Calloway County Road Department" /></label>
+      <label className="field"><span>Date received</span><input className="input" type="date" value={receivedOn} onChange={(e) => setReceivedOn(e.target.value)} /></label>
+    </div>
+    <label className="field"><span>Reply text (email body or forwarded message)</span><textarea className="input" rows={7} value={source} onChange={(e) => setSource(e.target.value)} maxLength={16000} placeholder="Paste the county's reply here…" /></label>
+    <button className="btn primary" disabled={busy || !ticketId || !sender.trim() || source.trim().length < 25} onClick={submit}>{busy ? 'Summarizing…' : 'Summarize and publish update'}</button>
+    {message && <p className="small" role="status">{message}</p>}
+  </details>;
 }
 
 /** Back from the county's form: record the hand-off on the ticket (public timeline, "Sent to county" date). */

@@ -41,7 +41,7 @@ export default function Report() {
   const [nearby, setNearby] = useState<Ticket[]>([]); const [confirmNotDup, setConfirmNotDup] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [result, setResult] = useState<Result | null>(null);
   const mapEl = useRef<HTMLDivElement>(null); const marker = useRef<maplibregl.Marker | null>(null); const roadRef = useRef<Road | null>(null); const pendingRoad = useRef<Road | null | undefined>(undefined);
-  const map = useMap(mapEl, { zoom: 10.5, onReady: (m) => { addDistrictLayer(m); m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); if (pendingRoad.current !== undefined) { drawRoad(m, pendingRoad.current); pendingRoad.current = undefined; } }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
+  const map = useMap(mapEl, { zoom: 10.5, fallbackText: 'The map is unavailable in this browser. Find a road above, then use the button to place an approximate pin and describe the exact spot.', onReady: (m) => { addDistrictLayer(m); m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); if (pendingRoad.current !== undefined) { drawRoad(m, pendingRoad.current); pendingRoad.current = undefined; } }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
 
   const place = (ll: [number, number], opts: { approximate?: boolean } = {}) => {
     const r = roadRef.current;

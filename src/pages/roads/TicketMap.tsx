@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import * as maplibregl from 'maplibre-gl';
-import { useMap, addTicketLayer, setRoadHighlight, MapLegend } from '../../components/MapView';
+import { useMap, addTicketLayer, addDistrictLayer, setRoadHighlight, MapLegend } from '../../components/MapView';
 import { api } from '../../lib/api';
 import { useAsync } from '../../lib/useAsync';
 import { backendReady } from '../../lib/supabase';
@@ -23,7 +23,7 @@ export default function TicketMap() {
   const { data: fc } = useAsync(() => api.geojson(statuses), [filter], { type: 'FeatureCollection', features: [] } as GeoJSON.FeatureCollection);
   const { data: all } = useAsync(() => api.tickets({ status: statuses, limit: road ? 1000 : 12 }), [filter, road?.id], []);
   const tickets = road ? all.filter((t) => ticketOnRoad(road, [t.lng, t.lat], t.road_name)) : all;
-  const map = useMap(ref, { onReady: (m) => { addTicketLayer(m, fc, (p, ll) => { new maplibregl.Popup({ offset: 10 }).setLngLat(ll).setHTML(`<strong>${CATEGORY_LABEL[String(p.category)] ?? p.category}</strong><br/>${p.road_name ?? p.location_text}<br/><a href="${import.meta.env.BASE_URL}roads/tickets/${p.id}">${p.id} ›</a>`).addTo(m); }); draw(roadRef.current); } });
+  const map = useMap(ref, { onReady: (m) => { addDistrictLayer(m); addTicketLayer(m, fc, (p, ll) => { new maplibregl.Popup({ offset: 10 }).setLngLat(ll).setHTML(`<strong>${CATEGORY_LABEL[String(p.category)] ?? p.category}</strong><br/>${p.road_name ?? p.location_text}<br/><a href="${import.meta.env.BASE_URL}roads/tickets/${p.id}">${p.id} ›</a>`).addTo(m); }); draw(roadRef.current); } });
   if (map.current?.isStyleLoaded()) addTicketLayer(map.current, fc);
   const draw = (r: Road | null) => { const m = map.current; if (m && m.isStyleLoaded()) setRoadHighlight(m, r ? roadGeoJSON(r) : null, r ? { fit: true, bounds: roadBounds(r) } : {}); };
   const pickRoad = (r: Road | null, updateUrl = true) => {
@@ -41,6 +41,7 @@ export default function TicketMap() {
     </div>
     <div ref={ref} className="map tall" role="region" aria-label="Map of road requests" />
     <MapLegend />
+    <p className="small muted">Magistrate boundaries from the <a href="https://callowaycountyky.gov/magistrate-districts-map/" target="_blank" rel="noopener noreferrer">county-published district map</a>. Tickets use the district selected by the reporter when it differs from the map.</p>
     {road && <p className="small muted" style={{ marginTop: 8 }}><strong>{road.name}</strong>{road.ref && road.ref !== road.name ? ` (${road.ref})` : ''} is highlighted in amber. Maintained by {MAINTAINER_LABEL[road.maintainer]}{road.town ? `, ${road.town}` : ''}. The cards below are the {filter === 'all' ? '' : filter + ' '}requests on this road.</p>}
     <div className="grid cols-3" style={{ marginTop: 16 }}>
       {tickets.length === 0 ? <div className="card small muted">{road ? <>No {filter === 'all' ? '' : filter + ' '}requests on {road.name} yet. <Link to={`/roads/report?road=${encodeURIComponent(road.id)}`}>Be the first to report one.</Link></> : <>No {filter === 'all' ? '' : filter} requests yet.</>}</div> : tickets.map((t) => <Link key={t.id} to={`/roads/tickets/${t.id}`} className="linkcard" style={{ borderTopColor: 'var(--accent)' }}><div className="row between"><span className="tiny muted">{t.id}</span><StatusBadge status={t.status} /></div><h3 style={{ fontSize: 15, marginTop: 6 }}>{CATEGORY_LABEL[t.category]} · {t.road_name ?? t.location_text}</h3><p>{t.description.slice(0, 100)}{t.description.length > 100 ? '…' : ''}</p><p className="tiny">{relTime(t.created_at)}{t.photo_count ? ` · ${t.photo_count} photo${t.photo_count > 1 ? 's' : ''}` : ''}{t.district_id ? ` · District ${t.district_id}` : ''}</p></Link>)}

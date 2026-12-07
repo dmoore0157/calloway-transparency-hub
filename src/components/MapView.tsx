@@ -20,7 +20,7 @@ export const COUNTY_BOUNDS: [[number, number], [number, number]] = [[-88.55, 36.
 // open requests amber, in county hands blue, fixed mint, closed slate (labels always accompany the colors)
 export const STATUS_COLORS: Record<string, string> = { reported: '#FCBA45', submitted_to_county: '#E09A00', acknowledged: '#4A8DEB', in_progress: '#4A8DEB', fixed: '#5ED8C4', closed_not_county: '#9480EC', closed_duplicate: '#8796AA', closed_invalid: '#8796AA' };
 
-export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: { center?: [number, number]; zoom?: number; onReady?: (m: MLMap) => void; onGeolocate?: (coords: GeolocationCoordinates) => void; interactive?: boolean }) {
+export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: { center?: [number, number]; zoom?: number; onReady?: (m: MLMap) => void; onGeolocate?: (coords: GeolocationCoordinates) => void; interactive?: boolean; fallbackText?: string }) {
   const mapRef = useRef<MLMap | null>(null);
   useEffect(() => {
     if (!container.current || mapRef.current) return;
@@ -44,7 +44,7 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
         link.style.cssText = 'color:#FCBA45;text-decoration:underline;font-weight:700';
         fallback.append(label, link);
       } else {
-        fallback.textContent = 'The interactive map is unavailable in this browser. Road requests are listed below.';
+        fallback.textContent = opts.fallbackText ?? 'The interactive map is unavailable in this browser. Road requests are listed below.';
       }
       container.current.replaceChildren(fallback);
       return () => { if (container.current) container.current.replaceChildren(); };

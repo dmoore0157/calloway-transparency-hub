@@ -4,7 +4,8 @@ import * as maplibregl from 'maplibre-gl';
 import type { Map as MLMap } from 'maplibre-gl';
 import exifr from 'exifr';
 import { Camera, Copy, Check, ExternalLink, MapPin, Phone, Crosshair } from 'lucide-react';
-import { useMap, setRoadHighlight, COUNTY_CENTER } from '../../components/MapView';
+import { useMap, setRoadHighlight, addDistrictLayer, COUNTY_CENTER } from '../../components/MapView';
+import { districtAt, DISTRICT_MAP_URL } from '../../lib/districts';
 import { backendReady, callFn } from '../../lib/supabase';
 import { deviceToken, recall, remember } from '../../lib/device';
 import { resizePhoto, uploadPhoto } from '../../lib/photos';
@@ -34,10 +35,13 @@ export default function Report() {
   const [photoError, setPhotoError] = useState('');
   const [contact, setContact] = useState(() => ({ first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true, share_with_county: true, ...recall<Partial<{ first_name: string; last_name: string; phone: string; email: string; home_address: string; email_opt_in: boolean; share_with_county: boolean }>>('contact', {}) }));
   const [district, setDistrict] = useState<string>('');
+  const districtEdited = useRef(false);
+  const mapDistrict = pos ? districtAt(pos) : null;
+  useEffect(() => { if (!districtEdited.current) setDistrict(mapDistrict ? String(mapDistrict) : ''); }, [mapDistrict]);
   const [nearby, setNearby] = useState<Ticket[]>([]); const [confirmNotDup, setConfirmNotDup] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [result, setResult] = useState<Result | null>(null);
   const mapEl = useRef<HTMLDivElement>(null); const marker = useRef<maplibregl.Marker | null>(null); const roadRef = useRef<Road | null>(null); const pendingRoad = useRef<Road | null | undefined>(undefined);
-  const map = useMap(mapEl, { zoom: 10.5, onReady: (m) => { m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); if (pendingRoad.current !== undefined) { drawRoad(m, pendingRoad.current); pendingRoad.current = undefined; } }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
+  const map = useMap(mapEl, { zoom: 10.5, onReady: (m) => { addDistrictLayer(m); m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); if (pendingRoad.current !== undefined) { drawRoad(m, pendingRoad.current); pendingRoad.current = undefined; } }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
 
   const place = (ll: [number, number], opts: { approximate?: boolean } = {}) => {
     const r = roadRef.current;
@@ -119,6 +123,7 @@ export default function Report() {
       <RoadSearch selected={road} onSelect={(r) => selectRoad(r)} onClear={() => selectRoad(null)} onPlace={pickPlace} />
       <p className="small muted map-hint" aria-live="polite"><MapPin size={14} aria-hidden="true" /><span>{mapHint}</span></p>
       <div ref={mapEl} className="map" role="region" aria-label="Pick the location" />
+      <p className="small muted" style={{ marginTop: 8 }}>Magistrate district boundaries from the <a href={DISTRICT_MAP_URL} target="_blank" rel="noopener noreferrer">county-published map</a>. {mapDistrict ? `The pin falls in District ${mapDistrict} on that map.` : 'Select the problem spot to see its suggested district.'} You can correct the district before posting.</p>
       {road && !pos && <p className="small" style={{ marginTop: 8 }}><button type="button" className="btn small" onClick={() => place(roadMidpoint(road), { approximate: true })}><Crosshair size={13} aria-hidden="true" /> I can't point to it on the map: put the pin at the middle of {road.name} and I'll describe the spot</button></p>}
       <div className="grid cols-2" style={{ marginTop: 10 }}>
         <label className="field"><span>Describe the spot <span className="hint">{approx ? 'required: nearest address, landmark, mile marker, or distance from a crossroad' : 'road name, nearest address, landmark, or mile marker'}</span></span><input className="input" value={locText} onChange={(e) => { setLocText(e.target.value); locAuto.current = false; }} placeholder={road ? `e.g. ${road.name}, 200 ft east of the culvert` : 'e.g. Doores Trail, 200 ft east of the culvert'} /></label>
@@ -148,13 +153,14 @@ export default function Report() {
         <label className="field"><span>Email</span><input className="input" type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} autoComplete="email" /></label>
       </div>
       <label className="field"><span>Your street address, city, state, zip</span><input className="input" value={contact.home_address} onChange={(e) => setContact({ ...contact, home_address: e.target.value })} autoComplete="street-address" /></label>
-      <label className="field"><span>Your magistrate district <span className="hint">if you know it; otherwise leave "Not sure"</span></span><select className="input" value={district} onChange={(e) => setDistrict(e.target.value)}><option value="">Not sure</option>{members.filter((m) => m.district).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>
+      <label className="field"><span>Magistrate district for the problem location <span className="hint">suggested from the county map; change it if needed</span></span><select className="input" value={district} onChange={(e) => { districtEdited.current = true; setDistrict(e.target.value); }}><option value="">Not sure</option>{members.filter((m) => m.district && !m.incoming).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>
+      {mapDistrict && district && Number(district) !== mapDistrict && <p className="notice warn small">The county map places your pin in District {mapDistrict}, but you selected District {district}. Check that the pin marks the exact problem spot; your selection will be kept.</p>}
       <label className="small"><input type="checkbox" checked={contact.email_opt_in} onChange={(e) => setContact({ ...contact, email_opt_in: e.target.checked })} /> Email me my tracking link and status changes</label>
       <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> The hub team may send this report to the Road Department for me, with these contact details, so I don't have to fill in the county's form <span className="hint">untick it and we send only the problem; the county may then have no way to reach you</span></label>
     </>}
     {step === 3 && <>
       <h2>4. Review and post</h2>
-      <div className="card"><div className="row between"><strong>{CATEGORY_LABEL[category]}</strong><span className="badge warn">{SEVERITY.find((s) => s.key === severity)?.label}</span></div><p className="small" style={{ margin: '6px 0' }}><MapPin size={13} /> {locText}{roadName && ` · ${roadName}`} · {MAINTAINER_LABEL[maintainer]}{approx && ' · pin placed at the middle of the road'}</p><p style={{ whiteSpace: 'pre-wrap' }}>{description}</p><p className="small muted" style={{ margin: 0 }}>{photos.filter((p) => p.id).length} photo(s) attached · reported by {contact.first_name} (name not shown publicly)</p></div>
+      <div className="card"><div className="row between"><strong>{CATEGORY_LABEL[category]}</strong><span className="badge warn">{SEVERITY.find((s) => s.key === severity)?.label}</span></div><p className="small" style={{ margin: '6px 0' }}><MapPin size={13} /> {locText}{roadName && ` · ${roadName}`} · {MAINTAINER_LABEL[maintainer]}{district && ` · District ${district}`}{approx && ' · pin placed at the middle of the road'}</p><p style={{ whiteSpace: 'pre-wrap' }}>{description}</p><p className="small muted" style={{ margin: 0 }}>{photos.filter((p) => p.id).length} photo(s) attached · reported by {contact.first_name} (name not shown publicly)</p></div>
       <p className="small muted" style={{ marginTop: 8 }}>Posting creates a public ticket and sends it to the Road Department. If the county is not yet taking reports from the hub directly, you'll get its form pre-filled to paste.</p>
       {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
     </>}

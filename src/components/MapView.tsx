@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { districtGeoJSON, DISTRICT_COLORS } from '../lib/districts';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MLMap } from 'maplibre-gl';
 // MapLibre 6 runs its tile parsing in a separate worker file that it expects next to its own module; Vite bundles
@@ -59,6 +60,18 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
     return () => { map.remove(); mapRef.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return mapRef;
+}
+
+/** County-published boundaries; the reporter may correct the suggested district when a pin or map is wrong. */
+export function addDistrictLayer(m: MLMap) {
+  if (m.getSource('magistrate-districts')) return;
+  m.addSource('magistrate-districts', { type: 'geojson', data: districtGeoJSON });
+  const before = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+  m.addLayer({ id: 'district-shading', type: 'fill', source: 'magistrate-districts', paint: {
+    'fill-color': ['match', ['get', 'district'], 1, DISTRICT_COLORS[1], 2, DISTRICT_COLORS[2], 3, DISTRICT_COLORS[3], 4, DISTRICT_COLORS[4], '#8796AA'],
+    'fill-opacity': 0.10,
+  } }, before);
+  m.addLayer({ id: 'district-boundaries', type: 'line', source: 'magistrate-districts', paint: { 'line-color': '#FCBA45', 'line-width': 2, 'line-opacity': 0.8 } }, before);
 }
 
 /** Adds (or replaces) a clustered ticket layer from GeoJSON. */

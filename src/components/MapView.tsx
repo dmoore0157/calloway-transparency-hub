@@ -8,15 +8,10 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-/** Dark basemaps to match the reel canvas, tried in order; falls back to the light style if none answers. */
-const DARK_STYLES = ['https://tiles.openfreemap.org/styles/fiord', 'https://tiles.openfreemap.org/styles/dark'];
-let chosen: Promise<string> | null = null;
-export function mapStyle(): Promise<string> {
-  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light') return Promise.resolve(STYLE_URL);
-  return (chosen ??= (async () => {
-    for (const u of DARK_STYLES) { try { const r = await fetch(u); if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.layers)) return u; } } catch { /* try the next one */ } }
-    return STYLE_URL;
-  })());
+/** Select the theme without fetching styles ahead of MapLibre. The preflight can stall in in-app browsers. */
+export function mapStyle(): string {
+  return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light'
+    ? STYLE_URL : 'https://tiles.openfreemap.org/styles/fiord';
 }
 export const COUNTY_CENTER: [number, number] = [-88.27, 36.62];
 export const COUNTY_BOUNDS: [[number, number], [number, number]] = [[-88.55, 36.45], [-87.98, 36.80]];
@@ -28,21 +23,16 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
   const mapRef = useRef<MLMap | null>(null);
   useEffect(() => {
     if (!container.current || mapRef.current) return;
-    let cancelled = false; let m: MLMap | null = null;
-    mapStyle().then((style) => {
-      if (cancelled || !container.current) return;
-      const map = new maplibregl.Map({ container: container.current, style, center: opts.center ?? COUNTY_CENTER, zoom: opts.zoom ?? 10.3, maxBounds: [[-89.2, 36.0], [-87.4, 37.3]], attributionControl: { compact: true }, interactive: opts.interactive ?? true });
-      m = map;
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-      if (opts.interactive !== false) {
-        const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false });
-        geo.on('geolocate', (e: { coords: GeolocationCoordinates }) => opts.onGeolocate?.(e.coords));
-        map.addControl(geo, 'top-right');
-      }
-      map.on('load', () => opts.onReady?.(map));
-      mapRef.current = map;
-    });
-    return () => { cancelled = true; m?.remove(); mapRef.current = null; };
+    const map = new maplibregl.Map({ container: container.current, style: mapStyle(), center: opts.center ?? COUNTY_CENTER, zoom: opts.zoom ?? 10.3, maxBounds: [[-89.2, 36.0], [-87.4, 37.3]], attributionControl: { compact: true }, interactive: opts.interactive ?? true });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (opts.interactive !== false) {
+      const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false });
+      geo.on('geolocate', (e: { coords: GeolocationCoordinates }) => opts.onGeolocate?.(e.coords));
+      map.addControl(geo, 'top-right');
+    }
+    map.on('load', () => opts.onReady?.(map));
+    mapRef.current = map;
+    return () => { map.remove(); mapRef.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return mapRef;
 }

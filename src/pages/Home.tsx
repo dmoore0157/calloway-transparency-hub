@@ -34,7 +34,7 @@ export default function Home() {
   return (
     <>
       <Meta title="" description="Calloway County, Kentucky's budget, spending, Fiscal Court votes, road requests, and public records in plain English." />
-      <div className="brief-head"><div><span className="kicker">Open Calloway · your daily starting point</span><h1>Good morning, Calloway.</h1><p>Forecast first. Then the stories and dates that shape your day.</p></div><span className="small muted">{new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · CT</span></div>
+      <div className="brief-head"><div><span className="kicker">Calloway County Transparency Hub · your daily starting point</span><h1>Good morning, Calloway.</h1><p>Forecast first. Then the stories and dates that shape your day.</p></div><span className="small muted">{new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · CT</span></div>
       <Weather />
       <div className="brief-head"><div><h2>Top stories</h2><p>Important recent coverage, linked to the original publisher.</p></div><Link to="/brief">All recent stories →</Link></div>
       <TopStories stories={stories} />

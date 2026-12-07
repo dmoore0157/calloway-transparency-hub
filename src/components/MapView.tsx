@@ -33,13 +33,15 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
       fallback.style.cssText = 'height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:16px;text-align:center;color:#fff';
       if (opts.center && Number.isFinite(opts.center[0]) && Number.isFinite(opts.center[1])) {
         const [lng, lat] = opts.center;
-        const embed = document.createElement('iframe');
-        const q = new URLSearchParams({ bbox: [lng - .012, lat - .007, lng + .012, lat + .007].join(','), layer: 'mapnik', marker: [lat, lng].join(',') });
-        embed.src = 'https://www.openstreetmap.org/export/embed.html?' + q;
-        embed.title = 'Ticket location on OpenStreetMap';
-        embed.loading = 'lazy';
-        embed.style.cssText = 'width:100%;height:100%;border:0;border-radius:8px;background:#f4f4f4';
-        fallback.appendChild(embed);
+        const label = document.createElement('span');
+        label.textContent = 'The interactive map is unavailable in this browser.';
+        const link = document.createElement('a');
+        link.href = 'https://www.openstreetmap.org/?' + new URLSearchParams({ mlat: String(lat), mlon: String(lng), zoom: '15' });
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open ticket location on OpenStreetMap ↗';
+        link.style.cssText = 'color:#FCBA45;text-decoration:underline;font-weight:700';
+        fallback.append(label, link);
       } else {
         fallback.textContent = 'The interactive map is unavailable in this browser. Road requests are listed below.';
       }

@@ -57,9 +57,13 @@ const linkedBody = (body: string) => body.split(/(https:\/\/[^\s]+)/g).map((part
 export function issueHtml(subject: string, body: string, site: string, address: string, unsubscribe: string, images: Record<string, unknown> = {}) {
   const art = (url: unknown, alt: string) => typeof url === 'string' && /^https:\/\//.test(url)
     ? `<div style="margin:16px 0 24px"><img src="${escapeEmail(url)}" alt="${escapeEmail(alt)}" width="536" style="width:100%;height:auto;border-radius:12px;display:block"><div style="font-size:11px;color:#566779;margin-top:6px">AI editorial illustration · symbolic, not a photo of an event</div></div>` : '';
+  const heading = (label: string) => `<h2 style="font-size:20px;line-height:1.3;color:#174c55;margin:28px 0 12px">${label}</h2>`;
   const sections = linkedBody(body)
-    .replace('ROAD REPORTS &amp; RESPONSES<br>', `ROAD REPORTS &amp; RESPONSES<br>${art(images.roads, 'Illustration of road reports and public records')}`)
-    .replace('FISCAL COURT: MINUTES &amp; VOTES<br>', `FISCAL COURT: MINUTES &amp; VOTES<br>${art(images.meetings, 'Illustration of county meeting records and votes')}`);
+    .replace('RECENT REPORTING<br>', heading('Recent reporting'))
+    .replace('ROAD REPORTS &amp; RESPONSES<br>', `${heading('Road reports and responses')}${art(images.roads, 'Illustration of road reports and public records')}`)
+    .replace('FISCAL COURT: MINUTES &amp; VOTES<br>', `${heading('Fiscal Court: minutes and votes')}${art(images.meetings, 'Illustration of county meeting records and votes')}`)
+    .replace('PLAN YOUR WEEK<br>', heading('Plan your week'))
+    .replace('WEATHER<br>', heading('Weather'));
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeEmail(subject)}</title></head>
 <body style="margin:0;padding:0;background:#edf2f5;color:#18243c;font-family:Arial,Helvetica,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Sourced local updates and a clearer week in Calloway County.</div>

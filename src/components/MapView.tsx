@@ -24,7 +24,10 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
   useEffect(() => {
     if (!container.current || mapRef.current) return;
     // MapLibre requires WebGL2. Some in-app browsers disable it; leave a useful location view.
-    if (!maplibregl.supported()) {
+    let map: MLMap;
+    try {
+      map = new maplibregl.Map({ container: container.current, style: mapStyle(), center: opts.center ?? COUNTY_CENTER, zoom: opts.zoom ?? 10.3, maxBounds: [[-89.2, 36.0], [-87.4, 37.3]], attributionControl: { compact: true }, interactive: opts.interactive ?? true });
+    } catch {
       const fallback = document.createElement('div');
       fallback.setAttribute('role', 'status');
       fallback.style.cssText = 'height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:16px;text-align:center;color:#fff';
@@ -43,7 +46,6 @@ export function useMap(container: React.RefObject<HTMLDivElement | null>, opts: 
       container.current.replaceChildren(fallback);
       return () => { if (container.current) container.current.replaceChildren(); };
     }
-    const map = new maplibregl.Map({ container: container.current, style: mapStyle(), center: opts.center ?? COUNTY_CENTER, zoom: opts.zoom ?? 10.3, maxBounds: [[-89.2, 36.0], [-87.4, 37.3]], attributionControl: { compact: true }, interactive: opts.interactive ?? true });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     if (opts.interactive !== false) {
       const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false });

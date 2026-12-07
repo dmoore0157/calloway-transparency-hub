@@ -15,13 +15,20 @@ import { normalizeRoadName, searchRoads, ticketOnRoad, type Road } from '../../l
 import { MAX_PHOTOS, resizePhoto, uploadPhoto } from '../../lib/photos';
 import { Camera } from 'lucide-react';
 
+function TicketLocationMap({ lng, lat }: { lng: number; lat: number }) {
+  const mapEl = useRef<HTMLDivElement>(null);
+  useMap(mapEl, {
+    center: [lng, lat], zoom: 14, interactive: false,
+    onReady: (map) => { new maplibregl.Marker({ color: '#FCBA45' }).setLngLat([lng, lat]).addTo(map); },
+  });
+  return <div ref={mapEl} className="map" style={{ height: 220 }} aria-label="Ticket location" />;
+}
+
 export default function TicketPage() {
   const { id = '' } = useParams();
   const { data: t, loading, reload } = useAsync(() => api.ticket(id), [id], null);
   const { data: events, reload: reloadEvents } = useAsync(() => api.ticketEvents(id), [id], []);
   const { data: photos } = useAsync(() => api.ticketPhotos(id), [id], []);
-  const mapEl = useRef<HTMLDivElement>(null);
-  useMap(mapEl, { center: t ? [t.lng, t.lat] : undefined, zoom: 14, interactive: false, onReady: (m) => { if (t) new maplibregl.Marker({ color: '#FCBA45' }).setLngLat([t.lng, t.lat]).addTo(m); } });
   const [note, setNote] = useState(''); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
   // Photos anyone adds after the report: shrunk on the device (EXIF and GPS dropped), uploaded for review, shown here once approved.
   type Adding = { url: string; uploading: boolean; error?: string };
@@ -54,7 +61,7 @@ export default function TicketPage() {
       <div className="row between"><div><div className="eyebrow">{t.id} · {CATEGORY_LABEL[t.category]} · {SEVERITY.find((s) => s.key === t.severity)?.label}</div><h2>{t.road_name ?? t.location_text}</h2></div><div className="row"><StatusBadge status={t.status} /><ShareButton /></div></div>
       <p style={{ whiteSpace: 'pre-wrap' }}>{t.description}</p>
       <div className="grid cols-2">
-        <div ref={mapEl} className="map" style={{ height: 220 }} aria-label="Ticket location" />
+        <TicketLocationMap lng={t.lng} lat={t.lat} />
         <div className="small">
           <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Where</span><strong>{t.location_text}</strong></div>
           <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Maintained by</span><strong>{MAINTAINER_LABEL[t.maintainer]}</strong></div>

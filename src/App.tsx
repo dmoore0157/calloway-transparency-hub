@@ -5,7 +5,7 @@ function RedirectWithParam({ to, param = 'id' }: { to: string; param?: string })
 import { Shell } from './components/Shell';
 import { ExplainProvider } from './components/Explain';
 import Home from './pages/Home';
-import BriefPage from './pages/brief/Brief';
+import BriefPage, { SharedStoryPage } from './pages/brief/Brief';
 import NewsletterPage from './pages/brief/Newsletter';
 import MoneyLayout from './pages/money/MoneyLayout';
 import MoneyOverview from './pages/money/Overview';
@@ -57,7 +57,7 @@ export default function App() {
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Home />} />
-              <Route path="brief" element={<BriefPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} />
+              <Route path="brief" element={<BriefPage />} /><Route path="brief/story/:id" element={<SharedStoryPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} />
               <Route path="money" element={<MoneyLayout />}>
                 <Route index element={<MoneyOverview />} /><Route path="sources" element={<Sources />} /><Route path="where-it-goes" element={<WhereItGoes />} /><Route path="budget-vs-actual" element={<BudgetVsActual />} />
                 <Route path="lines" element={<Lines />} /><Route path="lines/:account" element={<LinePage />} /><Route path="grants" element={<Grants />} /><Route path="debt" element={<Debt />} />

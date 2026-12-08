@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Bookmark, CalendarPlus, ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from 'lucide-react';
 import { calendarEvents, dayOf, downloadIcs, KINDS, timeLabel, todayCentral } from '../../lib/calendar';
 import { archivedStories, fallbackStoryImage, loadStories, recentStories, storyImage, storyImageCredit, type Story } from '../../lib/brief';
 import { Meta } from '../../components/Meta';
+import { ShareButton } from '../../components/ui';
 import './brief.css';
 
 const savedKey = 'brief:saved';
@@ -14,14 +15,15 @@ export function useBriefStories() {
   return stories;
 }
 function dateLabel(s: string) { return new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+function storyShareUrl(s: Story) { return `/brief/story/${encodeURIComponent(s.id)}`; }
 function useSaved() {
   const [saved, setSaved] = useState(savedInitial);
   function toggle(id: string) { setSaved((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; localStorage.setItem(savedKey, JSON.stringify(next)); return next; }); }
   return { saved, toggle };
 }
-export function StoryCard({ story: s, saved, toggle }: { story: Story; saved: boolean; toggle: (id: string) => void }) {
+export function StoryCard({ story: s, saved, toggle, targeted = false }: { story: Story; saved: boolean; toggle: (id: string) => void; targeted?: boolean }) {
   const image = storyImage(s);
-  return <article className="card brief-story"><a href={s.source_url} target="_blank" rel="noopener noreferrer" aria-label={`Read original reporting: ${s.title}`}><img src={image} alt="" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackStoryImage(s); }} /><span className="brief-image-label">{storyImageCredit(s)}</span></a><div className="brief-story-body"><div className="small muted">{s.category} · {s.source} · {dateLabel(s.published_at)}</div><h3>{s.title}</h3><p>{s.summary}</p><div className="brief-story-actions"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="btn small">Original source <ExternalLink size={13} /></a>{s.record_url && <Link to={s.record_url} className="btn small">Hub record</Link>}<button type="button" className="btn small" aria-pressed={saved} onClick={() => toggle(s.id)}><Bookmark size={13} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}</button></div><span className="brief-credit">{storyImageCredit(s)}; not a scene from the article</span></div></article>;
+  return <article id={`story-${s.id}`} className={`card brief-story${targeted ? ' brief-story-target' : ''}`}><a href={s.source_url} target="_blank" rel="noopener noreferrer" aria-label={`Read original reporting: ${s.title}`}><img src={image} alt="" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackStoryImage(s); }} /><span className="brief-image-label">{storyImageCredit(s)}</span></a><div className="brief-story-body"><div className="small muted">{s.category} · {s.source} · {dateLabel(s.published_at)}</div><h3>{s.title}</h3><p>{s.summary}</p><div className="brief-story-actions"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="btn small">Original source <ExternalLink size={13} /></a>{s.record_url && <Link to={s.record_url} className="btn small">Hub record</Link>}<button type="button" className="btn small" aria-pressed={saved} onClick={() => toggle(s.id)}><Bookmark size={13} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}</button><ShareButton title={`${s.title} | Calloway County Transparency Hub`} text={`Read the local summary and original ${s.source} reporting on the Calloway County Transparency Hub.`} url={storyShareUrl(s)} /></div><span className="brief-credit">{storyImageCredit(s)}; not a scene from the article</span></div></article>;
 }
 export function TopStories({ stories }: { stories: Story[] }) {
   const items = recentStories(stories).filter((s) => s.featured);
@@ -30,7 +32,7 @@ export function TopStories({ stories }: { stories: Story[] }) {
   useEffect(() => { if (index >= items.length) setIndex(0); }, [index, items.length]);
   if (!items.length) return <p className="card">No featured stories are currently verified. Browse the <Link to="/brief">recent reporting</Link>.</p>;
   const s = items[index] ?? items[0];
-  return <div className="brief-carousel" aria-label="Top local stories"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="brief-carousel-link"><img src={storyImage(s)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackStoryImage(s); }} /><span className="brief-carousel-shade" /><span className="brief-carousel-copy"><small>{s.category} · {s.source} · {dateLabel(s.published_at)}</small><strong>{s.title}</strong><span>{s.summary}</span><em>Read original reporting ↗</em></span></a><span className="brief-carousel-credit">{storyImageCredit(s)}</span><div className="brief-carousel-controls"><button aria-label="Previous story" onClick={() => setIndex((index + items.length - 1) % items.length)}><ChevronLeft size={20} /></button><span>{items.map((item, i) => <button key={item.id} aria-label={`Show story ${i + 1}: ${item.title}`} aria-current={index === i ? 'true' : undefined} onClick={() => setIndex(i)} className="brief-dot" />)}</span><button aria-label={playing ? 'Pause carousel' : 'Play carousel'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={17} /> : <Play size={17} />}</button><button aria-label="Next story" onClick={() => setIndex((index + 1) % items.length)}><ChevronRight size={20} /></button></div></div>;
+  return <div className="brief-carousel" aria-label="Top local stories"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="brief-carousel-link"><img src={storyImage(s)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackStoryImage(s); }} /><span className="brief-carousel-shade" /><span className="brief-carousel-copy"><small>{s.category} · {s.source} · {dateLabel(s.published_at)}</small><strong>{s.title}</strong><span>{s.summary}</span><em>Read original reporting ↗</em></span></a><span className="brief-carousel-credit">{storyImageCredit(s)}</span><div className="brief-carousel-controls"><button aria-label="Previous story" onClick={() => setIndex((index + items.length - 1) % items.length)}><ChevronLeft size={20} /></button><span>{items.map((item, i) => <button key={item.id} aria-label={`Show story ${i + 1}: ${item.title}`} aria-current={index === i ? 'true' : undefined} onClick={() => setIndex(i)} className="brief-dot" />)}</span><button aria-label={playing ? 'Pause carousel' : 'Play carousel'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={17} /> : <Play size={17} />}</button><button aria-label="Next story" onClick={() => setIndex((index + 1) % items.length)}><ChevronRight size={20} /></button><ShareButton title={`${s.title} | Calloway County Transparency Hub`} text={`Read the local summary and original ${s.source} reporting on the Calloway County Transparency Hub.`} url={storyShareUrl(s)} /></div></div>;
 }
 export function WeekPlanner() {
   const today = todayCentral();
@@ -42,6 +44,13 @@ export function WeekPlanner() {
 }
 export function NewsletterSignup() {
   return <section className="card brief-signup"><div><span className="kicker">The Calloway Brief · email newsletter</span><h2>A useful week, in one email.</h2><p>Local news, road-ticket updates, public meetings, and recorded votes, with links to the sources.</p></div><Link to="/brief/newsletter" className="btn primary">Get the newsletter</Link></section>;
+}
+export function SharedStoryPage() {
+  const { id } = useParams();
+  const stories = useBriefStories();
+  const { saved, toggle } = useSaved();
+  const story = stories.find((s) => s.id === id);
+  return <><Meta title={story?.title ?? 'Local News story'} description={story?.summary ?? 'Sourced local civic reporting from the Calloway County Transparency Hub.'} /><div className="brief-head"><div><span className="kicker">Calloway County Transparency Hub · Local News</span><h1>{story?.title ?? 'Local News story'}</h1><p>Our summary links to the original publisher so you can check the reporting.</p></div><Link to="/brief">All Local News →</Link></div>{story ? <div className="brief-shared-story"><StoryCard story={story} saved={saved.includes(story.id)} toggle={toggle} /></div> : <p className="card">Loading this story… If it is no longer available, browse <Link to="/brief">Local News</Link>.</p>}<NewsletterSignup /></>;
 }
 export default function BriefPage() {
   const stories = useBriefStories(); const { saved, toggle } = useSaved();

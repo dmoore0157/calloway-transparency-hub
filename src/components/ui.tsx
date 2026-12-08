@@ -48,13 +48,13 @@ export const Ext = ({ href, children }: { href: string; children: ReactNode }) =
   <a href={href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{children} <ExternalLink size={13} /></a>
 );
 
-export function ShareButton({ title }: { title?: string }) {
+export function ShareButton({ title, text, url }: { title?: string; text?: string; url?: string }) {
   const [done, setDone] = useState(false);
   const share = async () => {
-    const url = window.location.href;
+    const shareUrl = url ? new URL(url, window.location.origin).href : window.location.href;
     try {
-      if (navigator.share) { await navigator.share({ title: title ?? document.title, url }); return; }
-      await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 1500);
+      if (navigator.share) { await navigator.share({ title: title ?? document.title, text, url: shareUrl }); return; }
+      await navigator.clipboard.writeText(shareUrl); setDone(true); setTimeout(() => setDone(false), 1500);
     } catch { /* cancelled */ }
   };
   return <button className="btn small" onClick={share}>{done ? <Check size={14} /> : <Share2 size={14} />} {done ? 'Link copied' : 'Share'}</button>;

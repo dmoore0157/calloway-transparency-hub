@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Cloud, CloudRain, CloudSun, Sun, CloudLightning, Snowflake, Wind, ExternalLink } from 'lucide-react';
 import { functionsUrl, backendReady, SUPABASE_ANON_KEY } from '../../lib/supabase';
+import { ShareButton } from '../../components/ui';
 
 type Period = { name: string; startTime: string; temperature: number; shortForecast: string; detailedForecast: string; probabilityOfPrecipitation?: { value: number | null }; windSpeed: string };
 type Alert = { id: string; event: string; headline: string; description: string; instruction: string };
@@ -25,12 +26,15 @@ export default function Weather() {
   }, []);
   const current = data?.hourly?.[0] ?? data?.daily?.[0];
   const strip = view === 'hourly' ? data?.hourly?.slice(0, 12) : data?.daily?.filter((p) => !/night/i.test(p.name)).slice(0, 7);
-  return <section className="card brief-weather" aria-label="Murray weather forecast">
+  const weatherShareText = current && data && !data.stale
+    ? `Murray forecast: ${current.temperature}° and ${current.shortForecast}. See today's hourly and week-ahead forecast on the Calloway County Transparency Hub.`
+    : `Check the latest Murray forecast on the Calloway County Transparency Hub.`;
+  return <section id="weather" className="card brief-weather" aria-label="Murray weather forecast">
     <div className="brief-weather-head">
       <div><span className="kicker">Murray, KY · National Weather Service</span><h2>Today's forecast</h2>
         {current ? <><div className="brief-weather-current"><Condition label={current.shortForecast} /><strong>{current.temperature}°</strong><span>{current.shortForecast}<br /><small>Wind {current.windSpeed}</small></span></div><p>{data?.daily?.[0]?.detailedForecast}</p></> : <p>{error || 'Loading current conditions and forecast…'}</p>}
       </div>
-      <div className="brief-weather-meta"><a href={NWS} target="_blank" rel="noopener noreferrer">Official forecast <ExternalLink size={14} /></a>{data && <small>{data.stale ? 'Last available forecast' : 'Updated'} {new Date(data.updated).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' })} CT</small>}</div>
+      <div className="brief-weather-meta"><ShareButton title="Murray weather | Calloway County Transparency Hub" text={weatherShareText} url="/#weather" /><a href={NWS} target="_blank" rel="noopener noreferrer">Official forecast <ExternalLink size={14} /></a>{data && <small>{data.stale ? 'Last available forecast' : 'Updated'} {new Date(data.updated).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' })} CT</small>}</div>
     </div>
     {data?.alerts === null && <p className="small muted">Live alert status unavailable. <a href="https://www.weather.gov/pah/" target="_blank" rel="noopener noreferrer">Check NWS alerts</a>.</p>}
     {!!data?.alerts?.length && <details className="brief-alert"><summary>{data.alerts.length} active weather alert{data.alerts.length > 1 ? 's' : ''}: {data.alerts.map((a) => a.event).join(', ')}</summary>{data.alerts.map((a) => <div key={a.id}><strong>{a.headline}</strong><p>{a.description}</p><p>{a.instruction}</p></div>)}</details>}

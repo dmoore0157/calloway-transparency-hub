@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/brief-images.yml']
+    paths: ['.github/workflows/brief-images.yml', 'supabase/functions/brief-admin/**']
   schedule:
     - cron: '37 * * * *'
 

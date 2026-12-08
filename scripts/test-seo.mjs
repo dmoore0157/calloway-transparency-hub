@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { makeSeo, indexable } from './seo-html.mjs';
+
+const origin = new URL(process.env.SITE_ORIGIN ?? 'https://opencalloway.org').origin;
+const base = process.env.VITE_BASE || (fs.existsSync('public/CNAME') ? '/' : '/calloway-transparency-hub/');
+const read = (name) => fs.readFileSync('dist/' + name, 'utf8');
+const sitemap = read('sitemap.xml');
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+assert.ok(urls.length > 50);
+assert.equal(urls.length, new Set(urls).size);
+assert.ok(read('robots.txt').includes(`Sitemap: ${origin}${base}sitemap.xml`));
+for (const url of urls) {
+  assert.ok(url.startsWith(origin + base) && url.endsWith('/') && !/[?#]/.test(url), url);
+  const route = url.slice((origin + base).length).replace(/\/$/, '');
+  assert.ok(indexable(route), route);
+  const doc = read((route ? route + '/' : '') + 'index.html');
+  assert.equal([...doc.matchAll(/rel="canonical"/g)].length, 1, route);
+  assert.ok(doc.includes(`rel="canonical" href="${url}"`), route);
+  assert.ok(doc.includes(`property="og:url" content="${url}"`), route);
+  assert.match(doc, /<noscript><main[^>]*><h1>[^<]+<\/h1>/, route);
+  assert.doesNotMatch(doc, /name="robots" content="noindex"/, route);
+  const image = doc.match(/property="og:image" content="([^"]+)"/)?.[1];
+  assert.ok(image?.startsWith('https://'), route);
+  if (image.startsWith(origin + base)) assert.ok(fs.existsSync('dist/' + image.slice((origin + base).length)), image);
+}
+for (const page of ['admin/index.html', 'admin/brief/index.html', 'admin/photos/index.html', 'ask/index.html', 'roads/report/index.html', '404.html']) {
+  const doc = read(page);
+  assert.match(doc, /name="robots" content="noindex"/, page);
+  assert.doesNotMatch(doc, /rel="canonical"/, page);
+}
+
+const home = read('index.html');
+const structured = JSON.parse(home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+assert.deepEqual(structured['@graph'].map((entry) => entry['@type']), ['Organization', 'WebSite']);
+assert.match(structured['@graph'][0].description, /independent/i);
+const story = makeSeo({
+  route: 'brief/story/fixture', origin, base, title: 'A < B & C', description: '</script> and a summary',
+  story: { summary: 'A description with < & >', source: 'Original publisher', source_url: 'https://example.com/story', record_url: '//not-an-internal-road.test' }, stories: [], details: new Map(),
+});
+assert.ok(story.body.includes('A &lt; B &amp; C') && story.body.includes('https://example.com/story') && !story.body.includes('not-an-internal-road'));
+const data = JSON.parse(story.head.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+const article = data['@graph'].find((entry) => entry['@type'] === 'WebPage');
+assert.ok(article.citation && !article.author && !article.datePublished);
+console.log(`Verified robots, ${urls.length} site-generated canonical URLs, public HTML, social images, noindex and safe JSON-LD.`);

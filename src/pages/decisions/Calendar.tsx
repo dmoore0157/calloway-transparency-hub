@@ -35,6 +35,7 @@ export default function CalendarPage() {
         <ul className="list-reset cal-mini">{comingUp.map((e) => <li key={e.id}><DateChip day={dayOf(e.start)} /><div style={{ minWidth: 0 }}><strong>{e.title}</strong><div className="small muted">{timeLabel(e)}{e.location ? ` · ${e.location}` : ''}</div></div></li>)}</ul>
       </>}
 
+      <h2 className="sr-only">Meeting and event calendar</h2>
       <div className="cal-controls" role="group" aria-label="Show events">
         <div className="row" style={{ gap: 6 }}>{GROUPS.map((g) => <button key={g.id} type="button" className={`chip ${groups.has(g.id) ? 'active' : ''}`} aria-pressed={groups.has(g.id)} onClick={() => toggle(g.id)}><span className="cal-dot" style={{ background: g.color }} />{g.label}</button>)}</div>
         <div className="seg" role="group" aria-label="View">
@@ -68,7 +69,7 @@ function NextMeeting({ e, today }: { e: CalEvent; today: string }) {
       <DateChip day={day} />
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="kicker"><Gavel size={14} /> Next Fiscal Court meeting · {days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`}</div>
-        <h3 style={{ margin: '4px 0 2px' }}>{e.kind === 'special_meeting' ? 'Special meeting' : 'Regular session'}, {longDate(day)}</h3>
+        <h2 className="heading-compact" style={{ margin: '4px 0 2px' }}>{e.kind === 'special_meeting' ? 'Special meeting' : 'Regular session'}, {longDate(day)}</h2>
         <p style={{ margin: 0 }}>{timeLabel(e)}{e.location && <> · <a href={mapsLink(e.location)} target="_blank" rel="noopener noreferrer">{e.location}</a></>}</p>
         <div className={`notice ${e.agenda ? 'ok' : ''}`} style={{ marginTop: 10 }}>
           {e.agenda
@@ -188,7 +189,7 @@ function Subscribe() {
       <div className="grid cols-2">
         {feeds.map((f) => { const https = `https://${base}${f.file}`; return (
           <div key={f.file} className="card">
-            <h4 style={{ margin: 0 }}>{f.label}</h4>
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, letterSpacing: 0 }}>{f.label}</h3>
             <p className="small muted" style={{ margin: '4px 0 10px' }}>{f.note} Your calendar app checks for changes on its own.</p>
             <div className="row" style={{ gap: 6 }}>
               <a className="btn small primary" href={`webcal://${base}${f.file}`}><CalendarPlus size={15} /> Subscribe</a>

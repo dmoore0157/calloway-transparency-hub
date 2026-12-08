@@ -82,7 +82,7 @@ export function IdeaPage() {
   if (!idea) return <Empty>Idea not found. <Link to="/feedback">All ideas</Link></Empty>;
   return (<>
     <Crumb items={[{ to: '/feedback', label: 'Feedback' }, { label: `Idea #${idea.id}` }]} />
-    <div className="card"><div className="row between"><StatusBadge status={idea.status} /><ShareButton /></div><h2>{idea.title}</h2><p style={{ whiteSpace: 'pre-wrap' }}>{idea.body}</p><p className="small muted">{idea.vote_count} votes · {CATS.find((c) => c[0] === idea.category)?.[1]} · {relTime(idea.created_at)}</p>{idea.status_note && <div className="notice"><strong>From the hub team:</strong> {idea.status_note}</div>}</div>
+    <div className="card"><div className="row between"><StatusBadge status={idea.status} /><ShareButton /></div><h1 style={{ fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 800 }}>{idea.title}</h1><p style={{ whiteSpace: 'pre-wrap' }}>{idea.body}</p><p className="small muted">{idea.vote_count} votes · {CATS.find((c) => c[0] === idea.category)?.[1]} · {relTime(idea.created_at)}</p>{idea.status_note && <div className="notice"><strong>From the hub team:</strong> {idea.status_note}</div>}</div>
     <Section title="Updates" />
     {comments.length === 0 ? <Empty>No updates yet.</Empty> : <ul className="timeline">{comments.map((c) => <li key={c.id}><div className="small muted">{c.actor === 'admin' ? 'Hub team' : 'Resident'} · {relTime(c.created_at)}</div><div>{c.body}</div></li>)}</ul>}
     <p className="small"><Download size={12} /> Ideas are exported with the other public datasets.</p>

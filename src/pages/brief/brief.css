@@ -8,3 +8,10 @@
 /* Reserve the forecast and controls while the public feed is loading. Content can grow for alerts. */
 .brief-weather-pending{min-height:338px}
 @media(max-width:600px){.brief-weather-pending{min-height:425px}}
+
+/* Long headlines and summaries need room below the credit at phone widths. */
+@media(max-width:600px){
+  .brief-carousel-link{display:flex;align-items:flex-end;height:auto;min-height:400px;padding:62px 16px 20px}
+  .brief-carousel-link img{position:absolute;inset:0}
+  .brief-carousel-copy{position:relative;inset:auto}
+}

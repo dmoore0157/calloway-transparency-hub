@@ -81,7 +81,7 @@ async function generateIssueImage(id: string, actor: string) {
     if (uploadError) return { error: uploadError.message };
     const url = sb.storage.from('brief-images').getPublicUrl(path).data.publicUrl;
     const updated = { ...images, [section]: url };
-    const { data: saved, error: saveError } = await table().from('brief_issues').update({ images: updated }).eq('id', id).eq('status', issue.status).eq('images', images).select('id').maybeSingle();
+    const { data: saved, error: saveError } = await table().from('brief_issues').update({ images: updated }).eq('id', id).eq('status', issue.status).eq('images', JSON.stringify(images)).select('id').maybeSingle();
     if (saveError || !saved) { await sb.storage.from('brief-images').remove([path]); return { error: saveError?.message ?? 'Issue changed during image generation' }; }
     await audit(sb, actor, 'brief_issue_image', id, null, { section, url });
     return { id, section, image_url: url };

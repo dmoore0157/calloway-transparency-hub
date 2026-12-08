@@ -29,7 +29,7 @@ export default function Weather() {
   const weatherShareText = current && data && !data.stale
     ? `Murray forecast: ${current.temperature}° and ${current.shortForecast}. See today's hourly and week-ahead forecast on the Calloway County Transparency Hub.`
     : `Check the latest Murray forecast on the Calloway County Transparency Hub.`;
-  return <section id="weather" className="card brief-weather" aria-label="Murray weather forecast">
+  return <section id="weather" className={`card brief-weather${!data && !error ? ' brief-weather-pending' : ''}`} aria-label="Murray weather forecast">
     <div className="brief-weather-head">
       <div><span className="kicker">Murray, KY · National Weather Service</span><h2>Today's forecast</h2>
         {current ? <><div className="brief-weather-current"><Condition label={current.shortForecast} /><strong>{current.temperature}°</strong><span>{current.shortForecast}<br /><small>Wind {current.windSpeed}</small></span></div><p>{data?.daily?.[0]?.detailedForecast}</p></> : <p>{error || 'Loading current conditions and forecast…'}</p>}

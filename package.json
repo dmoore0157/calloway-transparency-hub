@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/prerender.mjs && node scripts/build-calendar-feeds.mjs && node scripts/build-ai-corpus.mjs",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/prerender.mjs && node scripts/build-calendar-feeds.mjs && node scripts/build-ai-corpus.mjs && node scripts/test-seo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:ask": "node scripts/test-ask.mjs",
@@ -13,7 +13,8 @@
     "roads": "node scripts/build-roads.mjs",
     "test:roads": "node scripts/test-roads.mjs",
     "brand": "node scripts/make-brand.cjs",
-    "test:county": "node scripts/test-county-fill.mjs"
+    "test:county": "node scripts/test-county-fill.mjs",
+    "test:seo": "node scripts/test-seo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",

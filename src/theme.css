@@ -119,7 +119,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
     linear-gradient(170deg, var(--canvas-1) 0%, var(--canvas-2) 60%); }
 
 h1, h2, h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; margin: 0 0 .4em; letter-spacing: -.015em; }
-h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 850; } h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; } h3 { font-size: 18px; font-weight: 750; } h4 { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 850; } h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; } h3, .heading-compact { font-size: 18px; font-weight: 750; } h4 { font-size: 15px; font-weight: 700; letter-spacing: 0; }
 p { margin: 0 0 .8em; }
 a { color: var(--link); text-decoration: none; text-underline-offset: 2px; } a:hover { text-decoration: underline; }
 button { font: inherit; color: inherit; }

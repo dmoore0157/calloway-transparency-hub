@@ -25,7 +25,7 @@ const QUESTIONS: [string, string][] = [
 ];
 
 export default function Home() {
-  const stories = useBriefStories();
+  const { stories, loading: storiesLoading } = useBriefStories();
   const [saved, setSaved] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('brief:saved') ?? '[]'); } catch { return []; } });
   const toggle = (id: string) => setSaved((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; localStorage.setItem('brief:saved', JSON.stringify(next)); return next; });
   const last = meetings[0];
@@ -37,12 +37,12 @@ export default function Home() {
       <div className="brief-head"><div><span className="kicker">Calloway County Transparency Hub · your daily starting point</span><h1>Good morning, Calloway.</h1><p>Forecast first. Then the stories and dates that shape your day.</p></div><span className="small muted">{new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · CT</span></div>
       <Weather />
       <div className="brief-head"><div><h2>Top stories</h2><p>Important recent coverage, linked to the original publisher.</p></div><Link to="/brief">All recent stories →</Link></div>
-      <TopStories stories={stories} />
+      <TopStories stories={stories} loading={storiesLoading} />
       <WeekPlanner />
       <div className="brief-head"><div><h2>Latest local reporting</h2><p>Last three months. Older items have a separate searchable archive.</p></div><Link to="/brief">Search stories →</Link></div>
       <div className="brief-grid">{recentStories(stories).map((s) => <StoryCard key={s.id} story={s} saved={saved.includes(s.id)} toggle={toggle} />)}</div>
       <NewsletterSignup />
-      <Hero pill="Calloway County, Kentucky" title={<>No spin.<br />Just the <span className="hl">records.</span></>}
+      <Hero heading="h2" pill="Calloway County, Kentucky" title={<>No spin.<br />Just the <span className="hl">records.</span></>}
         lede="An independent, nonpartisan hub built from the county's own records: budgets, audits and Fiscal Court minutes. Every number links to its source. Nothing is published that can't be checked."
         aside={<div className="hero-stats two">
           <Stat label={`General Fund spending, FY${overview.stats.latestFY}`} value={usd(overview.stats.latestSpend, { compact: true })} sub={`${overview.stats.latestYoY > 0 ? '+' : ''}${overview.stats.latestYoY}% vs. the year before`} />
@@ -80,7 +80,7 @@ export default function Home() {
       <LiveTicketsStrip />
 
       <div className="card brand" style={{ marginTop: 24 }}>
-        <h3>How this is built</h3>
+        <h2 className="heading-compact">How this is built</h2>
         <p className="small" style={{ margin: 0 }}>Figures come from independent state audits (FY2018 to FY2021) and the county's own filings to the Kentucky Department for Local Government (FY2022 to FY2025), always labeled and never blended. The <Link to="/records/audits">state audits</Link> of FY2018 to FY2025 and every finding are summarized on their own page. Motions and votes are compiled from the official minutes and link to each PDF. Road tickets and ideas are submitted by residents and moderated before photos appear. <Link to="/records/about">Read the methodology</Link>.</p>
       </div>
     </>

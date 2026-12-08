@@ -13,14 +13,14 @@ export const Stat = ({ label, value, sub, color }: { label: string; value: React
 
 /** Reel-style page opener: chapter pill, heavy all-caps headline with a colored last word, lede, optional stat cards,
  *  and the slanted grid with amber and mint arcs behind it (decorative, hidden from assistive tech and print). */
-export function Hero({ pill, tone = 'amber', title, lede, aside, children, compact }: { pill?: ReactNode; tone?: 'amber' | 'mint'; title: ReactNode; lede?: ReactNode; aside?: ReactNode; children?: ReactNode; compact?: boolean }) {
+export function Hero({ pill, tone = 'amber', title, lede, aside, children, compact, heading: Heading = 'h1' }: { pill?: ReactNode; tone?: 'amber' | 'mint'; title: ReactNode; lede?: ReactNode; aside?: ReactNode; children?: ReactNode; compact?: boolean; heading?: 'h1' | 'h2' }) {
   return (
     <section className={`hero ${compact ? 'compact' : ''}`}>
       <div className="hero-bg" aria-hidden="true"><span className="arc a1" /><span className="arc a2" /></div>
       <div className={`hero-grid ${aside ? 'with-stats' : ''}`}>
         <div>
           {pill && <div style={{ marginBottom: compact ? 10 : 16 }}><span className={`pill ${tone === 'mint' ? 'mint' : ''}`}>{pill}</span></div>}
-          <h1 className={`display ${compact ? 'compact' : ''} ${tone === 'mint' ? 'tone-mint' : ''}`}>{title}</h1>
+          <Heading className={`display ${compact ? 'compact' : ''} ${tone === 'mint' ? 'tone-mint' : ''}`}>{title}</Heading>
           {lede && <p className="lede">{lede}</p>}
           {children}
         </div>

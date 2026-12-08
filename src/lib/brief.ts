@@ -22,7 +22,15 @@ export const fallbackStoryImage = (s: Story) => {
     : 'city-budget-illustration.webp';
   return `${import.meta.env.BASE_URL}brief/${name}`;
 };
-export const storyImage = (s: Story) => s.image_url?.startsWith('http') ? s.image_url : s.image_url ? `${import.meta.env.BASE_URL}brief/${s.image_url}` : fallbackStoryImage(s);
+export const storyImage = (s: Story) => {
+  const image = s.image_url;
+  // The editor may store the full production URL for this bundled illustration.
+  // Serve the same asset locally in previews so CSP and asset checks behave as in production.
+  if (image === 'https://opencalloway.org/brief/opossum-editorial-illustration.png') {
+    return `${import.meta.env.BASE_URL}brief/opossum-editorial-illustration.png`;
+  }
+  return image?.startsWith('http') ? image : image ? `${import.meta.env.BASE_URL}brief/${image}` : fallbackStoryImage(s);
+};
 export const storyImageCredit = (s: Story) => s.image_url ? (s.image_credit || 'Editorial image') : 'Generic topic illustration';
 
 export async function loadStories(): Promise<Story[]> {

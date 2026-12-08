@@ -25,7 +25,7 @@ export default function DecisionsOverview() {
       <Section title="Who makes the motions" action={<Link to="/decisions/members" className="small">Scorecards and the mover-seconder matrix ›</Link>} />
       <div className="grid cols-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
         {stats.filter((s) => members.find((x) => x.id === s.id)!.active !== false).map((s) => { const m = members.find((x) => x.id === s.id)!; return (
-          <Link key={s.id} to={`/decisions/members/${s.id}`} className="linkcard">
+          <Link key={s.id} to={`/leaders/${s.id}`} className="linkcard">
             <h3 style={{ fontSize: 16 }}>{m.full_name}</h3><p style={{ marginBottom: 6 }}>{m.title}</p>
             <div className="small"><strong>{s.made}</strong> motions made · <strong>{s.seconded}</strong> seconded<br /><strong>{s.nays}</strong> nay{s.nays === 1 ? '' : 's'} · <strong>{s.abstentions}</strong> abstention{s.abstentions === 1 ? '' : 's'}<br />attended {s.attended} of {s.total}</div>
           </Link>); })}

@@ -2,13 +2,13 @@ name: Send approved Calloway Brief
 on:
   workflow_dispatch:
   schedule:
-    # 7 a.m. Central across daylight saving time; the function checks local time.
-    - cron: '0 12,13 * * *'
+    # 7 a.m. draft and noon delivery in Central time across daylight saving time.
+    - cron: '0 12,13,17,18 * * 1'
 jobs:
   send:
     runs-on: ubuntu-latest
     steps:
-      - name: Send approved issue or resume deliveries
+      - name: Draft Monday issue or send approved issue
         env:
           CRON_SECRET: ${{ secrets.BRIEF_CRON_SECRET }}
         run: |

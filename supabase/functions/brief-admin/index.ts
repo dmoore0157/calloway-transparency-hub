@@ -129,32 +129,28 @@ Deno.serve(async (req) => {
   if (action === 'send_due' && cron) {
     const local = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
     const part = (type: string) => local.find((x) => x.type === type)?.value ?? '';
-    if (Number(part('hour')) !== 7) return json({ sent: 0, note: 'Outside local send hour' });
-    if (['Mon', 'Tue', 'Wed', 'Thu'].includes(part('weekday'))) {
-      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-      const dayIndex = ['Mon','Tue','Wed','Thu'].indexOf(part('weekday'));
-      const monday = new Date(`${today}T12:00:00Z`); monday.setUTCDate(monday.getUTCDate() - dayIndex);
-      const week = monday.toISOString().slice(0, 10);
-      const frequencies = Number(week.slice(8)) <= 7 ? ['weekly','monthly'] : ['weekly'];
-      for (const freq of frequencies) {
-        const subject = `The Calloway Brief · ${week} · ${freq}`;
-        const { data: existing } = await table().from('brief_issues').select('id,status,body,auto_body_hash,images').eq('subject', subject).maybeSingle();
-        if (existing && (existing.status !== 'draft' || !existing.auto_body_hash || await sha256(existing.body) !== existing.auto_body_hash)) continue;
-        const digest = await buildDigest(freq);
-        const images: Record<string, unknown> = { ...(existing?.images ?? {}), required: ['hero', ...(digest.hasRoads ? ['roads'] : []), ...(digest.hasMeetings ? ['meetings'] : [])], context: digest.imageContext };
-        if (existing?.images?.context !== digest.imageContext) for (const key of ['hero','roads','meetings']) delete images[key];
-        const row = { body: digest.body, auto_body_hash: await sha256(digest.body), images };
-        const { error } = existing ? await table().from('brief_issues').update(row).eq('id', existing.id).eq('status', 'draft') : await table().from('brief_issues').insert({ subject, frequency: freq, status: 'draft', ...row });
-        if (error) return fail('database', error.message, 500);
-      }
-      return json({ ok: true, note: 'Drafts updated with new road and meeting records' });
+    const hour = Number(part('hour'));
+    if (part('weekday') !== 'Mon') return json({ sent: 0, note: 'Monday only' });
+    const week = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+    if (hour === 7) {
+      const subject = `The Calloway Brief · ${week} · weekly`;
+      const { data: existing } = await table().from('brief_issues').select('id,status,body,auto_body_hash,images').eq('subject', subject).maybeSingle();
+      // An editor's changes take precedence over the automatic draft.
+      if (existing && (existing.status !== 'draft' || !existing.auto_body_hash || await sha256(existing.body) !== existing.auto_body_hash)) return json({ ok: true, note: 'Editorial issue left unchanged' });
+      const digest = await buildDigest('weekly');
+      const images: Record<string, unknown> = { ...(existing?.images ?? {}), required: ['hero', ...(digest.hasRoads ? ['roads'] : []), ...(digest.hasMeetings ? ['meetings'] : [])], context: digest.imageContext };
+      if (existing?.images?.context !== digest.imageContext) for (const key of ['hero','roads','meetings']) delete images[key];
+      const row = { body: digest.body, auto_body_hash: await sha256(digest.body), images };
+      const { error } = existing ? await table().from('brief_issues').update(row).eq('id', existing.id).eq('status', 'draft') : await table().from('brief_issues').insert({ subject, frequency: 'weekly', status: 'draft', ...row });
+      if (error) return fail('database', error.message, 500);
+      return json({ ok: true, note: 'Weekly editorial draft updated' });
     }
-    const { data: inProgress } = await table().from('brief_issues').select('id').eq('status', 'sending').order('approved_at').limit(1);
+    if (hour !== 12) return json({ sent: 0, note: 'Outside Monday draft and send hours' });
+    const { data: inProgress } = await table().from('brief_issues').select('id').eq('status', 'sending').eq('frequency', 'weekly').order('approved_at', { ascending: false }).limit(1);
     if (inProgress?.length) return json(await sendIssue(inProgress[0].id));
-    if (part('weekday') !== 'Fri') return json({ sent: 0, note: 'No due issue' });
-    const frequency = Number(part('day')) <= 7 ? ['weekly','monthly'] : ['weekly'];
-    const { data } = await table().from('brief_issues').select('id').eq('status', 'approved').in('frequency', frequency).order('approved_at').limit(1);
-    return json(data?.length ? await sendIssue(data[0].id) : { sent: 0, note: 'No approved issue' });
+    // Never send an old approved issue when this week's review did not approve one.
+    const { data } = await table().from('brief_issues').select('id').eq('subject', `The Calloway Brief · ${week} · weekly`).eq('status', 'approved').eq('frequency', 'weekly').limit(1);
+    return json(data?.length ? await sendIssue(data[0].id) : { sent: 0, note: 'No approved weekly issue for this Monday' });
   }
   if (action === 'image_backfill' && cron) {
     if (!Deno.env.get('OPENAI_API_KEY')) return json({ configured: false, note: 'OPENAI_API_KEY is not configured' });

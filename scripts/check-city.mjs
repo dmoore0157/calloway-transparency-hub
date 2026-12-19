@@ -31,8 +31,16 @@ for (const fact of city.facts) {
   factIds.add(fact.id);
   assert.ok(fact.label && fact.period && fact.unit === 'USD');
   assert.ok(Number.isSafeInteger(fact.value) && fact.value >= 0);
+  assert.ok(['revenue', 'expenditure'].includes(fact.flow) && fact.fund === 'General Fund');
+  assert.equal(fact.basis, 'audited_actual');
+  assert.equal(fact.sourcePage, 55);
   sourceExists(fact.source, fact.id);
   approved(fact.review, fact.id);
+}
+for (const flow of ['revenue', 'expenditure']) {
+  const rows = city.facts.filter((fact) => fact.flow === flow);
+  assert.equal(rows.filter((fact) => fact.isTotal).length, 1, `${flow}: one total required`);
+  assert.equal(rows.filter((fact) => !fact.isTotal).reduce((sum, fact) => sum + fact.value, 0), rows.find((fact) => fact.isTotal).value, `${flow}: audit lines must reconcile`);
 }
 for (const id of ['general-revenue', 'general-spending', 'police', 'fire', 'streets', 'planning']) assert.ok(factIds.has(id), `missing ${id}`);
 assert.equal(city.council.members.length, 12);

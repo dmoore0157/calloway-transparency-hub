@@ -1,0 +1,28 @@
+.city-tabs { margin-top: 4px; }
+.city-context { margin: 12px 0 20px; color: var(--ink-muted); font-size: 13px; }
+.city-door-grid { margin-top: 14px; }
+.city-door { display: flex; align-items: flex-start; gap: 14px; color: var(--ink); min-height: 120px; }
+.city-door:hover { text-decoration: none; border-color: var(--mint); }
+.city-door > svg:first-child { flex: 0 0 auto; color: var(--link); }
+.city-door > svg:last-child { flex: 0 0 auto; margin-left: auto; color: var(--link); }
+.city-door strong { display: block; font-size: 17px; }
+.city-door small { display: block; color: var(--ink-muted); margin-top: 5px; line-height: 1.5; }
+.city-title-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin: 20px 0 16px; }
+.city-title-row p { color: var(--ink-muted); max-width: 660px; }
+.city-source-line { margin: 14px 0 22px; font-size: 13px; color: var(--ink-muted); }
+.city-callout { margin-top: 20px; }
+.city-bars { display: grid; gap: 18px; }
+.city-bar-track { margin-top: 6px; height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.city-bar-track span { display: block; height: 100%; background: var(--link); border-radius: inherit; }
+.city-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; list-style: none; counter-reset: step; padding: 0; }
+.city-steps li { counter-increment: step; padding: 14px; background: var(--surface-2); border-radius: 12px; font-weight: 700; }
+.city-steps li::before { content: counter(step, decimal-leading-zero); display: block; color: var(--link); font-size: 12px; margin-bottom: 5px; }
+.city-mayor { margin: 14px 0; }
+.city-person { display: grid; gap: 4px; }
+.city-person svg { color: var(--link); }
+.city-board { display: flex; flex-direction: column; }
+.city-board a { margin-top: auto; }
+.city-search { display: grid; gap: 6px; max-width: 480px; margin: 16px 0; font-weight: 700; }
+.city-search .input { width: 100%; }
+.city-source h3 { margin-top: 8px; }
+@media (max-width: 600px) { .city-door { min-height: 0; } .city-context { line-height: 1.45; } }

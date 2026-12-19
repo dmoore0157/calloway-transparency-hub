@@ -3,6 +3,7 @@ import { ArrowRight, ChevronRight, Sparkles } from 'lucide-react';
 import { Meta } from '../components/Meta';
 import { SearchBox } from '../components/Search';
 import { DOORS } from '../components/Shell';
+import { Building2 } from 'lucide-react';
 import { Hero, Section, Stat } from '../components/ui';
 import { overview, meetings, motions, memberById } from '../lib/data';
 import { usd, dateLong } from '../lib/format';
@@ -60,6 +61,7 @@ export default function Home() {
       <Section title="The chapters" />
       <div className="doors">
         {DOORS.map((d, i) => <Link key={d.to} to={d.to} className="door"><span className="dot" /><span className="num">{String(i + 1).padStart(2, '0')}</span><span><span className="label">{d.chapter}</span><span className="blurb">{d.blurb}</span></span><ArrowRight size={18} className="arrow" /></Link>)}
+        <Link to="/city" className="door"><span className="dot" /><span className="num"><Building2 size={22} /></span><span><span className="label">Murray City</span><span className="blurb">City budget, council, boards, planning and original records</span></span><ArrowRight size={18} className="arrow" /></Link>
         <Link to="/feedback" className="door"><span className="dot" /><span className="num">→</span><span><span className="label">Feedback</span><span className="blurb">Suggest a feature, request a dataset or report an error</span></span><ArrowRight size={18} className="arrow" /></Link>
       </div>
 

@@ -10,6 +10,12 @@ const base = (html.match(/<script type="module" crossorigin src="([^"]+)\/assets
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const audits = read('data/audits.json').audits, elections = read('data/elections.json').elections, offices = read('data/officials.json').offices, meetings = read('data/meetings.json').meetings, motions = read('data/motions.json').motions, members = read('data/members.json').members, lines = read('data/budget/fy2027.json').lines;
 const routes = [
+  ['city', 'City of Murray', 'City budget, council, planning, boards and official records, separate from Calloway County government.'],
+  ['city/money', 'Murray city money', 'FY2025 audited General Fund figures and the official city budget and audit library.'],
+  ['city/decisions', 'Murray city decisions', 'Council meetings, agendas, ordinances and records access with clear status labels.'],
+  ['city/people', 'Murray mayor and council', 'City of Murray mayor and council roster with dated terms and official source.'],
+  ['city/planning', 'Murray planning and boards', 'Planning, zoning and city board directory with official links.'],
+  ['city/records', 'Murray city source records', 'City budgets, audit, council, calendar, planning and records links.'],
   ['brief', 'Local News', 'Recent civic reporting from local newsrooms, with original sources and a searchable older archive.'],
   ['brief/newsletter', 'Get the Calloway Brief', 'Sign up for a sourced weekly email about Calloway County.'],
   ['money', 'County Budget', 'Where Calloway County money comes from and where it goes, FY2018 to FY2027.'],
@@ -134,6 +140,8 @@ for (const m of members) if (!m.incoming) routes.push([`decisions/members/${m.id
 const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 3);
 const stories = [...published.values()].filter((s) => s.published_at >= cutoff.toISOString().slice(0, 10)).sort((a, b) => a.priority - b.priority || b.published_at.localeCompare(a.published_at));
 const details = new Map([
+  ['city', { items: ['City of Murray finances, Council, planning and official records are separate from Calloway County government.'],
+    links: [[routePath(base, 'city/money'), 'City money'], [routePath(base, 'city/decisions'), 'City decisions'], [routePath(base, 'city/records'), 'City sources']] }],
   ['', { items: ["An independent, nonpartisan hub built from the county's own records: budgets, audits and Fiscal Court minutes."],
     links: [[routePath(base, 'decisions/calendar'), 'Calendar of public meetings and events'], [routePath(base, 'records/about'), 'About and methodology']] }],
   ['records', { items: ['State audits, primary source documents, the corrections log, and downloadable datasets.'],

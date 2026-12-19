@@ -1,0 +1,41 @@
+{
+  "government": "City of Murray",
+  "checkedAt": "2026-12-19",
+  "sources": [
+    { "id": "budget", "label": "City budget and audit library", "url": "https://www.murrayky.gov/Blog/38/budget-audit", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "audit2025", "label": "FY2025 audited financial statements, page 55", "url": "https://www.murrayky.gov/assets/files/uploads/_20260618093209648_22346e3e1d434a4a96ea1223dddc439e.pdf#page=63", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "council", "label": "City Council membership and meeting schedule", "url": "https://www.murrayky.gov/Blog/30/city-council", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "calendar", "label": "City calendar", "url": "https://www.murrayky.gov/FullCalendar", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "clerk", "label": "City Clerk and public records", "url": "https://www.murrayky.gov/Blog/29/city-clerk", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "minutes", "label": "City agendas and minutes", "url": "https://www.murrayky.gov/agendaminutes", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "boards", "label": "Boards and commissions directory", "url": "https://www.murrayky.gov/Blog/27/boards-commissions", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "planning", "label": "Planning Commission", "url": "https://www.murrayky.gov/Blog/67/planning-commission", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "zoning", "label": "Zoning rules and resources", "url": "https://www.murrayky.gov/Blog/138/zoning", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "code", "label": "Code of ordinances and recently published ordinances", "url": "https://www.murrayky.gov/Blog/78/code-of-ordinances", "kind": "official", "checkedAt": "2026-12-19" },
+    { "id": "parks", "label": "Murray–Calloway County Parks Board", "url": "https://www.murrayky.gov/Blog/66/park-board", "kind": "official", "checkedAt": "2026-12-19" }
+  ],
+  "facts": [
+    { "id": "general-revenue", "label": "General Fund revenue", "value": 16997880, "unit": "USD", "period": "FY2025 actual", "source": "audit2025", "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" } },
+    { "id": "general-spending", "label": "General Fund expenditures", "value": 13857142, "unit": "USD", "period": "FY2025 actual", "source": "audit2025", "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" } },
+    { "id": "police", "label": "Police department", "value": 3585947, "unit": "USD", "period": "FY2025 actual expenditure", "source": "audit2025", "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" } },
+    { "id": "fire", "label": "Fire department", "value": 4577637, "unit": "USD", "period": "FY2025 actual expenditure", "source": "audit2025", "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" } },
+    { "id": "streets", "label": "Street department", "value": 1085035, "unit": "USD", "period": "FY2025 actual expenditure", "source": "audit2025", "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" } },
+    { "id": "planning", "label": "Planning and zoning", "value": 332465, "unit": "USD", "period": "FY2025 actual expenditure", "source": "audit2025", "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" } }
+  ],
+  "council": {
+    "mayor": "Bob Rogers",
+    "members": ["Jeremy Bell", "Johnny Bohannon", "Wesley Bolin", "Linda Cherry", "Joe Darnall", "Bonnie Higginson", "Thomas Hornbuckle Jr.", "Danny Hudspeth", "Monty McCuiston", "Rose Ross", "Alice Rouse", "Terry Strieter"],
+    "termEnds": "2026-12-31",
+    "source": "council",
+    "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" }
+  },
+  "boards": [
+    { "id": "planning", "name": "Planning Commission", "focus": "Land use, zoning and development recommendations", "source": "planning" },
+    { "id": "zoning", "name": "Board of Zoning Adjustments", "focus": "Variances and conditional uses", "source": "boards" },
+    { "id": "parks", "name": "Murray–Calloway County Parks Board", "focus": "Parks and recreation; shared city and county interest", "source": "parks" },
+    { "id": "electric", "name": "Electric Plant Board", "focus": "Municipal electric system oversight", "source": "boards" },
+    { "id": "housing", "name": "Housing Authority", "focus": "Public housing governance", "source": "boards" },
+    { "id": "hospital", "name": "Hospital Board", "focus": "Hospital governance", "source": "boards" }
+  ],
+  "review": { "source": "passed", "editorial": "passed", "checkedAt": "2026-12-19" }
+}

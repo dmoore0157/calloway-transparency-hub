@@ -30,7 +30,7 @@ export function makeSeo({ route, origin, base, title, description, image, story,
     head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`);
   }
   if (!publicPage) return { head: head.join('\n'), body: '' };
-  const nav = [['', 'Home'], ['money', 'Money'], ['decisions', 'Decisions'], ['roads', 'Roads'], ['leaders', 'Leaders'], ['records', 'Records'], ['brief', 'Local News']];
+  const nav = [['', 'Home'], ['money', 'Money'], ['decisions', 'Decisions'], ['roads', 'Roads'], ['leaders', 'Leaders'], ['records', 'Records'], ['city', 'Murray City'], ['brief', 'Local News']];
   const entries = (!route || route === 'brief') ? stories.slice(0, route ? 24 : 6) : [];
   const source = absoluteHttp(story?.source_url);
   const detail = details.get(route);

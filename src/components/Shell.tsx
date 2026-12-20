@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2 } from 'lucide-react';
+import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper } from 'lucide-react';
 import { SearchBox } from './Search';
 import { supabase, backendReady } from '../lib/supabase';
 import { recall, remember } from '../lib/device';
@@ -24,6 +24,13 @@ export function Lockup() {
 }
 
 const THEMES = [['reel', 'Dark'], ['light', 'Light']] as const;
+const primary = [
+  { to: '/', label: 'Today', icon: Newspaper, blurb: 'Weather, local news and this week' },
+  { to: '/county', label: 'County', icon: Landmark, blurb: 'Fiscal Court money, decisions and leaders' },
+  { to: '/city', label: 'Murray', icon: Building2, blurb: 'City money, meetings, boards and records' },
+  { to: '/roads/report', label: 'Report', icon: Construction, blurb: 'Find the road maintainer and report a problem' },
+  { to: '/records', label: 'Records', icon: FolderOpen, blurb: 'Original documents, audits and sources' },
+];
 
 export function Shell() {
   const [menu, setMenu] = useState(false);
@@ -51,9 +58,8 @@ export function Shell() {
         <div className="container row between" style={{ height: 'var(--header-h)', flexWrap: 'nowrap' }}>
           <Lockup />
           <nav className="desktop-nav" aria-label="Primary">
-            {DOORS.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}>{d.label}</NavLink>)}
-            <NavLink to="/city" className={({ isActive }) => (isActive ? 'active' : '')}>Murray City</NavLink>
-            <NavLink to="/brief" className={({ isActive }) => (isActive ? 'active' : '')}>Local News</NavLink>
+            {primary.map((d) => <NavLink key={d.to} end={d.to === '/'} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}>{d.label}</NavLink>)}
+            <NavLink to="/brief" className={({ isActive }) => (isActive ? 'active' : '')}>News</NavLink>
             <NavLink to="/feedback" className={({ isActive }) => (isActive ? 'active' : '')}>Feedback</NavLink>
             {signedIn && <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>Admin</NavLink>}
           </nav>
@@ -66,8 +72,8 @@ export function Shell() {
         {search && <div className="container" style={{ padding: '8px 16px 14px' }}><SearchBox autoFocus onDone={() => setSearch(false)} /></div>}
         {menu && (
           <div className="container mobile-menu">
-            {DOORS.map((d) => <Link key={d.to} to={d.to}><d.icon size={18} /> <span><strong>{d.label}</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>{d.blurb}</span></span></Link>)}
-            <Link to="/city"><Building2 size={18} /> <span><strong>Murray City</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>City money, decisions and records</span></span></Link>
+            {primary.map((d) => <Link key={d.to} to={d.to}><d.icon size={18} /> <span><strong>{d.label}</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>{d.blurb}</span></span></Link>)}
+            <div className="mobile-menu-group"><strong>Explore County</strong>{DOORS.map((d) => <Link key={d.to} to={d.to}>{d.label}</Link>)}</div>
             <Link to="/brief"><FolderOpen size={18} /> <span><strong>Local News</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Weather, reporting, and the newsletter</span></span></Link>
             <Link to="/ask"><Sparkles size={18} /> <span><strong>Ask the records</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Questions answered from the public record, with sources</span></span></Link>
             <Link to="/feedback"><MessageSquarePlus size={18} /> <span><strong>Feedback</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Suggest an improvement or report an error</span></span></Link>
@@ -94,7 +100,8 @@ export function Shell() {
         </div>
       </footer>
       <nav className="bottom-nav on-dark" aria-label="Primary, mobile">
-        {DOORS.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}><d.icon size={20} /><span>{d.label}</span></NavLink>)}
+        {primary.slice(0, 4).map((d) => <NavLink key={d.to} end={d.to === '/'} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}><d.icon size={20} /><span>{d.label}</span></NavLink>)}
+        <button type="button" onClick={() => { setSearch(true); setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="Search the hub"><Search size={20} /><span>Search</span></button>
       </nav>
     </>
   );

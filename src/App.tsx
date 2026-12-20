@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 
 function RedirectWithParam({ to, param = 'id' }: { to: string; param?: string }) { const params = useParams(); return <Navigate to={to + (params[param] ?? '')} replace />; }
 import { Shell } from './components/Shell';
-import { CityLayout, CityOverview, CityMoney, CityDecisions, CityPeople, CityPlanning, CityRecords } from './pages/city/City';
+import { CityLayout, CityOverview, CityMoney, CityDecisions, CityPeople, CityRoads, CityPlanning, CityRecords } from './pages/city/City';
 import { ExplainProvider } from './components/Explain';
 import Home from './pages/Home';
 import BriefPage, { SharedStoryPage } from './pages/brief/Brief';
@@ -48,6 +48,7 @@ const AdminTraffic = lazy(() => import('./pages/admin/Admin').then((m) => ({ def
 const AdminBrief = lazy(() => import('./pages/brief/AdminBrief'));
 
 const Loading = () => <p className="muted" style={{ padding: 24 }}>Loading…</p>;
+const County = lazy(() => import('./pages/County'));
 
 export default function App() {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -58,9 +59,10 @@ export default function App() {
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Home />} />
+              <Route path="county" element={<County />} />
               <Route path="city" element={<CityLayout />}>
                 <Route index element={<CityOverview />} /><Route path="money" element={<CityMoney />} /><Route path="decisions" element={<CityDecisions />} />
-                <Route path="people" element={<CityPeople />} /><Route path="planning" element={<CityPlanning />} /><Route path="records" element={<CityRecords />} />
+                <Route path="people" element={<CityPeople />} /><Route path="roads" element={<CityRoads />} /><Route path="records" element={<CityRecords />} /><Route path="planning" element={<CityPlanning />} />
               </Route>
               <Route path="brief" element={<BriefPage />} /><Route path="brief/story/:id" element={<SharedStoryPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} />
               <Route path="money" element={<MoneyLayout />}>

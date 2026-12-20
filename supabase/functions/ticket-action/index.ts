@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>; try { b = await req.json(); } catch { return fail('bad_json', 'Body must be JSON'); }
   const sb = service(); const action = str(b.action, 30); const ticketId = str(b.ticket_id, 40); const ipHash = await sha256(ipOf(req));
   if (!ticketId) return fail('validation', 'Missing ticket id');
-  const { data: t } = await hub(sb).from('tickets').select('id, status, reporter_token_hash, created_at').eq('id', ticketId).maybeSingle();
+  const { data: t } = await hub(sb).from('tickets').select('id, status, maintainer, reporter_token_hash, created_at').eq('id', ticketId).maybeSingle();
   if (!t) return fail('not_found', 'No such ticket', 404);
   const secret = str(b.reporter_secret, 80); const isReporter = Boolean(secret) && (await sha256(secret)) === t.reporter_token_hash;
 
@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
   }
   if (action === 'submitted') {
     if (!isReporter) return fail('forbidden', 'Only the reporter can mark this', 403);
+    if (t.maintainer !== 'county') return fail('validation', 'This is not a county-maintained road');
     const ref = str(b.county_reference, 80) || null;
     await hub(sb).from('tickets').update({ submitted_to_county_at: new Date().toISOString(), county_reference: ref }).eq('id', ticketId);
     if (t.status === 'reported') await hub(sb).rpc('set_ticket_status', { p_ticket: ticketId, p_status: 'submitted_to_county', p_actor: 'reporter', p_note: ref ? `County reference ${ref}` : null });

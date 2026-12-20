@@ -8,11 +8,12 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 | brief-weather | Ten-minute NWS proxy for Murray forecasts, hourly periods and alerts; stale cache on upstream failure |
 | brief-subscribe | Double opt-in newsletter signup, confirmation and unsubscribe |
 | brief-admin | Source-linked editorial queue, issue approval, and retryable email delivery |
-| submit-ticket | Create a public road ticket plus private contact record; return the county hand-off packet |
+| submit-ticket | Create a public road ticket and private contact record, verify the mapped maintainer, optionally email the responsible agency with explicit resident consent, and return an honest hand-off status |
+| road-replies | Signed Resend `email.received` webhook: match the per-ticket reply address, privately retain the message, screen and summarize safe replies, and relay to an opted-in reporter; exceptions stay in Admin review |
 | upload-photo | Accept a photo (JPEG/PNG/WebP, ≤5 MB); remove JPEG EXIF/XMP before private storage pending review. The browser converts selected photos to JPEG first. |
 | ticket-action | Resident confirmations, reporter "submitted to county", reporter edits |
 | feedback | Ideas, votes, data-error flags, contact messages, official responses |
-| admin-action | Editor actions: photo moderation, ticket status, ideas, flags, commitments, ratings, publish; `county_packet` and `county_submitted` for the Send-to-county helper (`docs/COUNTY_FORM.md`) |
+| admin-action | Editor actions: photo moderation, ticket status, ideas, flags, commitments, ratings, publish; County form helper (`docs/COUNTY_FORM.md`); private agency reply and failed dispatch queues |
 | geocode | `{lat,lng}`: the road under a pin from `hub.roads` (the state's road data; Photon/Nominatim only add an address line). `{q}`: places and addresses in Calloway County (Photon, then Nominatim) for the road finder's fallback. Both cached in `hub.geocode_cache`, 300 lookups per IP per day. Photon and Nominatim answer 403 to Supabase's edge network, so the road data is the only reliable part of the reverse answer and the site asks Photon from the browser first (`src/lib/places.ts`); failures are logged |
 
 Secrets (set in the Supabase dashboard, Edge Functions → Secrets): `TURNSTILE_SECRET` (optional captcha),
@@ -23,6 +24,16 @@ copy to the resident, and the ticket is marked submitted; needs `RESEND_API_KEY`
 county's web form pre-filled to paste, and the hub team can submit the form for them from Admin → Tickets with the fill bookmark; see
 `docs/COUNTY_FORM.md`. That form carries Google reCAPTCHA, which the hub does not work around: a person presses Submit).
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically.
+
+### Agency road reporting and replies
+
+Apply migration `0016_road_agency_dispatch.sql` before deploying the three changed functions and the new `road-replies` function (`verify_jwt: false`; it verifies the raw Svix webhook signature). `submit-ticket`, `ticket-action`, and `admin-action` keep JWT verification enabled. Do not set the enabling secrets until the inbound route and an end-to-end test have succeeded.
+
+1. Set up Resend Receiving on an inbound-only domain such as `replies.opencalloway.org` (or its assigned `.resend.app` address), with an `email.received` webhook to `https://ccvfdtgjwwjfrzcvocom.supabase.co/functions/v1/road-replies`. Store the signing secret in `RESEND_WEBHOOK_SECRET`. Set `ROAD_REPLY_DOMAIN` to the exact receiving domain. Store a separate Full access key as `RESEND_INBOUND_API_KEY` for retrieving received email; the existing sending-only `RESEND_API_KEY` cannot read it. This makes a unique `roads+ct-YYYY-NNNN@domain` reply address for each ticket. A normal sending domain alone does not receive replies.
+2. Confirm the County Road Department accepts emailed reports and set `ROAD_DEPT_EMAIL` to its authorized address. Until then, the hub must leave the County web form for a person to submit; its reCAPTCHA is never bypassed. The City form explicitly submits by email to `Fortis_StreetComplaint@murrayky.gov`: after a test of the filled PDF attachment and reply delivery, set `CITY_ROAD_EMAIL_ENABLED=true`.
+3. Keep `RESEND_API_KEY`, `EMAIL_FROM`, `SITE_URL` configured. Test a consented County and City report with the agency or an authorized test recipient, verify the PDF fields, capture an agency reply, check the private review queue, and ensure only the reporter sees its summary. Confirm opt-out, unknown maintainer, send failure, and duplicate webhook paths.
+
+An email provider accepting a send is logged as *emailed*, never agency acknowledgement. Replies with attachments, missing authentication evidence or uncertain AI review wait privately for an editor. The original email body and the resident contact record are never published. A failed send remains visible in Admin → Tickets. Do not treat the City's PDF Submit action as a web API; it opens an email in compatible PDF software.
 
 Road list in the database: migration `0009_roads_from_state_data.sql` adds `hub.refresh_roads(url)`, which loads the
 published `data/roads.json` into `hub.roads` and re-snaps every ticket. Run `select * from hub.refresh_roads();` as the

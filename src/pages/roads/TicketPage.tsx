@@ -8,7 +8,7 @@ import { callFn, publicPhotoUrl } from '../../lib/supabase';
 import { deviceToken, recall } from '../../lib/device';
 import { Section, Empty, Crumb, ShareButton, StatusBadge, SourceNote } from '../../components/ui';
 import { FlagButton } from '../../components/FlagButton';
-import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL, COUNTY } from './labels';
+import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL } from './labels';
 import { members } from '../../lib/data';
 import { dateLong, relTime } from '../../lib/format';
 import { normalizeRoadName, searchRoads, ticketOnRoad, type Road } from '../../lib/roads';
@@ -65,9 +65,9 @@ export default function TicketPage() {
         <div className="small">
           <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Where</span><strong>{t.location_text}</strong></div>
           <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Maintained by</span><strong>{MAINTAINER_LABEL[t.maintainer]}</strong></div>
-          <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">District</span><strong>{t.district_id ? (mag ? <Link to={`/leaders/${mag.id}`}>District {t.district_id} · {mag.full_name}</Link> : `District ${t.district_id}`) : 'Not determined'}</strong></div>
+          {t.maintainer === 'county' && <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">District</span><strong>{t.district_id ? (mag ? <Link to={`/leaders/${mag.id}`}>District {t.district_id} · {mag.full_name}</Link> : `District ${t.district_id}`) : 'Not determined'}</strong></div>}
           <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Reported</span><strong>{dateLong(t.created_at.slice(0, 10))}</strong></div>
-          <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Sent to county</span><strong>{t.submitted_to_county_at ? dateLong(t.submitted_to_county_at.slice(0, 10)) + (t.county_reference ? ` · ref ${t.county_reference}` : '') : 'Not yet confirmed by reporter'}</strong></div>
+          <div className="row between" style={{ borderBottom: '1px solid var(--line)', padding: '6px 0' }}><span className="muted">Agency handoff</span><strong>{t.maintainer === 'county' && t.submitted_to_county_at ? dateLong(t.submitted_to_county_at.slice(0, 10)) + (t.county_reference ? ` · ref ${t.county_reference}` : '') : events.some((e) => e.kind === 'submitted') ? 'Sent; see timeline' : 'Not recorded as sent'}</strong></div>
           {t.fixed_at && <div className="row between" style={{ padding: '6px 0' }}><span className="muted">Fixed</span><strong>{dateLong(t.fixed_at.slice(0, 10))}</strong></div>}
           {t.duplicate_of && <div style={{ padding: '6px 0' }}>Duplicate of <Link to={`/roads/tickets/${t.duplicate_of}`}>{t.duplicate_of}</Link></div>}
         </div>
@@ -94,7 +94,7 @@ export default function TicketPage() {
       <label className="field"><span>Note <span className="hint">optional</span></span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></label>
       <div className="row"><button className="btn" disabled={busy} onClick={() => confirm('still_issue')}>Still an issue</button><button className="btn primary" disabled={busy} onClick={() => confirm('fixed')}>Looks fixed</button>{msg && <span className="small">{msg}</span>}</div>
     </div>
-    <SourceNote>Resident-submitted. Reporter contact details are stored privately and never published. Road Department: {COUNTY.road_dept_phone}, {COUNTY.hours}.</SourceNote>
+    <SourceNote>Resident-submitted. Reporter contact details are stored privately and never published. An email sent by the hub does not establish agency receipt or a completed repair.</SourceNote>
   </>);
 }
-const label = (kind: string, to: string | null) => ({ created: 'Reported through the hub', status_change: `Status changed to ${to?.replace(/_/g, ' ')}`, confirmation_still_issue: 'Confirmed still an issue', confirmation_fixed: 'Reported as fixed', note: 'Note added', merged: 'Merged as a duplicate', county_update: 'Update from the county', ai_agency_reply: 'AI summary of agency reply supplied to the hub', submitted: "Sent to the county's road concern form", edited: 'Reporter edited the description' } as Record<string, string>)[kind] ?? kind;
+const label = (kind: string, to: string | null) => ({ created: 'Reported through the hub', status_change: `Status changed to ${to?.replace(/_/g, ' ')}`, confirmation_still_issue: 'Confirmed still an issue', confirmation_fixed: 'Reported as fixed', note: 'Note added', merged: 'Merged as a duplicate', county_update: 'Update from the county', agency_reply: 'Agency reply received', ai_agency_reply: 'AI summary of agency reply supplied to the hub', submitted: 'Sent to road agency', edited: 'Reporter edited the description' } as Record<string, string>)[kind] ?? kind;

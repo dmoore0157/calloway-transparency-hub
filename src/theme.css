@@ -329,7 +329,12 @@ table.data tr:last-child td { border-bottom: none; }
 .ask-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--amber); color: var(--navy) !important; font-weight: 800; font-size: 13.5px; padding: 7px 13px; border-radius: 999px; margin-right: 4px; white-space: nowrap; }
 .ask-btn:hover { text-decoration: none; background: #FFC966; }
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; background: rgba(18,27,46,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid rgba(240,240,246,.08); padding-bottom: env(safe-area-inset-bottom); }
-.bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 7px; font-size: 10.5px; font-weight: 700; color: #A9B6C8; position: relative; }
+.bottom-nav a, .bottom-nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 7px; font-size: 11px; font-weight: 700; color: #A9B6C8; position: relative; background: transparent; border: 0; cursor: pointer; }
+.mobile-menu-group { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; color: #F0F0F6; }
+.mobile-menu-group strong { flex-basis: 100%; }
+.mobile-menu-group a { padding: 8px 12px; }
+.jurisdiction-picker { margin: 24px 0; }
+.jurisdiction-picker h2 { margin-bottom: 4px; }
 .bottom-nav a:hover { text-decoration: none; }
 .bottom-nav a.active { color: var(--amber); }
 .bottom-nav a.active::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--amber); }

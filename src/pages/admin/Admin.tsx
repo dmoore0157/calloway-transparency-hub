@@ -110,7 +110,7 @@ export function AdminPhotos() {
 }
 
 export function AdminTickets() {
-  const { data, loading, reload } = useAsync(async () => (await hub().from('tickets').select('id,status,category,severity,location_text,road_name,district_id,submitted_to_county_at,county_reference,created_at').order('created_at', { ascending: false }).limit(200)).data ?? [], [], [] as Record<string, unknown>[]);
+  const { data, loading, reload } = useAsync(async () => (await hub().from('tickets').select('id,status,category,severity,location_text,road_name,maintainer,district_id,submitted_to_county_at,county_reference,created_at').order('created_at', { ascending: false }).limit(200)).data ?? [], [], [] as Record<string, unknown>[]);
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: ReactNode } | null>(null);
   const [packet, setPacket] = useState<CountyPacket | null>(null);
@@ -138,10 +138,11 @@ export function AdminTickets() {
     catch { setMsg({ ok: false, text: 'Clipboard access failed. Select and copy the value in the field instead.' }); }
   };
   if (loading) return <p className="muted">Loading…</p>;
-  const unsent = data.filter((t) => !t.submitted_to_county_at && !String(t.status).startsWith('closed')).length;
+  const unsent = data.filter((t) => t.maintainer === 'county' && !t.submitted_to_county_at && !String(t.status).startsWith('closed')).length;
   return (<>
     {sent && <CountySent id={sent} onDone={() => { setParams((q) => { const n = new URLSearchParams(q); n.delete('sent'); return n; }, { replace: true }); reload(); }} />}
     <AgencyReplyIntake tickets={data} onDone={reload} />
+    <InboundReview />
     <CountySetup unsent={unsent} />
     {packet && <div ref={packetPanel} className="card" style={{ borderLeft: '4px solid var(--amber)', marginBottom: 12 }} role="region" aria-label={`Prepare county form for ${packet.id}`}>
       <div className="row between"><h2 style={{ margin: 0 }}>County form for {packet.id}</h2><button className="btn small" onClick={() => setPacket(null)}>Close</button></div>
@@ -157,9 +158,41 @@ export function AdminTickets() {
     <label className="field"><span>Note to attach to the next status change (public)</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></label>
     {msg && <div className={`notice ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ marginBottom: 12 }}>{msg.text}</div>}
     <div className="table-wrap"><table className="data"><thead><tr><th>Ticket</th><th>Where</th><th>Status</th><th>County form</th><th>Set status</th></tr></thead><tbody>{data.map((t) => <tr key={String(t.id)}><td><Link to={`/roads/tickets/${t.id}`}>{String(t.id)}</Link><div className="tiny muted">{String(t.category)} · {String(t.severity)} · {dateShort(String(t.created_at).slice(0, 10))}</div></td><td className="small">{String(t.road_name ?? '')} {String(t.location_text)}</td><td><StatusBadge status={String(t.status)} /></td>
-      <td className="small">{t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>Prepare again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>{preparing === String(t.id) ? 'Preparing…' : 'Prepare county form'}</button>}</td>
+      <td className="small">{t.maintainer !== 'county' ? <span className="muted">{String(t.maintainer).replace('_', ' ')} · not County</span> : t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>Prepare again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>{preparing === String(t.id) ? 'Preparing…' : 'Prepare county form'}</button>}</td>
       <td><select className="input" value={String(t.status)} onChange={(e) => set(String(t.id), e.target.value)}>{['reported', 'submitted_to_county', 'acknowledged', 'in_progress', 'fixed', 'closed_not_county', 'closed_duplicate', 'closed_invalid'].map((s) => <option key={s} value={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>
   </>);
+}
+
+type Inbound = { provider_email_id: string; ticket_id: string; agency: string; sender: string; sender_authenticated: boolean; subject: string; body: string; summary: string | null; received_at: string };
+type FailedDispatch = { ticket_id: string; agency: string; recipient: string; error_code: string; created_at: string };
+function InboundReview() {
+  const [replies, setReplies] = useState<Inbound[]>([]);
+  const [failed, setFailed] = useState<FailedDispatch[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState('');
+  const refresh = async () => { try { const r = await callFn<{ replies: Inbound[]; failed: FailedDispatch[] }>('admin-action', { action: 'inbound_queue' }); setReplies(r.replies); setFailed(r.failed); } catch (e) { setMessage((e as Error).message); } };
+  useEffect(() => { refresh(); }, []);
+  const act = async (id: string, action: 'inbound_notify' | 'inbound_ignore') => {
+    setBusy(id); setMessage('');
+    try { await callFn('admin-action', { action, email_id: id, summary: drafts[id] }); setMessage(action === 'inbound_notify' ? 'Update sent to the reporter.' : 'Reply removed from the review queue.'); await refresh(); }
+    catch (e) { setMessage((e as Error).message); }
+    finally { setBusy(''); }
+  };
+  return <details className="card" style={{ marginBottom: 12 }} open={replies.length + failed.length > 0}>
+    <summary><strong>Agency replies needing review ({replies.length})</strong></summary>
+    <p className="small">Only the reporter receives a reviewed update. Original correspondence stays private. Check the ticket and sender before sending.</p>
+    {failed.length > 0 && <div className="notice warn small"><strong>Agency emails that failed ({failed.length})</strong><p>These reports remain on the hub, but the agency email was not sent. Check the provider before contacting the agency or retrying.</p>{failed.map((item) => <div key={`${item.ticket_id}-${item.agency}`}><Link to={`/roads/tickets/${item.ticket_id}`}>{item.ticket_id}</Link> · {item.agency === 'city_murray' ? 'City' : 'County'} · {item.error_code} · {dateShort(item.created_at.slice(0, 10))}</div>)}</div>}
+    {replies.map((reply) => <div key={reply.provider_email_id} className="card" style={{ marginBottom: 12 }}>
+      <h3><Link to={`/roads/tickets/${reply.ticket_id}`}>{reply.ticket_id}</Link> · {reply.agency === 'city_murray' ? 'City' : 'County'}</h3>
+      <p className="small muted">From {reply.sender} · {dateShort(reply.received_at.slice(0, 10))} · {reply.subject}</p>
+      {!reply.sender_authenticated && <p className="notice warn small">Sender authentication was not verified. Confirm this reply with the agency before forwarding the agent's draft.</p>}
+      <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 250, overflow: 'auto' }}>{reply.body}</pre>
+      <label className="field"><span>Private update to the reporter</span><textarea className="input" value={drafts[reply.provider_email_id] ?? reply.summary ?? ''} onChange={(e) => setDrafts({ ...drafts, [reply.provider_email_id]: e.target.value })} /></label>
+      <div className="row"><button className="btn primary" disabled={busy === reply.provider_email_id || (drafts[reply.provider_email_id] ?? reply.summary ?? '').length < 20} onClick={() => act(reply.provider_email_id, 'inbound_notify')}>Send reviewed update</button><button className="btn" disabled={busy === reply.provider_email_id} onClick={() => act(reply.provider_email_id, 'inbound_ignore')}>Not relevant</button></div>
+    </div>)}
+    {message && <p role="status" className="small">{message}</p>}
+  </details>;
 }
 
 function AgencyReplyIntake({ tickets, onDone }: { tickets: Record<string, unknown>[]; onDone: () => void }) {

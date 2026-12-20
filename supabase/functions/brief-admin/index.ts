@@ -102,7 +102,7 @@ async function sendIssue(id: string) {
     if (prior?.sent_at) continue;
     if (sent + failed >= 90) { remaining++; continue; }
     const unsubscribe = `${SITE}/brief/newsletter?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
-    const text = `${outgoingBody}\n\n—\nCalloway Transparency Hub · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${unsubscribe}`;
+    const text = `${outgoingBody}\n\nKeep the Brief and the hub free: there are no ads and no paywall, and readers cover the running costs. Gifts buy no say over what is published.\nSupport the hub: ${SITE}/support\n\n—\nCalloway Transparency Hub · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${unsubscribe}`;
     const html = issueHtml(issue.subject, outgoingBody, SITE, Deno.env.get('BRIEF_POSTAL_ADDRESS')!, unsubscribe, issue.images ?? {});
     try {
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: person.email, subject: issue.subject, text, html }) });

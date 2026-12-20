@@ -6,6 +6,7 @@ import { supabase, backendReady } from '../lib/supabase';
 import { recall, remember } from '../lib/device';
 import { trackView } from '../lib/track';
 import { checkForNewVersion, watchForNewVersion } from '../lib/version';
+import { SupportBanner } from './SupportBanner';
 
 export const DOORS = [
   { to: '/money', label: 'Money', chapter: 'The Money', icon: Landmark, blurb: 'Budget, spending, revenue, grants, debt' },
@@ -37,7 +38,7 @@ const more = [
   { to: '/ask', label: 'Ask the records', icon: Sparkles },
   { to: '/app', label: 'Get the app and alerts', icon: Smartphone },
   { to: '/feedback', label: 'Feedback or report an error', icon: MessageSquarePlus },
-  { to: '/support', label: 'Support the hub', icon: Heart },
+  { to: '/support', label: 'Support the hub (keeps it free)', icon: Heart },
   { to: '/records/about', label: 'About this hub', icon: Info },
 ];
 
@@ -91,6 +92,7 @@ export function Shell() {
           </div>
         )}
       </header>
+      <SupportBanner />
       <main id="main" className="page container"><Outlet /></main>
       <footer className="site-footer on-dark">
         <div className="container">

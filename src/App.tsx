@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 
 function RedirectWithParam({ to, param = 'id' }: { to: string; param?: string }) { const params = useParams(); return <Navigate to={to + (params[param] ?? '')} replace />; }
 import { Shell } from './components/Shell';
+import { CityLayout, CityOverview, CityMoney, CityDecisions, CityPeople, CityPlanning, CityRecords } from './pages/city/City';
 import { ExplainProvider } from './components/Explain';
 import Home from './pages/Home';
 import BriefPage, { SharedStoryPage } from './pages/brief/Brief';
@@ -57,6 +58,10 @@ export default function App() {
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Home />} />
+              <Route path="city" element={<CityLayout />}>
+                <Route index element={<CityOverview />} /><Route path="money" element={<CityMoney />} /><Route path="decisions" element={<CityDecisions />} />
+                <Route path="people" element={<CityPeople />} /><Route path="planning" element={<CityPlanning />} /><Route path="records" element={<CityRecords />} />
+              </Route>
               <Route path="brief" element={<BriefPage />} /><Route path="brief/story/:id" element={<SharedStoryPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} />
               <Route path="money" element={<MoneyLayout />}>
                 <Route index element={<MoneyOverview />} /><Route path="sources" element={<Sources />} /><Route path="where-it-goes" element={<WhereItGoes />} /><Route path="budget-vs-actual" element={<BudgetVsActual />} />

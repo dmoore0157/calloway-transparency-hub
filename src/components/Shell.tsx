@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck } from 'lucide-react';
+import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2 } from 'lucide-react';
 import { SearchBox } from './Search';
 import { supabase, backendReady } from '../lib/supabase';
 import { recall, remember } from '../lib/device';
@@ -52,6 +52,7 @@ export function Shell() {
           <Lockup />
           <nav className="desktop-nav" aria-label="Primary">
             {DOORS.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}>{d.label}</NavLink>)}
+            <NavLink to="/city" className={({ isActive }) => (isActive ? 'active' : '')}>Murray City</NavLink>
             <NavLink to="/brief" className={({ isActive }) => (isActive ? 'active' : '')}>Local News</NavLink>
             <NavLink to="/feedback" className={({ isActive }) => (isActive ? 'active' : '')}>Feedback</NavLink>
             {signedIn && <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>Admin</NavLink>}
@@ -66,6 +67,7 @@ export function Shell() {
         {menu && (
           <div className="container mobile-menu">
             {DOORS.map((d) => <Link key={d.to} to={d.to}><d.icon size={18} /> <span><strong>{d.label}</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>{d.blurb}</span></span></Link>)}
+            <Link to="/city"><Building2 size={18} /> <span><strong>Murray City</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>City money, decisions and records</span></span></Link>
             <Link to="/brief"><FolderOpen size={18} /> <span><strong>Local News</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Weather, reporting, and the newsletter</span></span></Link>
             <Link to="/ask"><Sparkles size={18} /> <span><strong>Ask the records</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Questions answered from the public record, with sources</span></span></Link>
             <Link to="/feedback"><MessageSquarePlus size={18} /> <span><strong>Feedback</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Suggest an improvement or report an error</span></span></Link>
@@ -84,7 +86,7 @@ export function Shell() {
             <div className="dots" aria-hidden="true">{DOORS.map((d, i) => <i key={d.to} className={i === chapter ? 'on' : ''} />)}</div>
           </div>
           <div className="grid cols-3">
-            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link></div>
+            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link></div>
             <div><strong>Found a mistake?</strong><br />Every page has a "Report an error" link. Corrections are logged publicly. <Link to="/records/corrections">Corrections log</Link></div>
             <div><strong>Use the data.</strong><br />Downloads are CC BY 4.0. Source documents are public records of Calloway County and the Commonwealth of Kentucky. <Link to="/records/data">Data downloads</Link></div>
           </div>

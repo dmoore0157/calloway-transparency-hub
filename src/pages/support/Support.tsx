@@ -4,10 +4,19 @@ import { Meta } from '../../components/Meta';
 import { Section } from '../../components/ui';
 
 /**
- * Where gifts go. A Stripe Payment Link (or any hosted checkout) — the hub itself never sees card details.
- * Leave empty to show "not open yet" instead of a button.
+ * Stripe-hosted Payment Links and the customer-portal login page (live mode, "Calloway County Transparency Hub"
+ * Stripe account). The hub never sees card details and needs no Stripe keys. Leave `once` empty to show
+ * "not open yet" instead of buttons.
  */
-export const SUPPORT_URL = '';
+export const GIVING = {
+  once: '',
+  monthly: [
+    { label: '$5 a month', url: '' },
+    { label: '$10 a month', url: '' },
+    { label: '$25 a month', url: '' },
+  ],
+  manage: '',
+};
 
 /** /support: optional support for running costs. Nothing on the hub is locked behind it. */
 export default function Support() {
@@ -18,10 +27,17 @@ export default function Support() {
     <p className="lede">Every page, alert, download and answer on the hub is free and stays free, with no account and no ads. If the hub is useful to you, you can help pay what it costs to run.</p>
 
     <div className="card" style={{ borderLeft: '4px solid var(--amber)' }}>
-      {SUPPORT_URL
+      {GIVING.once
         ? <>
           <p>Gifts are handled by Stripe on its own secure page. The hub never sees your card number.</p>
-          <a className="btn primary" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer"><Heart size={16} /> Give online <ExternalLink size={14} /></a>
+          <p><a className="btn primary" href={GIVING.once} target="_blank" rel="noopener noreferrer"><Heart size={16} /> Give once, any amount <ExternalLink size={14} /></a></p>
+          {GIVING.monthly.some((m) => m.url) && <>
+            <p className="small" style={{ marginBottom: 6 }}>Or give every month:</p>
+            <p style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {GIVING.monthly.filter((m) => m.url).map((m) => <a key={m.url} className="btn" href={m.url} target="_blank" rel="noopener noreferrer">{m.label}</a>)}
+            </p>
+          </>}
+          {GIVING.manage && <p className="small" style={{ margin: 0 }}>Already give monthly? <a href={GIVING.manage} target="_blank" rel="noopener noreferrer">Manage your monthly gift</a> to change your card or cancel. You sign in with your email; no account or password.</p>}
         </>
         : <p style={{ margin: 0 }}><Heart size={16} /> Online giving isn't open yet. This page will have a button when it is.</p>}
     </div>

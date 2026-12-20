@@ -64,4 +64,5 @@ assert.ok(sw.includes(JSON.parse(read('version.json')).id), 'sw.js was not gener
 for (const u of JSON.parse(sw.match(/const PRECACHE = (\[[^\n]*\]);/)[1])) assert.ok(u === '/' || fs.existsSync('dist' + u), `precached ${u} missing`);
 assert.ok(/admin/.test(sw) && sw.includes("'/version.json'"), 'sw.js must bypass /admin and version.json');
 assert.ok(read('app/index.html').includes('Get the app'), '/app page not prerendered');
+assert.ok(read('support/index.html').includes('Support the hub'), '/support page not prerendered');
 console.log(`Verified robots, ${urls.length} site-generated canonical URLs, public HTML, social images, noindex and safe JSON-LD.`);

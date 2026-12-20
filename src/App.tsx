@@ -50,6 +50,7 @@ const AdminBrief = lazy(() => import('./pages/brief/AdminBrief'));
 const Loading = () => <p className="muted" style={{ padding: 24 }}>Loading…</p>;
 const County = lazy(() => import('./pages/County'));
 const GetApp = lazy(() => import('./pages/app/GetApp'));
+const Support = lazy(() => import('./pages/support/Support'));
 
 export default function App() {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -62,6 +63,7 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="county" element={<County />} />
               <Route path="app" element={<GetApp />} />
+              <Route path="support" element={<Support />} />
               <Route path="city" element={<CityLayout />}>
                 <Route index element={<CityOverview />} /><Route path="money" element={<CityMoney />} /><Route path="decisions" element={<CityDecisions />} />
                 <Route path="people" element={<CityPeople />} /><Route path="roads" element={<CityRoads />} /><Route path="records" element={<CityRecords />} /><Route path="planning" element={<CityPlanning />} />

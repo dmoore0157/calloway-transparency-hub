@@ -93,7 +93,7 @@ export function Shell() {
             <div className="dots" aria-hidden="true">{DOORS.map((d, i) => <i key={d.to} className={i === chapter ? 'on' : ''} />)}</div>
           </div>
           <div className="grid cols-3">
-            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link> · <Link to="/app">Get the app</Link></div>
+            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link> · <Link to="/app">Get the app</Link> · <Link to="/support">Support the hub</Link></div>
             <div><strong>Found a mistake?</strong><br />Every page has a "Report an error" link. Corrections are logged publicly. <Link to="/records/corrections">Corrections log</Link></div>
             <div><strong>Use the data.</strong><br />Downloads are CC BY 4.0. Source documents are public records of Calloway County and the Commonwealth of Kentucky. <Link to="/records/data">Data downloads</Link></div>
           </div>

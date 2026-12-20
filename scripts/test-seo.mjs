@@ -43,6 +43,11 @@ for (const page of ['admin/index.html', 'admin/brief/index.html', 'admin/photos/
 }
 
 const home = read('index.html');
+for (const page of ['index.html', 'brief/index.html', 'city/index.html', 'admin/traffic/index.html']) {
+  const doc = read(page);
+  assert.equal([...doc.matchAll(/data-cf-beacon=/g)].length, 1, `${page}: one Cloudflare Web Analytics beacon`);
+  assert.match(doc, /src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"/, page);
+}
 const structured = JSON.parse(home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
 assert.deepEqual(structured['@graph'].map((entry) => entry['@type']), ['Organization', 'WebSite']);
 assert.match(structured['@graph'][0].description, /independent/i);

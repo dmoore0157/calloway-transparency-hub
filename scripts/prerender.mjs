@@ -66,9 +66,8 @@ const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || (fs.readFileSync('.env.pr
 const TILES = 'https://tiles.openfreemap.org';
 const TURNSTILE = 'https://challenges.cloudflare.com';
 const PHOTON = 'https://photon.komoot.io'; // places and addresses for the road finder, asked from the browser (src/lib/places.ts)
-// Cloudflare Web Analytics: Cloudflare adds its cookieless beacon to each page at the edge (the site is proxied through
-// Cloudflare). The script loads from static.cloudflareinsights.com and reports to the site's own /cdn-cgi/rum or to
-// cloudflareinsights.com.
+// Cloudflare Web Analytics: app.html includes the explicit beacon because the Cloudflare edge did not inject it into
+// GitHub Pages HTML. The script loads from static.cloudflareinsights.com and reports to cloudflareinsights.com.
 const CF_INSIGHTS_SCRIPT = 'https://static.cloudflareinsights.com';
 const CF_INSIGHTS = 'https://cloudflareinsights.com';
 function withCsp(doc) {

@@ -26,7 +26,7 @@ const routes = [
   ['money/grants', 'Grants and outside funding', 'Outside money Calloway County pursued and won.'],
   ['money/debt', 'Debt and obligations', 'What Calloway County owes.'],
   ['decisions', 'Fiscal Court decisions', 'Meetings, motions, votes and member scorecards.'],
-  ['decisions/meetings', 'Fiscal Court meetings', 'Every meeting since January 2024, summarized and linked to the minutes.'],
+  ['decisions/meetings', 'Fiscal Court meetings', 'Every meeting since November 2021, summarized and linked to the minutes.'],
   ['decisions/calendar', 'Calendar of meetings and events', 'Upcoming Calloway County Fiscal Court meetings with agendas, other public meetings and community events. Subscribe in your calendar app.'],
   ['decisions/votes', 'Vote tracker', 'Every motion: who moved it, who seconded, and the result.'],
   ['decisions/members', 'Members and scorecards', 'Attendance, motions, seconds, nays and abstentions for each member.'],
@@ -182,8 +182,54 @@ for (const [route, title, desc, image] of routes) {
 }
 const sitemapUrls = [...seen].filter(indexable).sort().map((route) => ORIGIN + routePath(base, route));
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapUrls.map((url) => `  <url><loc>${esc(url)}</loc></url>`).join('\n') + '\n</urlset>\n');
-// Do not block HTML for noindexed routes in robots.txt: bots must be able to see noindex.
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}${base}sitemap.xml\n`);
+// Do not block HTML for noindexed routes in robots.txt: bots must be able to see noindex. The one exception is the
+// editor screens under admin/, which have nothing for anyone else to read. Search engines and AI tools, including
+// AI training crawlers, are welcome on public pages. SEO-index and bulk scrapers that serve no resident are asked to
+// stay out entirely; robots.txt is voluntary, so a bot that ignores it can only be stopped in front of the host.
+const BLOCKED_SCRAPERS = ['Bytespider', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'BLEXBot', 'serpstatbot', 'Barkrowler'];
+fs.writeFileSync(path.join(dist, 'robots.txt'), [
+  '# Calloway Transparency Hub: public records in plain English.',
+  '# Search engines and AI assistants, including AI training crawlers, may read every public page.',
+  `# A guide for AI tools: ${ORIGIN}${base}llms.txt`,
+  '',
+  '# Bulk SEO and data scrapers that serve no resident.',
+  ...BLOCKED_SCRAPERS.map((ua) => `User-agent: ${ua}`),
+  'Disallow: /',
+  '',
+  'User-agent: *',
+  `Disallow: ${base}admin/`,
+  'Allow: /',
+  '',
+  `Sitemap: ${ORIGIN}${base}sitemap.xml`,
+  '',
+].join('\n'));
+
+// llms.txt (https://llmstxt.org): a short map of the hub for AI assistants, so answers cite the right record.
+const titleOf = new Map(routes.map(([route, title, desc]) => [route, [title, desc]]));
+const link = (route) => { const [title, desc] = titleOf.get(route) ?? [route, '']; return `- [${title}](${ORIGIN}${routePath(base, route)})${desc ? `: ${desc}` : ''}`; };
+const llmSections = [
+  ['Calloway County government', ['money', 'money/where-it-goes', 'money/budget-vs-actual', 'money/lines', 'decisions', 'decisions/meetings', 'decisions/votes', 'decisions/ordinances', 'decisions/calendar', 'leaders', 'leaders/elections', 'records/audits']],
+  ['City of Murray', ['city', 'city/money', 'city/decisions', 'city/people', 'city/planning', 'city/records']],
+  ['Roads and local news', ['roads', 'roads/list', 'roads/districts', 'brief']],
+  ['How the hub works', ['records/about', 'records/sources', 'records/corrections', 'leaders/methodology', 'records/glossary']],
+  ['Data', ['records/data']],
+];
+fs.writeFileSync(path.join(dist, 'llms.txt'), [
+  `# ${SITE_NAME}`,
+  '',
+  `> ${HOME_DESCRIPTION}`,
+  '',
+  'The hub is independent and is not affiliated with Calloway County government, the City of Murray, or any candidate or campaign. It reports what public records say, in plain English, and applies the same rules to every official; it does not endorse anyone. Every figure links to its source document (minutes, budgets, state audits, election results). When citing the hub, please link the specific page and, where possible, the original record it cites.',
+  '',
+  `Coverage: Fiscal Court minutes from November 2021 (${meetings.length} meetings and ${motions.length} motions), county budgets FY2018 to FY2027, ${audits.length} state audits, county elections, resident road requests, and the City of Murray. Corrections are logged publicly. Road requests are resident reports, not official county records.`,
+  '',
+  ...llmSections.flatMap(([heading, list]) => [`## ${heading}`, '', ...list.filter((r) => titleOf.has(r)).map(link), '']),
+  '## Optional',
+  '',
+  `- [Every page](${ORIGIN}${base}sitemap.xml): sitemap of meetings, motions, budget lines, audits and profiles`,
+  `- [Meetings as JSON](${ORIGIN}${base}data/meetings.json), [motions as JSON](${ORIGIN}${base}data/motions.json), [state audits as JSON](${ORIGIN}${base}data/audits.json), [elections as JSON](${ORIGIN}${base}data/elections.json)`,
+  '',
+].join('\n'));
 // 404 fallback: remember the requested path, load the app from the base, and restore it (see index.html).
 const notFound = html.replace(/__ORIGIN__/g, ORIGIN).replace(/__BASE__/g, base).replace('<script>', `<script>try{sessionStorage.setItem('hub:redirect',location.pathname+location.search+location.hash);}catch(e){}location.replace('${base}');</script><script>`);
 fs.writeFileSync(path.join(dist, '404.html'), withCsp(notFound.replace('</head>', '<meta name="robots" content="noindex" />\n</head>')));

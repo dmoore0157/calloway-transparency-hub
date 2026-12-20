@@ -11,6 +11,17 @@ assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitema
 assert.ok(urls.length > 50);
 assert.equal(urls.length, new Set(urls).size);
 assert.ok(read('robots.txt').includes(`Sitemap: ${origin}${base}sitemap.xml`));
+const robots = read('robots.txt');
+for (const ua of ['Bytespider', 'AhrefsBot', 'SemrushBot']) assert.match(robots, new RegExp(`User-agent: ${ua}\\n(?:User-agent: .+\\n)*Disallow: /\\n`), ua);
+assert.match(robots, /User-agent: \*\nDisallow: \/(?:[^\n]*\/)?admin\/\nAllow: \//);
+for (const ua of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Googlebot', 'OAI-SearchBot', 'PerplexityBot']) assert.ok(!robots.includes(`User-agent: ${ua}`), `${ua} must not be blocked`);
+const llms = read('llms.txt');
+assert.match(llms, /^# .+\n\n> .+/);
+for (const [, url] of llms.matchAll(/\]\((https:[^)]+)\)/g)) {
+  assert.ok(url.startsWith(origin + base), url);
+  const rel = url.slice((origin + base).length);
+  assert.ok(fs.existsSync('dist/' + (rel === '' || rel.endsWith('/') ? rel + 'index.html' : rel)), url);
+}
 for (const url of urls) {
   assert.ok(url.startsWith(origin + base) && url.endsWith('/') && !/[?#]/.test(url), url);
   const route = url.slice((origin + base).length).replace(/\/$/, '');

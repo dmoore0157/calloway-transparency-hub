@@ -9,13 +9,13 @@ import { Section } from '../../components/ui';
  * "not open yet" instead of buttons.
  */
 export const GIVING = {
-  once: '',
+  once: 'https://donate.stripe.com/fZufZh3vzbq03EY3696Zy00',
   monthly: [
-    { label: '$5 a month', url: '' },
-    { label: '$10 a month', url: '' },
-    { label: '$25 a month', url: '' },
+    { label: '$5 a month', url: 'https://buy.stripe.com/aFa4gzfeh0Lm2AUcGJ6Zy01' },
+    { label: '$10 a month', url: 'https://buy.stripe.com/fZubJ16HL3XyejC3696Zy02' },
+    { label: '$25 a month', url: 'https://buy.stripe.com/fZu3cvd690Lm6RafSV6Zy03' },
   ],
-  manage: '',
+  manage: 'https://billing.stripe.com/p/login/fZufZh3vzbq03EY3696Zy00',
 };
 
 /** /support: optional support for running costs. Nothing on the hub is locked behind it. */

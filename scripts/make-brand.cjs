@@ -26,15 +26,21 @@ p{font-size:27px;color:#A9B6C8;margin-top:22px;max-width:860px;line-height:1.35}
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
   fs.mkdirSync('public/og', { recursive: true });
-  for (const [id, n, name, tone, title, lede] of CARDS) {
+  const iconsOnly = process.argv.includes('--icons'); // node scripts/make-brand.cjs --icons: app icons only
+  for (const [id, n, name, tone, title, lede] of iconsOnly ? [] : CARDS) {
     await p.setContent(`<html><head><style>${css}</style></head><body class="${tone}"><span class="arc a1"></span><span class="arc a2"></span><div class="wrap ${tone}"><span class="pill ${tone === 'mint' ? 'mint' : ''}">${n ? `<i>${n}</i>` : ''}${name}</span><h1>${title}</h1><p>${lede}</p><div class="foot"><span class="mark">${MARK}</span><span><div class="n">Calloway County</div><div class="t">TRANSPARENCY HUB</div></span><span class="url">Independent · Nonpartisan · Sourced</span></div></div></body></html>`, { waitUntil: 'load' });
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: `public/og/${id}.png` });
   }
-  for (const s of [192, 512]) {
+  // Installed-app icons, drawn in scripts/brand/app-icon.svg: the amber sun rising behind the county's hills, with the
+  // lake between them. The art runs edge to edge, so the same picture serves as the maskable icon that Android launchers
+  // crop to their own shape (the sun and lake stay inside the 80% safe zone), and as the 180px Apple touch icon (iOS
+  // rounds the corners itself).
+  const appIcon = fs.readFileSync('scripts/brand/app-icon.svg', 'utf8').replace('<svg ', '<svg width="100%" height="100%" ');
+  for (const [file, s] of [['icon-192.png', 192], ['icon-512.png', 512], ['icon-maskable-512.png', 512], ['apple-touch-icon.png', 180]]) {
     await p.setViewportSize({ width: s, height: s });
-    await p.setContent(`<html><body style="margin:0;width:${s}px;height:${s}px;background:#18243C;display:flex;align-items:center;justify-content:center"><div style="width:${s * 0.8}px;height:${s * 0.8}px;border-radius:50%;background:#FCBA45;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:${s * 0.48}px;height:${s * 0.48}px;fill:#13304E">${MARK.replace(/<\/?svg[^>]*>/g, '')}</svg></div></body></html>`);
-    await p.screenshot({ path: `public/icon-${s}.png` });
+    await p.setContent(`<html><body style="margin:0;width:${s}px;height:${s}px;overflow:hidden">${appIcon}</body></html>`);
+    await p.screenshot({ path: `public/${file}` });
   }
   await b.close(); console.log('brand assets written');
 })();

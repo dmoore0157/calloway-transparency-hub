@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper } from 'lucide-react';
+import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper, Smartphone } from 'lucide-react';
 import { SearchBox } from './Search';
 import { supabase, backendReady } from '../lib/supabase';
 import { recall, remember } from '../lib/device';
@@ -77,6 +77,7 @@ export function Shell() {
             <Link to="/brief"><FolderOpen size={18} /> <span><strong>Local News</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Weather, reporting, and the newsletter</span></span></Link>
             <Link to="/ask"><Sparkles size={18} /> <span><strong>Ask the records</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Questions answered from the public record, with sources</span></span></Link>
             <Link to="/feedback"><MessageSquarePlus size={18} /> <span><strong>Feedback</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Suggest an improvement or report an error</span></span></Link>
+            <Link to="/app"><Smartphone size={18} /> <span><strong>Get the app</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Home Screen icon, offline use and alerts</span></span></Link>
             <Link to="/records/about"><FolderOpen size={18} /> <span><strong>About this hub</strong></span></Link>
             {signedIn && <Link to="/admin"><ShieldCheck size={18} /> <span><strong>Admin</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Editor dashboard and traffic</span></span></Link>}
             <div className="row small" style={{ padding: '8px 0' }}>Theme: {THEMES.map(([t, l]) => <button key={t} className={`chip ${theme === t ? 'active' : ''}`} aria-pressed={theme === t} onClick={() => setTheme(t)}>{l}</button>)}</div>
@@ -92,7 +93,7 @@ export function Shell() {
             <div className="dots" aria-hidden="true">{DOORS.map((d, i) => <i key={d.to} className={i === chapter ? 'on' : ''} />)}</div>
           </div>
           <div className="grid cols-3">
-            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link></div>
+            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link> · <Link to="/app">Get the app</Link></div>
             <div><strong>Found a mistake?</strong><br />Every page has a "Report an error" link. Corrections are logged publicly. <Link to="/records/corrections">Corrections log</Link></div>
             <div><strong>Use the data.</strong><br />Downloads are CC BY 4.0. Source documents are public records of Calloway County and the Commonwealth of Kentucky. <Link to="/records/data">Data downloads</Link></div>
           </div>

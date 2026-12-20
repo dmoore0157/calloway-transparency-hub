@@ -1,10 +1,12 @@
 // Cookieless visit counting (see supabase/migrations/0006_site_analytics.sql and 0017_analytics_quality.sql). Sends
-// only the page path, the referring site's host on the first page of a visit, a phone/tablet/desktop bucket and
+// only the page path, the referring site's host on the first page of a visit (or "installed-app" when the hub was opened
+// from its Home Screen icon), a phone/tablet/desktop bucket and
 // whether the page was opened directly (a full page load) or by following a link inside the hub. Nothing is stored
 // in the browser. Skipped when the reader has Do Not Track or Global Privacy Control turned on, in local development,
 // in automated browsers (headless crawlers and test tools report navigator.webdriver), while an editor is signed in,
 // on the hub's own automatic reload after a new version is published, and for paths that are not hub pages.
 import { supabase, backendReady } from './supabase';
+import { runningInstalled } from './pwa';
 
 const optedOut = () => {
   if (typeof navigator === 'undefined') return true;
@@ -63,6 +65,8 @@ export function trackView(rawPath: string) {
   let referrer: string | null = null;
   if (entry) {
     try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.host !== window.location.host) referrer = r.hostname; } catch { /* no referrer */ }
+    // Opened from the Home Screen icon (src/pages/app/GetApp.tsx): counted under "installed-app" in the referrer list.
+    if (!referrer && runningInstalled()) referrer = 'installed-app';
   }
   const send = () => { supabase().rpc('track_view', { p_path: path, p_referrer: referrer, p_device: device(), p_entry: entry }).then(() => undefined, () => undefined); };
   if (entry) whenSeen(send); else send();

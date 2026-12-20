@@ -1,14 +1,84 @@
 {
+  "id": "/",
   "name": "Calloway County Transparency Hub",
   "short_name": "Calloway Hub",
-  "description": "Calloway County budget, votes, road requests and public records in plain English.",
+  "description": "An independent, plain-English guide to Calloway County's budget, votes, meetings, road requests and public records. Not affiliated with county or city government.",
+  "lang": "en-US",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#18243C",
   "theme_color": "#18243C",
+  "categories": [
+    "government",
+    "news",
+    "utilities"
+  ],
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Report a road problem",
+      "short_name": "Report",
+      "url": "./roads/report",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Meeting calendar",
+      "short_name": "Calendar",
+      "url": "./decisions/calendar",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Fiscal Court meetings",
+      "short_name": "Meetings",
+      "url": "./decisions/meetings",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Alerts and app settings",
+      "short_name": "Alerts",
+      "url": "./app",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

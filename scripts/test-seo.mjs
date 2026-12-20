@@ -54,4 +54,14 @@ assert.ok(story.body.includes('A &lt; B &amp; C') && story.body.includes('https:
 const data = JSON.parse(story.head.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
 const article = data['@graph'].find((entry) => entry['@type'] === 'WebPage');
 assert.ok(article.citation && !article.author && !article.datePublished);
+// Installable hub: the manifest's icons exist, the service worker was generated for this build and caches only files
+// that exist, and it never handles admin pages or the version check.
+const manifest = JSON.parse(read('manifest.webmanifest'));
+for (const icon of manifest.icons) assert.ok(fs.existsSync('dist/' + icon.src), `manifest icon ${icon.src} missing`);
+assert.ok(manifest.icons.some((i) => i.purpose === 'maskable') && manifest.display === 'standalone');
+const sw = read('sw.js');
+assert.ok(sw.includes(JSON.parse(read('version.json')).id), 'sw.js was not generated for this build');
+for (const u of JSON.parse(sw.match(/const PRECACHE = (\[[^\n]*\]);/)[1])) assert.ok(u === '/' || fs.existsSync('dist' + u), `precached ${u} missing`);
+assert.ok(/admin/.test(sw) && sw.includes("'/version.json'"), 'sw.js must bypass /admin and version.json');
+assert.ok(read('app/index.html').includes('Get the app'), '/app page not prerendered');
 console.log(`Verified robots, ${urls.length} site-generated canonical URLs, public HTML, social images, noindex and safe JSON-LD.`);

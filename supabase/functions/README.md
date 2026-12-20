@@ -14,6 +14,7 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 | ticket-action | Resident confirmations, reporter "submitted to county", reporter edits |
 | feedback | Ideas, votes, data-error flags, contact messages, official responses |
 | admin-action | Editor actions: photo moderation, ticket status, ideas, flags, commitments, ratings, publish; County form helper (`docs/COUNTY_FORM.md`); private agency reply and failed dispatch queues |
+| push | Optional alerts for the installable hub (Web Push, `verify_jwt: false`): `key`, `subscribe`, `status`, `unsubscribe`, `test`, and `run`, which pg_cron calls every 5 minutes (and the deploy workflow after each deploy) to alert new minutes, agendas, special meetings, sent Brief issues and status changes on followed road reports, each once. Its VAPID key pair is generated on first use and kept in `hub.push_keys`; no secrets to set. Migration `0018_web_push.sql` |
 | geocode | `{lat,lng}`: the road under a pin from `hub.roads` (the state's road data; Photon/Nominatim only add an address line). `{q}`: places and addresses in Calloway County (Photon, then Nominatim) for the road finder's fallback. Both cached in `hub.geocode_cache`, 300 lookups per IP per day. Photon and Nominatim answer 403 to Supabase's edge network, so the road data is the only reliable part of the reverse answer and the site asks Photon from the browser first (`src/lib/places.ts`); failures are logged |
 
 Secrets (set in the Supabase dashboard, Edge Functions → Secrets): `TURNSTILE_SECRET` (optional captcha),

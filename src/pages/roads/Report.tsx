@@ -8,6 +8,7 @@ import { useMap, setRoadHighlight, addDistrictLayer, COUNTY_CENTER } from '../..
 import { districtAt, DISTRICT_MAP_URL } from '../../lib/districts';
 import { backendReady, callFn } from '../../lib/supabase';
 import { deviceToken, recall, remember } from '../../lib/device';
+import { followNewReport } from '../../lib/pwa';
 import { resizePhoto, uploadPhoto } from '../../lib/photos';
 import { api, type Ticket } from '../../lib/api';
 import { nearestOnRoad, roadBounds, roadById, roadGeoJSON, roadMidpoint, type Road } from '../../lib/roads';
@@ -173,13 +174,15 @@ function Handoff({ result, teamSends }: { result: Result; teamSends: boolean }) 
   const [copied, setCopied] = useState(false);
   const secrets = recall<Record<string, string>>('secrets', {});
   if (!secrets[result.id]) { secrets[result.id] = result.reporter_secret; remember('secrets', secrets); }
+  // When alerts are already on in this browser, follow the new report so its status changes arrive as alerts.
+  useEffect(() => { followNewReport().catch(() => undefined); }, [result.id]);
   const handoff = result.handoff;
   const sent = Boolean(handoff.sent_to_agency);
   const agency = handoff.agency_name;
   return <>
     <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}>
       <h2>Posted: <Link to={`/roads/tickets/${result.id}`}>{result.id}</Link></h2>
-      <p>Your public report is on the map. Photos appear after review. <Link to={`/roads/tickets/${result.id}`}>Track this report</Link>.</p>
+      <p>Your public report is on the map. Photos appear after review. <Link to={`/roads/tickets/${result.id}`}>Track this report</Link>, or <Link to="/app">get an alert</Link> when its status changes.</p>
       {result.possible_duplicates?.length > 0 && <p className="small">Similar reports: {result.possible_duplicates.map((d) => <Link key={d.id} to={`/roads/tickets/${d.id}`}>{d.id} </Link>)}</p>}
     </div>
     <div className="card" style={{ marginTop: 12 }}>

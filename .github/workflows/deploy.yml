@@ -55,3 +55,8 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Send alerts for newly published records (the push function also checks every 5 minutes)
+        run: |
+          sleep 60
+          curl -sS --max-time 90 -X POST 'https://ccvfdtgjwwjfrzcvocom.supabase.co/functions/v1/push' \
+            -H 'Content-Type: application/json' -d '{"action":"run"}' || true

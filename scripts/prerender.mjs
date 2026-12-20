@@ -18,6 +18,7 @@ const routes = [
   ['city/records', 'Murray city source records', 'City budgets, audit, council, calendar, planning and records links.'],
   ['brief', 'Local News', 'Recent civic reporting from local newsrooms, with original sources and a searchable older archive.'],
   ['brief/newsletter', 'Get the Calloway Brief', 'Sign up for a sourced weekly email about Calloway County.'],
+  ['app', 'Get the app', 'Put the Calloway County Transparency Hub on your Home Screen and get alerts for agendas, minutes and your road reports. Free, no account.'],
   ['money', 'County Budget', 'Where Calloway County money comes from and where it goes, FY2018 to FY2027.'],
   ['money/sources', 'Where the money comes from', 'Calloway County General Fund revenue by source.'],
   ['money/where-it-goes', 'Where the money goes', 'Calloway County spending by category, with a follow-your-dollar calculator.'],

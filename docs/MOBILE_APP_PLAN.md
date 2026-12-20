@@ -3,6 +3,14 @@
 Status: proposal, December 2026. Written so each phase can be handed to Claude Code as-is.
 (This replaces the earlier iPhone-only plan, `docs/IOS_APP_PLAN.md`.)
 
+**Step zero, done December 2026: the installable website.** Before paying for either store, the hub itself became
+installable for free: a Home Screen icon (`scripts/brand/app-icon.svg`), offline use through a service worker
+(`scripts/build-sw.mjs`), and opt-in alerts through Web Push (`src/lib/pwa.ts`, `supabase/functions/push`, migration
+`0018_web_push.sql`), all explained at opencalloway.org/app. Visits from the Home Screen icon show up as
+"installed-app" in Admin → Traffic, and `hub.push_subscriptions` counts alert sign-ups. Use those numbers to decide
+whether the store apps below are worth building. If they are, the push backend here is reused: the store apps add
+Expo push tokens next to the Web Push addresses.
+
 ## 1. The recommendation in one paragraph
 
 Build one real native app with **Expo (React Native) and TypeScript**, in a new `mobile/` folder of this repository,

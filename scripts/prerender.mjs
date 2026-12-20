@@ -66,15 +66,20 @@ const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || (fs.readFileSync('.env.pr
 const TILES = 'https://tiles.openfreemap.org';
 const TURNSTILE = 'https://challenges.cloudflare.com';
 const PHOTON = 'https://photon.komoot.io'; // places and addresses for the road finder, asked from the browser (src/lib/places.ts)
+// Cloudflare Web Analytics: Cloudflare adds its cookieless beacon to each page at the edge (the site is proxied through
+// Cloudflare). The script loads from static.cloudflareinsights.com and reports to the site's own /cdn-cgi/rum or to
+// cloudflareinsights.com.
+const CF_INSIGHTS_SCRIPT = 'https://static.cloudflareinsights.com';
+const CF_INSIGHTS = 'https://cloudflareinsights.com';
 function withCsp(doc) {
   const hashes = [...doc.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const policy = [
     `default-src 'self'`,
-    `script-src 'self' ${hashes.join(' ')} ${TURNSTILE}`,
+    `script-src 'self' ${hashes.join(' ')} ${TURNSTILE} ${CF_INSIGHTS_SCRIPT}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: ${SUPABASE_URL} ${TILES}`,
     `font-src 'self' data:`,
-    `connect-src 'self' ${SUPABASE_URL} ${TILES} ${PHOTON}`,
+    `connect-src 'self' ${SUPABASE_URL} ${TILES} ${PHOTON} ${CF_INSIGHTS}`,
     `worker-src 'self' blob:`,
     `child-src blob: ${TURNSTILE}`,
     `frame-src ${TURNSTILE}`,

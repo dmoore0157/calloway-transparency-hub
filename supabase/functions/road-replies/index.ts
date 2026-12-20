@@ -11,9 +11,10 @@ const emailDomain = (address: string) => address.match(/@([a-z0-9.-]+)/i)?.[1]?.
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return fail(405);
   const secret = Deno.env.get('RESEND_WEBHOOK_SECRET');
-  const apiKey = Deno.env.get('RESEND_API_KEY');
+  const readKey = Deno.env.get('RESEND_INBOUND_API_KEY');
+  const sendKey = Deno.env.get('RESEND_API_KEY');
   const domain = Deno.env.get('ROAD_REPLY_DOMAIN')?.toLowerCase();
-  if (!secret || !apiKey || !domain) return fail(503);
+  if (!secret || !readKey || !sendKey || !domain) return fail(503);
   const raw = await req.text();
   let event: { type?: string; data?: { email_id?: string } };
   try {
@@ -26,8 +27,11 @@ Deno.serve(async (req) => {
   if (event.type !== 'email.received' || !event.data?.email_id) return ok();
   const id = event.data.email_id;
   const sb = service();
-  const response = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${apiKey}` } });
-  if (!response.ok) return fail(502); // Resend retries transient failures.
+  const response = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${readKey}` } });
+  if (!response.ok) {
+    console.error('Received email retrieval failed', response.status); // Resend retries transient failures.
+    return fail(502);
+  }
   const mail = await response.json() as { from?: string; to?: string[]; subject?: string; text?: string; html?: string; authentication?: { spf?: string; dkim?: string; dmarc?: string }; attachments?: unknown[] };
   const recipients = (mail.to ?? []).map((v) => v.toLowerCase());
   const match = recipients.find((v) => v.match(new RegExp(`^roads\\+ct-\\d{4}-\\d{4,}@${domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)));
@@ -70,7 +74,7 @@ Deno.serve(async (req) => {
   if (!authenticated) return ok();
   if (!contact?.email_opt_in || !contact?.email || !Deno.env.get('EMAIL_FROM')) return ok();
   const agencyName = dispatch.agency === 'county' ? 'Calloway County Road Department' : 'City of Murray Street Department';
-  const sent = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `road-reply-${id}` }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: contact.email, subject: `Update on road report ${ticketId}`, text: `${agencyName} replied to your report.\n\n${summary}\n\nThis is an AI summary of their correspondence, not confirmation that the road has been fixed. Track your report: ${SITE_URL}/roads/tickets/${ticketId}\n\nIf anything is unclear, reply to this message and we will review it.` }) });
+  const sent = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${sendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `road-reply-${id}` }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: contact.email, subject: `Update on road report ${ticketId}`, text: `${agencyName} replied to your report.\n\n${summary}\n\nThis is an AI summary of their correspondence, not confirmation that the road has been fixed. Track your report: ${SITE_URL}/roads/tickets/${ticketId}\n\nIf anything is unclear, reply to this message and we will review it.` }) });
   if (!sent.ok) return fail(503);
   // The private summary goes only to the reporter. The public timeline never includes agency email text.
   await hub(sb).from('ticket_events').insert({ ticket_id: ticketId, actor: 'system', kind: 'agency_reply', note: `${agencyName} replied; reporter notified. Original correspondence is private.` });

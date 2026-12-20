@@ -78,7 +78,7 @@ export function CityOverview() {
       <Stat label="City Council" value={`${city.council.members.length} members`} sub={`${city.council.termEnds.slice(0, 4)} published roster`} />
     </div>
     <p className="city-source-line">Financial figures: <Source id="audit2025" />. Council composition: <Source id="council" />.</p>
-    <div className="card city-callout"><h2>Who handles what?</h2><p>The City of Murray runs city departments and its street system. Calloway County Fiscal Court has its own budget, officials and road responsibilities. The Parks Board is a shared city and county body; Murray Independent Schools and Murray State are separate institutions.</p><div className="row"><Link className="btn small" to="/roads">County road requests</Link><Link className="btn small" to="/city/planning">City planning and services</Link></div></div>
+    <div className="card city-callout"><h2>Who handles what?</h2><p>The City of Murray runs city departments and its street system. Calloway County Fiscal Court has its own budget, officials and road responsibilities. The Parks Board is a shared city and county body; Murray Independent Schools and Murray State are separate institutions.</p><div className="row"><Link className="btn small" to="/roads/report">Report a road problem</Link><Link className="btn small" to="/county">Explore County records</Link><Link className="btn small" to="/city/planning">City planning and services</Link></div></div>
   </>;
 }
 

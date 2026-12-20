@@ -1,10 +1,19 @@
 import MiniSearch from 'minisearch';
 import { motions, meetings, fy2027, enactments, grants, glossary, memberById, audits, people, elections, offices, recordChecks } from './data';
 import { dateShort } from './format';
+import { backendReady, supabase } from './supabase';
 
 export type SearchDoc = { id: string; type: 'Motion' | 'Meeting' | 'Budget line' | 'Ordinance' | 'Grant' | 'Glossary' | 'Audit finding' | 'Audit' | 'Official' | 'Election' | 'Page'; title: string; body: string; href: string; meta?: string };
 
 const PAGES: SearchDoc[] = [
+  { id: 'p-today', type: 'Page', title: 'Today in Calloway', body: 'weather local news calendar week brief', href: '/', meta: 'Community' },
+  { id: 'p-county', type: 'Page', title: 'Calloway County government', body: 'fiscal court county money meetings leaders roads records', href: '/county', meta: 'County' },
+  { id: 'p-city', type: 'Page', title: 'City of Murray government', body: 'city council city hall boards services street department', href: '/city', meta: 'Murray' },
+  { id: 'p-city-money', type: 'Page', title: 'Murray city money and budget', body: 'city general fund audit tax spending revenue budget', href: '/city/money', meta: 'Murray' },
+  { id: 'p-city-decisions', type: 'Page', title: 'Murray City Council meetings and decisions', body: 'city agenda minutes ordinances votes planning', href: '/city/decisions', meta: 'Murray' },
+  { id: 'p-city-people', type: 'Page', title: 'Murray mayor and council', body: 'city elected officials people leaders', href: '/city/people', meta: 'Murray' },
+  { id: 'p-city-planning', type: 'Page', title: 'Murray planning and boards', body: 'city zoning parks hospital electric housing', href: '/city/planning', meta: 'Murray' },
+  { id: 'p-city-records', type: 'Page', title: 'Murray official source records', body: 'city budget audit council agenda minutes zoning documents', href: '/city/records', meta: 'Murray' },
   { id: 'p-money', type: 'Page', title: 'County Budget overview', body: 'budget spending revenue funds general road jail', href: '/money' },
   { id: 'p-sources', type: 'Page', title: 'Where the money comes from', body: 'revenue property tax intergovernmental fees', href: '/money/sources' },
   { id: 'p-goes', type: 'Page', title: 'Where the money goes', body: 'spending treemap departments categories', href: '/money/where-it-goes' },
@@ -26,6 +35,23 @@ const PAGES: SearchDoc[] = [
 ];
 
 let index: MiniSearch<SearchDoc> | null = null;
+let cityLoad: Promise<void> | null = null;
+export function loadPublishedCitySearch(): Promise<void> {
+  if (cityLoad) return cityLoad;
+  cityLoad = (async () => {
+    if (!backendReady) return;
+    const { data, error } = await supabase().from('city_snapshot_public').select('payload').maybeSingle();
+    if (error || !data?.payload) return;
+    const city = data.payload as { facts?: { id: string; label: string; value: number; period: string }[]; meetings?: { id: string; body: string; date: string }[]; sources?: { id: string; label: string; url: string }[]; boards?: { id: string; name: string; focus: string }[] };
+    const docs: SearchDoc[] = [];
+    for (const f of city.facts ?? []) docs.push({ id: `city-f-${f.id}`, type: 'Budget line', title: `Murray: ${f.label}`, body: `${f.period} ${f.value} city general fund`, href: '/city/money', meta: 'Murray · audited' });
+    for (const m of city.meetings ?? []) docs.push({ id: `city-m-${m.id}`, type: 'Meeting', title: `Murray ${m.body} meeting`, body: `${m.date} city calendar`, href: '/city/decisions', meta: m.date });
+    for (const b of city.boards ?? []) docs.push({ id: `city-b-${b.id}`, type: 'Page', title: `Murray: ${b.name}`, body: b.focus, href: '/city/planning', meta: 'Murray board' });
+    for (const s of city.sources ?? []) docs.push({ id: `city-s-${s.id}`, type: 'Page', title: `Murray source: ${s.label}`, body: s.url, href: '/city/records', meta: 'Official source' });
+    if (docs.length) getIndex().addAll(docs);
+  })().catch(() => { /* Search remains usable if the public snapshot is unavailable. */ });
+  return cityLoad;
+}
 export function getIndex() {
   if (index) return index;
   const docs: SearchDoc[] = [...PAGES];

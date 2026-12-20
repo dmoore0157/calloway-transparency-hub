@@ -39,6 +39,14 @@ export default function Home() {
       <Weather />
       <div className="brief-head"><div><h2>Top stories</h2><p>Important recent coverage, linked to the original publisher.</p></div><Link to="/brief">All recent stories →</Link></div>
       <TopStories stories={stories} loading={storiesLoading} />
+      <section className="jurisdiction-picker" aria-labelledby="explore-title">
+        <h2 id="explore-title">Find your government</h2>
+        <p className="small muted">Choose the office responsible, then explore its money, meetings and original records.</p>
+        <div className="grid cols-2">
+          <div className="card"><span className="eyebrow">Fiscal Court</span><h3>Calloway County</h3><p>County budgets, magistrates, roads and decisions.</p><div className="row"><Link to="/county" className="btn primary">Explore County</Link><Link to="/decisions/meetings">Meetings</Link><Link to="/money">Money</Link></div></div>
+          <div className="card"><span className="eyebrow">City Hall</span><h3>City of Murray</h3><p>City finances, council, planning and services.</p><div className="row"><Link to="/city" className="btn primary">Explore Murray</Link><Link to="/city/decisions">Meetings</Link><Link to="/city/money">Money</Link></div></div>
+        </div>
+      </section>
       <WeekPlanner />
       <div className="brief-head"><div><h2>Latest local reporting</h2><p>Last three months. Older items have a separate searchable archive.</p></div><Link to="/brief">Search stories →</Link></div>
       <div className="brief-grid">{recentStories(stories).map((s) => <StoryCard key={s.id} story={s} saved={saved.includes(s.id)} toggle={toggle} />)}</div>

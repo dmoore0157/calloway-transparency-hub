@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { service, hub, json, fail, preflight, requireAdmin, audit, str, sha256, COUNTY_FORM_URL, MAGISTRATES, COUNTY_SEVERITIES, SITE_URL } from './common.ts';
+import { service, hub, json, fail, preflight, requireAdmin, audit, str, sha256, sendEmail, COUNTY_FORM_URL, MAGISTRATES, COUNTY_SEVERITIES, SITE_URL } from './common.ts';
 
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
@@ -7,6 +7,41 @@ Deno.serve(async (req) => {
   const sb = service(); const admin = await requireAdmin(req, sb); if (!admin) return fail('forbidden', 'Editors only', 403);
   let b: Record<string, unknown>; try { b = await req.json(); } catch { return fail('bad_json', 'Body must be JSON'); }
   const action = str(b.action, 40); const who = admin.email;
+
+  if (action === 'inbound_queue') {
+    const { data, error } = await hub(sb).from('road_agency_inbound').select('provider_email_id,ticket_id,agency,sender,sender_authenticated,subject,body,summary,state,received_at').eq('state', 'review').order('received_at', { ascending: false }).limit(50);
+    if (error) return fail('db', error.message, 500);
+    const { data: failed, error: failedError } = await hub(sb).from('road_agency_dispatches').select('ticket_id,agency,recipient,error_code,created_at').eq('state', 'failed').order('created_at', { ascending: false }).limit(50);
+    if (failedError) return fail('db', failedError.message, 500);
+    return json({ replies: data ?? [], failed: failed ?? [] });
+  }
+  if (action === 'inbound_notify') {
+    const emailId = str(b.email_id, 90); const summary = str(b.summary, 500);
+    if (!summary || summary.length < 20 || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/i.test(summary)) return fail('validation', 'Review the reply and enter a short summary without private details');
+    const { data: reply } = await hub(sb).from('road_agency_inbound').select('ticket_id,agency,state').eq('provider_email_id', emailId).maybeSingle();
+    if (!reply?.ticket_id || reply.state !== 'review') return fail('not_found', 'Reply is no longer awaiting review', 404);
+    const { data: contact } = await hub(sb).from('ticket_contacts').select('email,email_opt_in').eq('ticket_id', reply.ticket_id).maybeSingle();
+    if (!contact?.email_opt_in || !contact?.email) return fail('validation', 'Resident did not opt in to email');
+    const { data: claimed, error: claimError } = await hub(sb).from('road_agency_inbound').update({ state: 'processing' }).eq('provider_email_id', emailId).eq('state', 'review').select('provider_email_id');
+    if (claimError) return fail('db', claimError.message, 500);
+    if (!claimed?.length) return fail('conflict', 'Another editor is handling this reply', 409);
+    const sent = await sendEmail(contact.email, `Update on road report ${reply.ticket_id}`, `Agency response, reviewed by the hub:\n\n${summary}\n\nTrack your report: ${SITE_URL}/roads/tickets/${reply.ticket_id}\nThis does not itself confirm a repair.`);
+    if (!sent) {
+      await hub(sb).from('road_agency_inbound').update({ state: 'review' }).eq('provider_email_id', emailId).eq('state', 'processing');
+      return fail('email', 'Could not notify the resident; try again', 502);
+    }
+    await hub(sb).from('ticket_events').insert({ ticket_id: reply.ticket_id, actor: 'admin', kind: 'agency_reply', note: 'Agency replied; resident notified. Original correspondence is private.' });
+    await hub(sb).from('road_agency_inbound').update({ state: 'notified', summary, processed_at: new Date().toISOString() }).eq('provider_email_id', emailId);
+    await audit(sb, who, action, reply.ticket_id, null, { email_id: emailId });
+    return json({ ok: true });
+  }
+  if (action === 'inbound_ignore') {
+    const emailId = str(b.email_id, 90);
+    const { error } = await hub(sb).from('road_agency_inbound').update({ state: 'ignored', processed_at: new Date().toISOString() }).eq('provider_email_id', emailId).eq('state', 'review');
+    if (error) return fail('db', error.message, 500);
+    await audit(sb, who, action, emailId);
+    return json({ ok: true });
+  }
 
   if (action === 'photo_preview') {
     const id = str(b.photo_id, 60);
@@ -102,7 +137,8 @@ Deno.serve(async (req) => {
   // public/county-fill.js types it in. A person checks it and presses Submit, then county_submitted records the hand-off.
   if (action === 'county_packet') {
     const id = str(b.ticket_id, 40);
-    const { data: t } = await hub(sb).from('tickets').select('id, status, severity, description, location_text, road_name, district_id, submitted_to_county_at').eq('id', id).maybeSingle(); if (!t) return fail('not_found', 'No ticket', 404);
+    const { data: t } = await hub(sb).from('tickets').select('id, status, severity, description, location_text, road_name, district_id, submitted_to_county_at, maintainer').eq('id', id).maybeSingle(); if (!t) return fail('not_found', 'No ticket', 404);
+    if (t.maintainer !== 'county') return fail('validation', 'Only county-maintained roads go to this form');
     const { data: c } = await hub(sb).from('ticket_contacts').select('first_name, last_name, phone, email, home_address, share_with_county').eq('ticket_id', id).maybeSingle();
     const { data: pt } = await sb.from('tickets_public').select('lat, lng').eq('id', id).maybeSingle();
     const gps = pt ? ` — GPS ${Number(pt.lat).toFixed(5)}, ${Number(pt.lng).toFixed(5)}` : '';
@@ -118,7 +154,8 @@ Deno.serve(async (req) => {
   }
   if (action === 'county_submitted') {
     const id = str(b.ticket_id, 40); const ref = str(b.county_reference, 80) || null;
-    const { data: t } = await hub(sb).from('tickets').select('id, status').eq('id', id).maybeSingle(); if (!t) return fail('not_found', 'No ticket', 404);
+    const { data: t } = await hub(sb).from('tickets').select('id, status, maintainer').eq('id', id).maybeSingle(); if (!t) return fail('not_found', 'No ticket', 404);
+    if (t.maintainer !== 'county') return fail('validation', 'This is not a county-maintained road');
     const { error } = await hub(sb).from('tickets').update({ submitted_to_county_at: new Date().toISOString(), county_reference: ref }).eq('id', id); if (error) return fail('db', error.message, 500);
     const note = `Submitted to the Road Department's web form by the hub team${ref ? ` (county reference ${ref})` : ''}`;
     if (t.status === 'reported') await hub(sb).rpc('set_ticket_status', { p_ticket: id, p_status: 'submitted_to_county', p_actor: 'admin', p_note: note });

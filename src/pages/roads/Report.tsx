@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MLMap } from 'maplibre-gl';
 import exifr from 'exifr';
-import { Camera, Copy, Check, ExternalLink, MapPin, Phone, Crosshair } from 'lucide-react';
+import { Camera, Copy, Check, ExternalLink, MapPin, Crosshair } from 'lucide-react';
 import { useMap, setRoadHighlight, addDistrictLayer, COUNTY_CENTER } from '../../components/MapView';
 import { districtAt, DISTRICT_MAP_URL } from '../../lib/districts';
 import { backendReady, callFn } from '../../lib/supabase';
@@ -17,7 +17,7 @@ import { members } from '../../lib/data';
 import { Empty } from '../../components/ui';
 
 type Photo = { id?: string; file: File; url: string; uploading: boolean; error?: string };
-type Handoff = { form_url: string; fields: { label: string; value: string }[]; clipboard_text: string; mailto: string; sent_to_county?: boolean };
+type Handoff = { agency: 'county' | 'city_murray' | null; agency_name: string; form_url: string; fields: { label: string; value: string }[]; clipboard_text: string; mailto: string; sent_to_agency?: boolean; sent_to_county?: boolean };
 type Result = { id: string; reporter_secret: string; status: string; maintainer: string; district: { id: number | null; magistrate: string | null }; handoff: Handoff; possible_duplicates: Ticket[] };
 
 /** A tap this close to the chosen road (in metres) lands the pin on the road itself. */
@@ -33,7 +33,7 @@ export default function Report() {
   const [road, setRoad] = useState<Road | null>(null); const [pinOnRoad, setPinOnRoad] = useState(false); const [approx, setApprox] = useState(false);
   const [category, setCategory] = useState('pothole'); const [severity, setSeverity] = useState('routine'); const [description, setDescription] = useState(''); const [photos, setPhotos] = useState<Photo[]>([]);
   const [photoError, setPhotoError] = useState('');
-  const [contact, setContact] = useState(() => ({ first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true, share_with_county: true, ...recall<Partial<{ first_name: string; last_name: string; phone: string; email: string; home_address: string; email_opt_in: boolean; share_with_county: boolean }>>('contact', {}) }));
+  const [contact, setContact] = useState(() => ({ first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true, share_with_county: false, ...recall<Partial<{ first_name: string; last_name: string; phone: string; email: string; home_address: string; email_opt_in: boolean; share_with_county: boolean }>>('contact', {}) }));
   const [district, setDistrict] = useState<string>('');
   const districtEdited = useRef(false);
   const mapDistrict = pos ? districtAt(pos) : null;
@@ -145,7 +145,7 @@ export default function Report() {
     </>}
     {step === 2 && <>
       <h2>3. Your contact details</h2>
-      <div className="notice" style={{ marginBottom: 12 }}>The county requires these on its form. <strong>The hub stores them privately and never shows them publicly.</strong> They are used only to send you your tracking link and to fill the county's form for you.</div>
+      <div className="notice" style={{ marginBottom: 12 }}>The County and City forms ask for contact information separately from the location of the problem. <strong>The hub stores your contact information privately.</strong> We use it only for your report and updates you request.</div>
       <div className="grid cols-2">
         <label className="field"><span>First name</span><input className="input" value={contact.first_name} onChange={(e) => setContact({ ...contact, first_name: e.target.value })} autoComplete="given-name" /></label>
         <label className="field"><span>Last name</span><input className="input" value={contact.last_name} onChange={(e) => setContact({ ...contact, last_name: e.target.value })} autoComplete="family-name" /></label>
@@ -153,49 +153,47 @@ export default function Report() {
         <label className="field"><span>Email</span><input className="input" type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} autoComplete="email" /></label>
       </div>
       <label className="field"><span>Your street address, city, state, zip</span><input className="input" value={contact.home_address} onChange={(e) => setContact({ ...contact, home_address: e.target.value })} autoComplete="street-address" /></label>
-      <label className="field"><span>Magistrate district for the problem location <span className="hint">suggested from the county map; change it if needed</span></span><select className="input" value={district} onChange={(e) => { districtEdited.current = true; setDistrict(e.target.value); }}><option value="">Not sure</option>{members.filter((m) => m.district && !m.incoming).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>
+      {maintainer === 'county' && <label className="field"><span>Magistrate district for the problem location <span className="hint">suggested from the county map; change it if needed</span></span><select className="input" value={district} onChange={(e) => { districtEdited.current = true; setDistrict(e.target.value); }}><option value="">Not sure</option>{members.filter((m) => m.district && !m.incoming).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>}
       {mapDistrict && district && Number(district) !== mapDistrict && <p className="notice warn small">The county map places your pin in District {mapDistrict}, but you selected District {district}. Check that the pin marks the exact problem spot; your selection will be kept.</p>}
       <label className="small"><input type="checkbox" checked={contact.email_opt_in} onChange={(e) => setContact({ ...contact, email_opt_in: e.target.checked })} /> Email me my tracking link and status changes</label>
-      <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> The hub team may send this report to the Road Department for me, with these contact details, so I don't have to fill in the county's form <span className="hint">untick it and we send only the problem; the county may then have no way to reach you</span></label>
+      <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> I authorize the hub to send this report and my contact details to the responsible {maintainer === 'city_murray' ? 'City' : maintainer === 'county' ? 'County' : 'road agency'} and relay its replies to me. <span className="hint">Untick this to keep your details with the hub; no agency submission will be made for you.</span></label>
     </>}
     {step === 3 && <>
       <h2>4. Review and post</h2>
       <div className="card"><div className="row between"><strong>{CATEGORY_LABEL[category]}</strong><span className="badge warn">{SEVERITY.find((s) => s.key === severity)?.label}</span></div><p className="small" style={{ margin: '6px 0' }}><MapPin size={13} /> {locText}{roadName && ` · ${roadName}`} · {MAINTAINER_LABEL[maintainer]}{district && ` · District ${district}`}{approx && ' · pin placed at the middle of the road'}</p><p style={{ whiteSpace: 'pre-wrap' }}>{description}</p><p className="small muted" style={{ margin: 0 }}>{photos.filter((p) => p.id).length} photo(s) attached · reported by {contact.first_name} (name not shown publicly)</p></div>
-      <p className="small muted" style={{ marginTop: 8 }}>Posting creates a public ticket and sends it to the Road Department. If the county is not yet taking reports from the hub directly, you'll get its form pre-filled to paste.</p>
+      <p className="small muted" style={{ marginTop: 8 }}>Posting creates a public hub ticket. Agency submission depends on the road maintainer, your permission and the available agency channel. The next screen will say clearly whether it was sent.</p>
       {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
     </>}
-    {step < 4 && <div className="row between" style={{ marginTop: 14 }}>{step > 0 ? <button className="btn" onClick={() => setStep(step - 1)}>Back</button> : <span />}{step < 3 ? <button className="btn primary" disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</button> : <button className="btn primary" disabled={busy} onClick={submit}>{busy ? 'Posting…' : 'Post and get the county form'}</button>}</div>}
+    {step < 4 && <div className="row between" style={{ marginTop: 14 }}>{step > 0 ? <button className="btn" onClick={() => setStep(step - 1)}>Back</button> : <span />}{step < 3 ? <button className="btn primary" disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</button> : <button className="btn primary" disabled={busy} onClick={submit}>{busy ? 'Posting…' : 'Post report'}</button>}</div>}
     {step === 4 && result && <Handoff result={result} teamSends={contact.share_with_county !== false} />}
   </>);
 }
 
 function Handoff({ result, teamSends }: { result: Result; teamSends: boolean }) {
-  const [copied, setCopied] = useState<string | null>(null); const [submitted, setSubmitted] = useState(false); const [ref, setRef] = useState('');
-  const copy = async (k: string, text: string) => { try { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(null), 1500); } catch { /* ignore */ } };
-  const mark = async () => { try { await callFn('ticket-action', { action: 'submitted', ticket_id: result.id, reporter_secret: result.reporter_secret, county_reference: ref || undefined }); setSubmitted(true); } catch (e) { alert((e as Error).message); } };
-  const secrets = recall<Record<string, string>>('secrets', {}); if (!secrets[result.id]) { secrets[result.id] = result.reporter_secret; remember('secrets', secrets); }
-  const sent = Boolean(result.handoff.sent_to_county);
-  return (<>
-    <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}><h2>Posted: <Link to={`/roads/tickets/${result.id}`}>{result.id}</Link></h2><p>It's on the public map now{sent && ' and has been emailed to the Road Department on your behalf'}. Photos appear after a quick review. Your tracking page: <Link to={`/roads/tickets/${result.id}`}>{window.location.origin}{import.meta.env.BASE_URL}roads/tickets/{result.id}</Link></p>{result.possible_duplicates?.length > 0 && <p className="small">Similar nearby: {result.possible_duplicates.map((d) => <Link key={d.id} to={`/roads/tickets/${d.id}`}>{d.id} </Link>)}</p>}</div>
-    {sent ? <div className="card" style={{ marginTop: 12 }}>
-      <h3>Sent to the county</h3>
-      <p className="small">This is what the Road Department received. You were copied on the email, and a reply from the county goes straight to you. Nothing more to do; you can <Link to={`/roads/tickets/${result.id}`}>add photos on the ticket page</Link> at any time.</p>
-      <table className="data"><tbody>{result.handoff.fields.map((f) => <tr key={f.label}><td className="small muted" style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td></tr>)}</tbody></table>
-      <p className="small muted" style={{ marginTop: 10 }}><Phone size={12} /> Prefer to call? Road Department {COUNTY.road_dept_phone}, {COUNTY.hours}. Mention ticket {result.id}. The county's <a href={result.handoff.form_url} target="_blank" rel="noopener noreferrer">web form</a> is still there if you would rather send it yourself.</p>
-    </div> : <div className="card" style={{ marginTop: 12 }}>
-      {teamSends ? <>
-        <h3>The hub team will send it to the county for you</h3>
-        <p className="small">You ticked the box, so an editor will submit this report on the Road Department's form, with your contact details, usually within a day. The ticket page shows the date once it is sent, and you'll get an email if you asked for one. Nothing more to do. In a hurry? The fields are below if you'd rather send it yourself now.</p>
-      </> : <>
-        <h3>Now send it to the county (about 30 seconds)</h3>
-        <p className="small">You asked us not to send your details to the county, so here is everything its form asks for, in its order. Copy all, open the form, paste field by field, and tick the box when done.</p>
-      </>}
-      <div className="row" style={{ marginBottom: 10 }}><button className="btn primary" onClick={() => copy('all', result.handoff.clipboard_text)}>{copied === 'all' ? <Check size={14} /> : <Copy size={14} />} Copy all fields</button><a className="btn brand" href={result.handoff.form_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open the county form</a><a className="btn" href={result.handoff.mailto}>Email it instead</a></div>
-      <table className="data"><tbody>{result.handoff.fields.map((f) => <tr key={f.label}><td className="small muted" style={{ width: '38%' }}>{f.label}</td><td>{f.value}</td><td style={{ width: 40 }}><button className="btn small" onClick={() => copy(f.label, f.value)} aria-label={`Copy ${f.label}`}>{copied === f.label ? <Check size={12} /> : <Copy size={12} />}</button></td></tr>)}</tbody></table>
-      <div className="notice" style={{ marginTop: 12 }}>{submitted ? <strong>Marked as sent to the county. Thank you.</strong> : <div className="row"><label className="small" style={{ flex: 1 }}>Confirmation number from the county, if any<input className="input" value={ref} onChange={(e) => setRef(e.target.value)} /></label><button className="btn primary" onClick={mark}>I submitted it to the county</button></div>}</div>
-      <p className="small muted" style={{ marginTop: 10 }}><Phone size={12} /> Prefer to call? Road Department {COUNTY.road_dept_phone}, {COUNTY.hours}. Mention ticket {result.id}.</p>
-    </div>}
-  </>);
+  const [copied, setCopied] = useState(false);
+  const secrets = recall<Record<string, string>>('secrets', {});
+  if (!secrets[result.id]) { secrets[result.id] = result.reporter_secret; remember('secrets', secrets); }
+  const handoff = result.handoff;
+  const sent = Boolean(handoff.sent_to_agency);
+  const agency = handoff.agency_name;
+  return <>
+    <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}>
+      <h2>Posted: <Link to={`/roads/tickets/${result.id}`}>{result.id}</Link></h2>
+      <p>Your public report is on the map. Photos appear after review. <Link to={`/roads/tickets/${result.id}`}>Track this report</Link>.</p>
+      {result.possible_duplicates?.length > 0 && <p className="small">Similar reports: {result.possible_duplicates.map((d) => <Link key={d.id} to={`/roads/tickets/${d.id}`}>{d.id} </Link>)}</p>}
+    </div>
+    <div className="card" style={{ marginTop: 12 }}>
+      <h3>{sent ? `Emailed to the ${agency}` : 'Agency submission still needed'}</h3>
+      {sent ? <p>We sent the report on your behalf. This confirms delivery to our email provider, not that the agency accepted or fixed it. Replies to the hub's ticket address will be reviewed and relayed to you if you chose email updates.</p>
+        : <p>{!teamSends ? 'You chose not to share your contact details. We have not submitted this to an agency.' : handoff.agency ? `Automatic submission to the ${agency} is not available yet. The hub has not sent this report. You can use the official form below or contact the agency.` : 'The road maintainer needs to be confirmed before agency submission. The hub has not sent this report.'}</p>}
+      {!sent && handoff.form_url && <div className="row">
+        <a className="btn brand" href={handoff.form_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open {handoff.agency === 'city_murray' ? 'City PDF' : 'County form'}</a>
+        <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(handoff.clipboard_text); setCopied(true); } catch { /* clipboard unavailable */ } }}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy report details'}</button>
+      </div>}
+      {handoff.agency === 'city_murray' && !sent && <p className="small muted">The City's PDF Submit button opens an email in a supported desktop PDF reader. It may not work in a phone browser.</p>}
+      {handoff.agency === 'county' && <p className="small muted">County Road Department: <a href={`tel:${COUNTY.road_dept_phone.replace(/\D/g, '')}`}>{COUNTY.road_dept_phone}</a>. For emergencies call 911.</p>}
+    </div>
+  </>;
 }
 
 type Reverse = { road: string; display: string; maintainer: string; town?: string; source?: 'kytc' | 'geocoder'; road_slug?: string | null; ref?: string | null };

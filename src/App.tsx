@@ -48,6 +48,7 @@ const AdminTraffic = lazy(() => import('./pages/admin/Admin').then((m) => ({ def
 const AdminBrief = lazy(() => import('./pages/brief/AdminBrief'));
 
 const Loading = () => <p className="muted" style={{ padding: 24 }}>Loading…</p>;
+const County = lazy(() => import('./pages/County'));
 
 export default function App() {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -58,6 +59,7 @@ export default function App() {
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Home />} />
+              <Route path="county" element={<County />} />
               <Route path="city" element={<CityLayout />}>
                 <Route index element={<CityOverview />} /><Route path="money" element={<CityMoney />} /><Route path="decisions" element={<CityDecisions />} />
                 <Route path="people" element={<CityPeople />} /><Route path="planning" element={<CityPlanning />} /><Route path="records" element={<CityRecords />} />

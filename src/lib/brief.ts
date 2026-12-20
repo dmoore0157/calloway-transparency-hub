@@ -12,7 +12,7 @@ export const launchStories: Story[] = [
 ];
 
 export const recentCutoff = () => { const d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().slice(0, 10); };
-export const recentStories = (stories: Story[]) => stories.filter((s) => s.published_at >= recentCutoff()).sort((a, b) => a.priority - b.priority || b.published_at.localeCompare(a.published_at));
+export const recentStories = (stories: Story[]) => stories.filter((s) => s.published_at >= recentCutoff()).sort((a, b) => b.published_at.localeCompare(a.published_at) || a.priority - b.priority || a.title.localeCompare(b.title));
 export const archivedStories = (stories: Story[]) => stories.filter((s) => s.published_at < recentCutoff()).sort((a, b) => b.published_at.localeCompare(a.published_at));
 export const fallbackStoryImage = (s: Story) => {
   const topic = `${s.category} ${s.title}`.toLowerCase();

@@ -23,7 +23,7 @@ export function ticketFromAddress(recipient: string, domain: string): string | n
 
 // Fill the original City PDF. The email text carries the complete report, including details
 // that do not fit the City's short form fields. Failure keeps the ticket queued, never "sent".
-export async function cityPdf(fields: { name: string; address: string; phone: string; location: string; description: string }): Promise<string> {
+export async function cityPdf(fields: { name: string; address: string; phone: string; location: string; description: string; category: string }): Promise<string> {
   const bytes = Uint8Array.from(atob(CITY_COMPLAINT_PDF), (c) => c.charCodeAt(0));
   const doc = await PDFDocument.load(bytes);
   const form = doc.getForm();
@@ -33,6 +33,10 @@ export async function cityPdf(fields: { name: string; address: string; phone: st
   form.getTextField('C_Number').setText(plain(fields.phone, 35));
   form.getTextField('C_Location').setText(plain(fields.location, 150));
   form.getTextField('RI_Other').setText(plain(fields.description, 100));
+  // Mark only categories that match the City's printed choices. Other concerns
+  // use the form's Other checkbox and explanation; the email carries full detail.
+  const issueBox = fields.category === 'pothole' ? 'RI_1' : fields.category === 'vegetation' || fields.category === 'downed_tree' ? 'RI_5' : 'RI_10';
+  form.getRadioGroup(issueBox).select('Yes');
   const filled = await doc.save();
   let binary = ''; for (let i = 0; i < filled.length; i += 8192) binary += String.fromCharCode(...filled.slice(i, i + 8192));
   return btoa(binary);

@@ -33,7 +33,7 @@ export default function Report() {
   const [road, setRoad] = useState<Road | null>(null); const [pinOnRoad, setPinOnRoad] = useState(false); const [approx, setApprox] = useState(false);
   const [category, setCategory] = useState('pothole'); const [severity, setSeverity] = useState('routine'); const [description, setDescription] = useState(''); const [photos, setPhotos] = useState<Photo[]>([]);
   const [photoError, setPhotoError] = useState('');
-  const [contact, setContact] = useState(() => ({ first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true, share_with_county: false, ...recall<Partial<{ first_name: string; last_name: string; phone: string; email: string; home_address: string; email_opt_in: boolean; share_with_county: boolean }>>('contact', {}) }));
+  const [contact, setContact] = useState(() => ({ first_name: '', last_name: '', phone: '', email: '', home_address: '', email_opt_in: true, ...recall<Partial<{ first_name: string; last_name: string; phone: string; email: string; home_address: string; email_opt_in: boolean; share_with_county: boolean }>>('contact', {}), share_with_county: false }));
   const [district, setDistrict] = useState<string>('');
   const districtEdited = useRef(false);
   const mapDistrict = pos ? districtAt(pos) : null;

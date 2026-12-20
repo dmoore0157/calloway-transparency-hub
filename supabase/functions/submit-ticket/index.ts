@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     const { data: dispatch, error: dispatchError } = await hub(sb).from('road_agency_dispatches').insert({ ticket_id: t.id, agency, channel: 'email', recipient, reply_address: replyTo }).select('id').single();
     if (!dispatchError && dispatch) {
       try {
-        const pdf = agency === 'city_murray' ? await cityPdf({ name: `${contact.first_name} ${contact.last_name}`, address: contact.home_address, phone: contact.phone, location: `${location_text} (${road_name ?? 'road not named'})`, description }) : null;
+        const pdf = agency === 'city_murray' ? await cityPdf({ name: `${contact.first_name} ${contact.last_name}`, address: contact.home_address, phone: contact.phone, location: `${location_text} (${road_name ?? 'road not named'})`, description, category }) : null;
         const body = `Submitted on behalf of ${contact.first_name} ${contact.last_name}, with their permission. Please reply to this message so the hub can relay updates to the resident.\n\n${clipboard_text}\n\nHub report: ${SITE}/roads/tickets/${t.id}\n\nThis email is a submission, not an acknowledgement or agency tracking number.`;
         const response = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json', 'Idempotency-Key': `road-${t.id}-${agency}` }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: recipient, reply_to: replyTo, subject: `Road concern ${t.id}: ${location_text}`, text: body, attachments: pdf ? [{ filename: `Murray-street-complaint-${t.id}.pdf`, content: pdf }] : undefined }) });
         const delivery = response.ok ? await response.json() : null;

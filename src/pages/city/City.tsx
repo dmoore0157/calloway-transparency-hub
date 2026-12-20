@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom';
-import { ArrowRight, BookOpen, CalendarDays, FileText, Landmark, MapPinned, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Construction, FileText, Landmark, MapPinned, Users } from 'lucide-react';
 import { Meta } from '../../components/Meta';
 import { Hero, Section, Stat, Ext, ShareButton } from '../../components/ui';
 import previewCity from '../../../data/city/murray.json';
@@ -13,7 +13,7 @@ const factById = (city: CityData, id: string) => city.facts.find((fact) => fact.
 const money = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount);
 const tabs = [
   ['/city', 'Overview'], ['/city/money', 'Money'], ['/city/decisions', 'Decisions'],
-  ['/city/people', 'People'], ['/city/planning', 'Planning'], ['/city/records', 'Records'],
+  ['/city/people', 'People'], ['/city/roads', 'Roads'], ['/city/records', 'Records'], ['/city/planning', 'Planning'],
 ];
 
 function Source({ id, label }: { id: string; label?: string }) {
@@ -25,7 +25,7 @@ function Source({ id, label }: { id: string; label?: string }) {
 
 function Context() {
   const city = useCity();
-  return <p className="city-context">City of Murray · Official records first · Sources checked {city.checkedAt}. City and county funds, officials and decisions are tracked separately.</p>;
+  return <p className="city-context">{import.meta.env.VITE_CITY_PREVIEW === '1' ? 'Review preview · City records are not yet public · ' : ''}City of Murray · Official records first · Sources checked {city.checkedAt}. City and county funds, officials and decisions are tracked separately.</p>;
 }
 
 export function CityLayout() {
@@ -60,6 +60,7 @@ const cards = [
   { to: '/city/money', title: 'Follow city money', description: 'Audited General Fund results, the current budget library, and what each number means.', icon: Landmark },
   { to: '/city/decisions', title: 'Follow decisions', description: 'Council meeting access, ordinances, and what is still awaiting official minutes.', icon: CalendarDays },
   { to: '/city/people', title: 'Know who serves', description: 'The mayor and council, clearly dated ahead of the January term change.', icon: Users },
+  { to: '/city/roads', title: 'Find city street help', description: 'Check who maintains the road, report a concern and follow its public ticket.', icon: Construction },
   { to: '/city/planning', title: 'See what is planned', description: 'Planning, zoning, and the boards that shape city services.', icon: MapPinned },
 ];
 
@@ -145,6 +146,20 @@ export function CityPlanning() {
     <div className="grid cols-2">{boards.map((board) => <div className="card city-board" key={board.id}><span className="eyebrow">Board or commission</span><h3>{board.name}</h3><p>{board.focus}</p><Source id={board.source} label="Official board information" /></div>)}</div>
     {boards.length === 0 && <div className="card">No matching board. <Source id="boards" label="Browse the full city directory" />.</div>}
     <div className="card accent city-callout"><h3>Planning a project?</h3><p>Read the current zoning guidance and check the Planning Commission before relying on a summary here. A proposal or public hearing does not establish final approval.</p><Source id="zoning" label="City zoning resources" /> · <Source id="planning" label="Planning Commission" /></div>
+  </>;
+}
+
+export function CityRoads() {
+  return <>
+    <Meta title="Murray city streets" description="Find the maintainer of a Murray road, report a street concern and follow the ticket." />
+    <Context />
+    <h2>City streets and road reports</h2>
+    <p>Search the road or place a pin first. Some roads inside Murray are maintained by the state or county, so the report checks the maintainer before choosing an agency.</p>
+    <div className="grid cols-2 city-door-grid">
+      <Link className="city-door card" to="/roads/report"><Construction size={24} aria-hidden="true" /><span><strong>Report a road problem</strong><small>Find the maintainer, describe the issue and track what happens next.</small></span><ArrowRight size={18} aria-hidden="true" /></Link>
+      <Link className="city-door card" to="/roads/list"><FileText size={24} aria-hidden="true" /><span><strong>Follow road tickets</strong><small>See public reports and updates without exposing the reporter’s contact details.</small></span><ArrowRight size={18} aria-hidden="true" /></Link>
+    </div>
+    <div className="card city-callout"><h3>Sending to the City</h3><p>The City street complaint form is available for road concerns. The hub will state clearly whether it has actually sent your report; creating a public ticket alone does not notify the City.</p><Ext href="https://www.murrayky.gov/assets/files/uploads/_20241028150015810_3085b8504cae4c31b3dd6ed200f9401a.pdf">City street complaint form</Ext></div>
   </>;
 }
 

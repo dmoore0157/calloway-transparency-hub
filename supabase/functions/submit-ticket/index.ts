@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   if (location_text.length < 3) return fail('validation', 'Describe the location');
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inCounty(lat, lng)) return fail('validation', 'Place the pin inside Calloway County');
   const c = (b.contact ?? {}) as Record<string, unknown>; const contact = { first_name: str(c.first_name, 80), last_name: str(c.last_name, 80), phone: str(c.phone, 40), email: str(c.email, 160), home_address: str(c.home_address, 240), email_opt_in: c.email_opt_in !== false, share_with_county: c.share_with_county === true };
-  if (!contact.first_name || !contact.last_name || !contact.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email) || !contact.home_address) return fail('validation', 'The county requires name, phone, email and address. They stay private.');
+  if (!contact.first_name || !contact.last_name || !contact.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email) || !contact.home_address) return fail('validation', 'Enter your name, phone, email and contact address. The issue location is entered separately; contact details stay private.');
   const districtHint = Number(b.district_hint); const district_id = MAGISTRATES[districtHint] ? districtHint : null;
 
   // duplicate check

@@ -136,7 +136,10 @@ calloway-transparency-hub/
 2. **Google Play Console account** ($25, one time). Google's rules differ from Apple's in one way that matters:
    - **As a personal account:** Google requires new personal accounts to run a **closed test with at least 12
      testers who stay opted in for 14 days in a row** before the app can go to production. You also verify your
-     identity with a government ID, and your name and, by default, contact details show on the listing.
+     identity (legal name and address from a Google payments profile), verify your email and phone with one-time
+     codes, and **prove you have a real Android phone** by signing in to the Play Console app on it. The developer
+     name on the listing can be "Open Calloway", but Google also shows your legal name, your country and the
+     developer email address. A personal account can be converted to an organization account later.
    - **As an organization:** no 12-tester requirement, but it needs the same D-U-N-S number and legal entity as
      Apple, and the organization's website must be verified.
    - My recommendation for both stores: if the entity is coming within a couple of months, wait and enroll both as
@@ -163,9 +166,9 @@ calloway-transparency-hub/
    - iPhone: a handful of residents through TestFlight, a magistrate's office if they want, and you.
    - Android: at least 12 people with Android phones for the closed test if you enroll as a person (a Google Group
      or a list of their Gmail addresses), opted in for 14 straight days. Fewer are fine for an organization account.
-   - **You need to see the Android app yourself.** You use an iPhone, so either borrow or buy an inexpensive Android
-     phone (a used Pixel is the most predictable), or rely on the Android emulator plus your testers' screenshots.
-     A real phone is strongly recommended for checking the camera, GPS and notifications.
+   - **You need an Android phone.** For a personal Google account it is required: Google checks that you have one
+     through the Play Console app before you can publish. It is also the only good way to check the camera, GPS and
+     notifications. A used Pixel is the most predictable choice.
 
 ## 6. Build phases (with the prompt to give Claude Code for each)
 
@@ -248,7 +251,7 @@ Phases 2 to 4, so it adds nothing if you start it on time.
 | Google Play Console | $25 once |
 | Firebase (Cloud Messaging only) | Free |
 | Expo (cloud builds and push notifications) | Free tier covers a project this size, though two platforms use build minutes twice as fast; check Expo's current limits before Phase 0 |
-| An Android test phone (optional but recommended) | About $100 to $200 for a used Pixel |
+| An Android phone (required for a personal Google account) | About $100 to $200 for a used Pixel |
 | Supabase, Cloudflare, GitHub Pages | Already in place; push sends add almost nothing |
 | Ask the records in the app | Same per-question AI cost as the website; it shares the existing limits |
 
@@ -274,4 +277,6 @@ Phases 2 to 4, so it adds nothing if you start it on time.
 3. Both platforms in the same release (recommended: about one more week), or iPhone first and Android a few weeks
    later?
 4. Which alerts are on by default for new installs: none (recommended), or agendas and minutes?
-5. An Android test phone: buy a used one, borrow one, or rely on the emulator and testers?
+5. An Android phone: buy a used one or borrow one? (Required for a personal Google account.)
+6. A dedicated contact email for both stores, such as apps@opencalloway.org forwarded to your inbox, so your
+   personal address isn't shown on the listings.

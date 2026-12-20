@@ -228,6 +228,26 @@ const resp = (...blocks) => ({ content: blocks, stop_reason: 'tool_use', usage: 
   t('krs fetch: stray markers detected', k.strayMarkers('x\n(1)\n(2)\nThe text') === 2);
   t('krs fetch: section text cleaned', /approval of the fiscal court, may employ/.test(cl.body) && /\n\(2\) Second part/.test(cl.body) && !/Page 1/.test(cl.body) && cl.effective === 'July 15, 1998' && /^History: Amended 1998/.test(cl.history ?? ''), JSON.stringify(cl));
 }
+// City of Murray: records exist, stay labeled as city, and the prompt keeps the governments apart.
+{
+  const ctx = newCtx();
+  const r = await runTool('search_records', { query: 'Murray police department spending', types: null, member: null, limit: 8 }, ctx);
+  t('city: search finds city police figure', /city:fact:police|city:general-fund:fy2025/.test(r.text), r.text.slice(0, 300));
+  const r2 = await runTool('search_records', { query: 'city council members mayor', types: ['city'], member: null, limit: 5 }, ctx);
+  t('city: council record by type', /city:council/.test(r2.text), r2.text.slice(0, 300));
+  const g = await runTool('get_records', { ids: ['city:general-fund:fy2025', 'city:council'] }, ctx);
+  t('city: records say city, not county', /City of Murray \(not county\)/.test(g.text) && /Bob Rogers/.test(g.text) && /\$13,857,142/.test(g.text), g.text.slice(0, 300));
+  const recs = corpus.records.filter((x) => x.id.startsWith('city:'));
+  t('city: every city record links to /city and an official source', recs.length > 20 && recs.every((x) => x.url.startsWith('/city') && (x.source_url === null || /murrayky\.gov/.test(x.source_url))), String(recs.length));
+  t('city: no city record tied to a Fiscal Court member', recs.every((x) => x.members.length === 0));
+  const fund = corpus.records.find((x) => x.id === 'city:general-fund:fy2025').text;
+  const sum = (re) => [...fund.match(re)[1].matchAll(/\$([\d,]+)/g)].reduce((a, m) => a + Number(m[1].replace(/,/g, '')), 0);
+  t('city: spending lines add to the audited total', sum(/Spending by area: ([^.]*)\./) === 13857142);
+  t('city: revenue lines add to the audited total', sum(/Revenue by source: ([^.]*)\./) === 16997880);
+  const sp = core.systemPrompt(corpus.meta, SITE);
+  t('city: prompt covers the city and keeps governments separate', /City of Murray/.test(sp) && /Never add county and city figures into one total/.test(sp) && /Linda Cherry on the City Council is not Magistrate Don Cherry/.test(sp) && /Mayor Bob Rogers/.test(sp));
+  t('city: out-of-scope template names the city', /City of Murray/.test(core.TEMPLATES.out_of_scope));
+}
 fs.rmSync(outfile, { force: true });
 console.log(`ask tests: ${pass} passed, ${failn} failed`);
 process.exit(failn ? 1 : 0);

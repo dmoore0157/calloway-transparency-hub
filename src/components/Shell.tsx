@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper, Smartphone } from 'lucide-react';
+import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper, Smartphone, Radio, Heart, Info } from 'lucide-react';
 import { SearchBox } from './Search';
 import { supabase, backendReady } from '../lib/supabase';
 import { recall, remember } from '../lib/device';
@@ -30,6 +30,15 @@ const primary = [
   { to: '/city', label: 'Murray', icon: Building2, blurb: 'City money, meetings, boards and records' },
   { to: '/roads/report', label: 'Report', icon: Construction, blurb: 'Find the road maintainer and report a problem' },
   { to: '/records', label: 'Records', icon: FolderOpen, blurb: 'Original documents, audits and sources' },
+];
+
+const more = [
+  { to: '/brief', label: 'News and the Calloway Brief', icon: Radio },
+  { to: '/ask', label: 'Ask the records', icon: Sparkles },
+  { to: '/app', label: 'Get the app and alerts', icon: Smartphone },
+  { to: '/feedback', label: 'Feedback or report an error', icon: MessageSquarePlus },
+  { to: '/support', label: 'Support the hub', icon: Heart },
+  { to: '/records/about', label: 'About this hub', icon: Info },
 ];
 
 export function Shell() {
@@ -72,14 +81,12 @@ export function Shell() {
         {search && <div className="container" style={{ padding: '8px 16px 14px' }}><SearchBox autoFocus onDone={() => setSearch(false)} /></div>}
         {menu && (
           <div className="container mobile-menu">
-            {primary.map((d) => <Link key={d.to} to={d.to}><d.icon size={18} /> <span><strong>{d.label}</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>{d.blurb}</span></span></Link>)}
-            <div className="mobile-menu-group"><strong>Explore County</strong>{DOORS.map((d) => <Link key={d.to} to={d.to}>{d.label}</Link>)}</div>
-            <Link to="/brief"><FolderOpen size={18} /> <span><strong>Local News</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Weather, reporting, and the newsletter</span></span></Link>
-            <Link to="/ask"><Sparkles size={18} /> <span><strong>Ask the records</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Questions answered from the public record, with sources</span></span></Link>
-            <Link to="/feedback"><MessageSquarePlus size={18} /> <span><strong>Feedback</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Suggest an improvement or report an error</span></span></Link>
-            <Link to="/app"><Smartphone size={18} /> <span><strong>Get the app</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Home Screen icon, offline use and alerts</span></span></Link>
-            <Link to="/records/about"><FolderOpen size={18} /> <span><strong>About this hub</strong></span></Link>
-            {signedIn && <Link to="/admin"><ShieldCheck size={18} /> <span><strong>Admin</strong><br /><span className="small" style={{ color: '#A9B6C8' }}>Editor dashboard and traffic</span></span></Link>}
+            {primary.map((d) => <NavLink key={d.to} end={d.to === '/'} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}><d.icon size={18} /> <span><strong>{d.label}</strong><span className="mobile-menu-blurb">{d.blurb}</span></span></NavLink>)}
+            <div className="mobile-menu-more" role="group" aria-label="More">
+              <span className="mobile-menu-label">More</span>
+              {more.map((d) => <Link key={d.to} to={d.to}><d.icon size={17} /> {d.label}</Link>)}
+              {signedIn && <Link to="/admin"><ShieldCheck size={17} /> Admin</Link>}
+            </div>
             <div className="row small" style={{ padding: '8px 0' }}>Theme: {THEMES.map(([t, l]) => <button key={t} className={`chip ${theme === t ? 'active' : ''}`} aria-pressed={theme === t} onClick={() => setTheme(t)}>{l}</button>)}</div>
           </div>
         )}

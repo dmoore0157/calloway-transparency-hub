@@ -62,7 +62,8 @@ export default function Support() {
 
     <Section title="The fine print" />
     <div className="card small">
-      <p>The hub is published by an individual, not a nonprofit, so gifts are <strong>not tax-deductible</strong>.</p>
+      <p>Gifts are received by Cited Digital LLC, the publisher's single-member company, which also does marketing work for local businesses and organizations. The hub is not a nonprofit, so gifts are <strong>not tax-deductible</strong>.</p>
+      <p>Stripe handles the payment. The publisher sees your name, email and amount, never your full card number, and never names givers on the hub. See <Link to="/records/about#giving">how giver information is handled</Link>.</p>
       <p>Once a year the hub will publish the total it received and what that money was spent on. It won't name individual givers.</p>
       <p style={{ margin: 0 }}>Questions? Use the <Link to="/feedback">Feedback</Link> page. See also <Link to="/records/about">who runs the hub and how it works</Link>.</p>
     </div>

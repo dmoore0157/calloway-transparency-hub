@@ -316,6 +316,7 @@ export function AdminCommitments() {
 
 type Summary = {
   since: string; totals: { views: number; visitors: number; visits: number }; today: { views: number; visitors: number };
+  excluded?: { views: number; visitors: number };
   daily: { day: string; views: number; visitors: number }[]; pages: { path: string; views: number; visitors: number }[];
   sections: { section: string; views: number; visitors: number }[]; referrers: { referrer: string; visits: number }[];
   devices: { device: string; visitors: number }[]; searches: { term: string; times: number; results: number }[];
@@ -358,7 +359,8 @@ export function AdminTraffic() {
         <TrafficTable title="Searches with no results" head={['Search', 'Times']} rows={data.no_result_searches.map((r) => [r.term, n(r.times)])} empty="Every search found something." note="These show what residents look for that the hub doesn't cover yet." />
       </div>
       <TrafficTable title="Questions asked through Ask the records" head={['Question', 'Outcome', 'When']} rows={data.questions.map((r) => [r.question, r.status.replace(/_/g, ' '), relTime(r.created_at)])} empty="No questions asked yet." />
-      <p className="tiny muted" style={{ marginTop: 10 }}>Counted without cookies. Visitors are a daily one-way code, so the same person on two days counts twice. Bots, link previews and readers with Do Not Track are not counted. Page counts are kept 400 days, searches 90 days, questions 30 days.</p>
+      {data.excluded && data.excluded.views > 0 && <p className="small muted" style={{ marginTop: 10 }}>Left out of these counts: {n(data.excluded.views)} page views, including {n(data.excluded.visitors)} visitor-days that read like automated crawlers (15 or more pages in a day, almost none repeated, or nearly every page opened directly instead of by following a link), plus files and editor screens.</p>}
+      <p className="tiny muted" style={{ marginTop: 10 }}>Counted without cookies. Visitors are a daily one-way code, so the same person on two days counts twice. Bots, crawlers, automated browsers, link previews, signed-in editors and readers with Do Not Track are not counted, and neither is a page closed within a second. Page counts are kept 400 days, searches 90 days, questions 30 days.</p>
     </>)}
   </>);
 }

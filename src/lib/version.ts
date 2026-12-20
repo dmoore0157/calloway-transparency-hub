@@ -31,6 +31,7 @@ export function checkForNewVersion(path: string) {
       try {
         if (sessionStorage.getItem('hub:reloaded-for') === id) return;
         sessionStorage.setItem('hub:reloaded-for', id);
+        sessionStorage.setItem('hub:auto-reload', '1'); // track.ts does not count the reloaded page as a new view
       } catch { /* storage unavailable: still reload once per page load */ }
       window.location.reload();
     })

@@ -94,7 +94,7 @@ export function About() {
     </div>
     <Section title="What this site counts" />
     <div className="card small">
-      <p>To learn which records residents use, the hub counts page views and searches. It uses no cookies, stores nothing in your browser and uses no advertising or tracking company. For each page view it records the page, the site you came from (for example facebook.com), and whether you're on a phone, tablet or computer.</p>
+      <p>To learn which records residents use, the hub counts page views and searches. It uses no cookies, stores nothing in your browser and uses no advertising or tracking company. For each page view it records the page, the site you came from (for example facebook.com), whether you're on a phone, tablet or computer, and whether you opened the page directly or followed a link inside the hub (which helps leave automated crawlers out of the counts).</p>
       <p>To count visitors without identifying them, your internet address and browser type are combined with a random code that changes every day and turned into a one-way code. The address itself is never stored, and each day's random code is deleted, so no one, including the hub's editors, can link your visits across days or trace them back to you. Searches typed into the site's search box are counted the same way and deleted after 90 days; page counts are deleted after 400 days.</p>
       <p style={{ margin: 0 }}>Nothing is counted if your browser sends Do Not Track or Global Privacy Control. Only the hub's editors can see the totals. Questions asked through <Link to="/ask">Ask the records</Link> are stored for 30 days, as that page explains.</p>
     </div>

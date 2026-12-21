@@ -6,6 +6,7 @@ import { Hero, Section, Stat, Ext, ShareButton } from '../../components/ui';
 import previewCity from '../../../data/city/murray.json';
 import { backendReady, supabase } from '../../lib/supabase';
 import { CityLaw } from './cityLaw';
+import { CityVotes, cityMinutes } from './cityVotes';
 import './city.css';
 
 type CityData = Omit<typeof previewCity, 'actions'> & { actions: { id: string; summary: string; outcome: string; source: string }[] };
@@ -59,7 +60,7 @@ export function CityLayout() {
 
 const cards = [
   { to: '/city/money', title: 'Follow city money', description: 'The FY2027 budget for every city fund, five audited years, line items, grants and debt.', icon: Landmark },
-  { to: '/city/decisions', title: 'Follow decisions', description: 'Council meeting access, ordinances, and what is still awaiting official minutes.', icon: CalendarDays },
+  { to: '/city/decisions', title: 'Follow decisions', description: 'Every Council motion and vote in the posted minutes, 2022 to 2024, plus meeting access and ordinances.', icon: CalendarDays },
   { to: '/city/people', title: 'Know who serves', description: 'The new mayor and council, their 2026 vote totals and what each one promised.', icon: Users },
   { to: '/city/roads', title: 'Find city street help', description: 'Check who maintains the road, report a concern and follow its public ticket.', icon: Construction },
   { to: '/city/planning', title: 'See what is planned', description: 'Planning, zoning, and the boards that shape city services.', icon: MapPinned },
@@ -93,8 +94,9 @@ export function CityDecisions() {
     <div className="city-title-row"><div><h2>City decisions</h2><p>Follow meetings and the documents that show what was proposed and what was actually approved.</p></div><ShareButton title="Murray city decisions" /></div>
     <div className="grid cols-2">
       <div className="card accent"><CalendarDays size={23} /><h3>City Council</h3><p>Normally meets the second Thursday of each month at 6 p.m. Central. Check the live calendar for changes and special meetings.</p><Source id="calendar" label="Check city calendar" /> · <Source id="council" label="Council page and video information" /></div>
-      <div className="card accent-2"><FileText size={23} /><h3>Agendas and minutes</h3><p>Minutes are posted after approval at a later meeting. The public agendas and minutes page returned no results during this review, so vote details are not displayed here.</p><Source id="minutes" label="Try official records portal" /> · <Source id="clerk" label="Request records from City Clerk" /></div>
+      <div className="card accent-2"><FileText size={23} /><h3>Agendas and minutes</h3><p>Minutes are posted after the Council approves them at a later meeting. The City has posted approved Council minutes from {new Date(cityMinutes.coverage.from + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} to {new Date(cityMinutes.coverage.to + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. The hub has read every one; the votes are below.</p><Source id="minutes" label="Official agendas and minutes" /> · <Source id="clerk" label="Request records from City Clerk" /></div>
     </div>
+    <CityVotes />
     <Section title="Meetings in the City calendar" />
     <div className="grid cols-3">{city.meetings.map((meeting) => <div className="card" key={meeting.id}><span className="eyebrow">Calendar listing · outcome unverified</span><h3>{meeting.body === 'council' ? 'City Council' : meeting.body === 'planning' ? 'Planning Commission' : 'Zoning Adjustments'}</h3><p>{new Date(meeting.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · {meeting.time} CT</p><Source id={meeting.source} label="Official calendar" /></div>)}</div>
     <Section title="Verified actions" />

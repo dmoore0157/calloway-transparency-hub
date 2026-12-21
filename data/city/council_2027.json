@@ -680,8 +680,8 @@
   "context": "The City of Murray and Calloway County each run a 911 dispatch center."
  },
  "record_check": {
-  "status": "not_started",
-  "note": "The new terms begin January 1, 2027. The hub will test each statement against approved City Council minutes, the same way it tests Fiscal Court promises. City minutes are not on the hub yet, so no statement has a record rating."
+  "status": "partial_record",
+  "note": "The new terms begin January 1, 2027. The hub tests each statement against approved City Council minutes, the same way it tests Fiscal Court promises. The City has posted Council minutes only for January 2022 to April 2024. Those votes are now on each returning member's page. Statements about later years cannot be rated until the City posts later minutes."
  },
  "sources": {
   "chamber": {

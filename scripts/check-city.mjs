@@ -126,3 +126,32 @@ for (const t of cityGloss.terms) {
   for (const c of t.law) assert.ok(lawCites.has(c), `city term ${t.aliases[0]} cites KRS ${c}, which is not in data/city/law.json`);
 }
 console.log(`City law gate: ${lawCites.size} statutes in ${Object.keys(cityLaw.topics).length} topics match data/krs.json; ${cityGloss.terms.length} city explainer notes.`);
+
+// City Council minutes: every motion belongs to a meeting, links to City minutes, and roll calls match the stated tallies.
+{
+  const cm = JSON.parse(fs.readFileSync('data/city/minutes.json', 'utf8'));
+  const mids = new Set(cm.meetings.map((m) => m.id));
+  const ids = new Set();
+  const VOTES = new Set(['aye', 'nay', 'abstain', 'absent', 'not_listed']);
+  for (const m of cm.meetings) {
+    for (const u of [m.minutes_url, m.agenda_url].filter(Boolean)) assert.ok(/^https:\/\/www\.murrayky\.gov\/assets\/AgendaMinutes\/[0-9A-F]+\.pdf$/.test(u), `meeting ${m.id} url ${u}`);
+    if (m.minutes_url) assert.ok(m.present.length >= 7, `meeting ${m.id} needs a quorum listed`);
+    for (const p of [...m.present, ...m.absent]) assert.ok(cm.members[p], `meeting ${m.id} unknown member ${p}`);
+  }
+  for (const m of cm.motions) {
+    assert.ok(!ids.has(m.id), `duplicate motion ${m.id}`); ids.add(m.id);
+    assert.ok(mids.has(m.meeting_id), `motion ${m.id} meeting`);
+    assert.ok(m.item && m.motion && m.result && m.minutes_url, `motion ${m.id} fields`);
+    for (const [p, v] of Object.entries(m.votes)) { assert.ok(cm.members[p], `motion ${m.id} member ${p}`); assert.ok(VOTES.has(v), `motion ${m.id} vote ${v}`); }
+    if (m.mover) assert.ok(cm.members[m.mover], `motion ${m.id} mover`);
+    if (m.method === 'roll_call' && m.stated_tally && !m.note) {
+      const yes = Object.values(m.votes).filter((v) => v === 'aye').length, no = Object.values(m.votes).filter((v) => v === 'nay').length;
+      assert.deepEqual([yes, no], m.stated_tally, `motion ${m.id} roll call ${yes}-${no} vs stated ${m.stated_tally.join('-')}`);
+    }
+    if (m.method === 'none') assert.ok(m.note, `motion ${m.id} without a vote needs a note`);
+    assert.ok(!/—/.test(m.note ?? ''), `motion ${m.id} note has an em-dash`);
+  }
+  const split = cm.motions.filter((m) => m.outcome === 'failed' || Object.values(m.votes).includes('nay'));
+  assert.ok(cm.motions.length >= 280 && split.length >= 12, 'expected the full 2022 to 2024 set');
+  console.log(`City minutes gate: ${cm.meetings.filter((m) => m.minutes_url).length} meetings, ${cm.motions.length} motions, ${split.length} split or failed votes, ${Object.keys(cm.members).length} members.`);
+}

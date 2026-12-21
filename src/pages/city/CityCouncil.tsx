@@ -4,6 +4,7 @@ import { Meta } from '../../components/Meta';
 import { Section, Stat, Ext, ShareButton, Crumb } from '../../components/ui';
 import { CityLaw } from './cityLaw';
 import { BriefSignup } from '../../components/BriefSignup';
+import { CityMemberVotes } from './cityVotes';
 import council from '../../../data/city/council_2027.json';
 
 type SourceId = keyof typeof council.sources;
@@ -30,7 +31,7 @@ function StatementCard({ s }: { s: Statement }) {
     {s.quote ? <blockquote><Quote size={16} aria-hidden="true" /> {s.quote}</blockquote> : <p>{s.reported} <span className="small muted">(as reported, not a direct quote)</span></p>}
     {s.question && <p className="small muted">Asked: {s.question}</p>}
     <p className="small">{src?.said_on ? `${day(src.said_on)} · ` : ''}<SourceLink id={s.source} page={s.page} /></p>
-    <p className="city-check small"><strong>Record check:</strong> {s.kind === 'claim' ? 'Will be checked against the City Council minutes once they are on the hub.' : 'Not started. The hub tests promises against approved City Council minutes after the term begins.'}</p>
+    <p className="city-check small"><strong>Record check:</strong> {s.kind === 'claim' ? 'Not rated yet. The posted City Council minutes stop in April 2024, so they cannot confirm or contradict a statement about 2024 to 2026. Votes on the minutes that are posted are listed below.' : 'Not started. The hub tests promises against approved City Council minutes after the term begins.'}</p>
   </div>;
 }
 
@@ -118,7 +119,7 @@ export function CityPerson() {
       <div className="card"><p className="small muted">Asked: {council.issue_911.question}</p><p><strong>{p.e911?.stance ?? 'No survey response'}</strong></p>{p.e911?.quote && <blockquote>“{p.e911.quote}”</blockquote>}<p className="small"><Link to="/city/people">Compare all 12 members</Link></p></div></>}
 
     <Section title="Voting record" />
-    <div className="card"><p>{p.incumbent ? `${p.name} has served on the council before. ` : ''}The hub has not added Murray City Council minutes yet, so no motions or votes are shown here. When it does, each vote will be listed here and every statement above gets a record check against those minutes.</p></div>
+    <CityMemberVotes id={p.id} name={p.name} />
     <BriefSignup title="Follow the council every week" compact />
   </>;
 }

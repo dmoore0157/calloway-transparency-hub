@@ -1,7 +1,8 @@
 import { useEffect, useState, Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Meta } from '../../components/Meta';
 import { BriefSignup } from '../../components/BriefSignup';
+import { ShareButton } from '../../components/ui';
 import { supabase, backendReady } from '../../lib/supabase';
 import './brief.css';
 
@@ -34,20 +35,34 @@ function IssueBody({ issue }: { issue: Issue }) {
 }
 
 export default function PastIssuesPage() {
+  const { id } = useParams();
   const [issues, setIssues] = useState<Issue[] | null>(null);
-  const [open, setOpen] = useState(0);
+  const [selected, setSelected] = useState<Issue | null>(null);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
   useEffect(() => {
     if (!backendReady) { setIssues([]); return; }
     supabase().rpc('brief_past_issues', { p_limit: 12 }).then(({ data }) => setIssues((data as Issue[] | null) ?? []), () => setIssues([]));
   }, []);
-  const issue = issues?.[open];
+  useEffect(() => {
+    if (!id || !backendReady || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) { setSelected(null); setLoadedId(id ?? null); return; }
+    let active = true;
+    setSelected(null);
+    setLoadedId(null);
+    supabase().rpc('brief_issue_by_id', { p_id: id }).then(({ data }) => {
+      if (active) { setSelected((data as Issue[] | null)?.[0] ?? null); setLoadedId(id); }
+    }, () => { if (active) { setSelected(null); setLoadedId(id); } });
+    return () => { active = false; };
+  }, [id]);
+  const issue = id ? (selected?.id === id ? selected : null) : issues?.[0];
   return <>
-    <Meta title="Past issues of the Calloway Brief" description="Read recent issues of the Calloway Brief, the free weekly email about Calloway County government, roads and local news." />
-    <div className="brief-head"><div><span className="kicker">The Calloway Brief · email newsletter</span><h1>Past issues</h1><p>This is what lands in your inbox every Monday. Every item links to the original record or reporting.</p></div><Link to="/brief/newsletter">Signup options →</Link></div>
-    {issues === null && <p className="card">Loading past issues…</p>}
-    {issues?.length === 0 && <p className="card">Past issues are not available right now. You can still <Link to="/brief/newsletter">sign up</Link>.</p>}
-    {issues && issues.length > 1 && <div className="brief-categories" role="tablist" aria-label="Choose an issue">{issues.map((x, i) => <button key={x.id} className="chip" role="tab" aria-selected={open === i} aria-pressed={open === i} onClick={() => setOpen(i)}>{sentLabel(x.sent_at)}</button>)}</div>}
-    {issue && <article className="card brief-issue"><span className="kicker">Sent {sentLabel(issue.sent_at)}</span><h2>{issue.subject}</h2><IssueBody issue={issue} /></article>}
+    <Meta title={issue?.subject ?? 'Past issues of the Calloway Brief'} description={issue ? `Read the ${sentLabel(issue.sent_at)} Calloway Brief: local news, decisions and road updates with original sources.` : 'Read recent issues of the Calloway Brief, the free weekly email about Calloway County government, roads and local news.'} />
+    <div className="brief-head"><div><span className="kicker">The Calloway Brief · email newsletter</span><h1>{id ? 'The Calloway Brief' : 'Past issues'}</h1><p>This is what lands in your inbox every Monday. Every item links to the original record or reporting.</p></div><Link to="/brief/newsletter">Signup options →</Link></div>
+    {id && <p><Link to="/brief/issues">← All recent issues</Link></p>}
+    {!id && issues === null && <p className="card">Loading past issues…</p>}
+    {!id && issues?.length === 0 && <p className="card">Past issues are not available right now. You can still <Link to="/brief/newsletter">sign up</Link>.</p>}
+    {!id && issues && issues.length > 1 && <nav className="brief-categories" aria-label="Choose an issue">{issues.map((x) => <Link key={x.id} className="chip" to={`/brief/issues/${x.id}`}>{sentLabel(x.sent_at)}</Link>)}</nav>}
+    {id && !issue && <p className="card">{loadedId !== id ? 'Loading issue…' : 'This sent issue is not available. Browse the recent issues instead.'}</p>}
+    {issue && <article className="card brief-issue"><div className="row between"><span className="kicker">Sent {sentLabel(issue.sent_at)}</span><ShareButton title={`${issue.subject} | Calloway County Transparency Hub`} text={`Read the ${sentLabel(issue.sent_at)} Calloway Brief, with links to the original sources.`} url={`/brief/issues/${issue.id}/`} /></div><h2>{issue.subject}</h2><IssueBody issue={issue} />{!id && <Link className="btn small" to={`/brief/issues/${issue.id}`}>Open this issue →</Link>}</article>}
     <BriefSignup onIssuesPage title="Like what you see? Get the next one">Every Monday: what the Fiscal Court did, road report updates and local news, with links to the sources.</BriefSignup>
   </>;
 }

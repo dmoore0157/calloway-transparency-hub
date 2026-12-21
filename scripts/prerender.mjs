@@ -108,6 +108,7 @@ const ORIGIN = new URL(process.env.SITE_ORIGIN ?? 'https://opencalloway.org').or
 const HOME_DESCRIPTION = "Calloway County, Kentucky's budget, spending, Fiscal Court votes, road requests, and public records in plain English. Independent and nonpartisan.";
 const DEFAULT_IMAGE = `${ORIGIN}${base}og/home.png`;
 const published = new Map();
+const issuePreviews = new Map();
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY || (fs.readFileSync('.env.production', 'utf8').match(/^VITE_SUPABASE_ANON_KEY=(\S+)/m) || [])[1];
 async function publicRows(query, profile) {
   if (!SUPABASE_URL || !anonKey) throw Error('Published data is not configured');
@@ -137,6 +138,15 @@ try {
   }
 } catch (e) {
   console.warn(`Story share previews unavailable this build: ${e.message}`);
+}
+// Every sent issue needs its own HTML file: social crawlers do not run the React app.
+for (const issue of await publicRows('rpc/brief_issue_share_index')) {
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(issue.id)) || !issue.subject || !issue.sent_at) continue;
+  const route = `brief/issues/${issue.id}`;
+  const date = new Date(issue.sent_at).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' });
+  const description = `Read the ${date} Calloway Brief: local decisions, road updates and news, with links to original sources.`;
+  issuePreviews.set(route, issue);
+  routes.push([route, issue.subject, description, storyImage(issue.image_url)]);
 }
 
 // Published URLs that previously needed a 404 client redirect. Only public-view IDs are
@@ -186,9 +196,11 @@ for (const [route, title, desc, image] of routes) {
   const previewImage = image || (OG_CARDS.has(seg) ? `${ORIGIN}${base}og/${seg}.png` : DEFAULT_IMAGE);
   out = setMeta(out, 'property', 'og:image', previewImage).replace(/__ORIGIN__/g, ORIGIN).replace(/__BASE__/g, base);
   const story = published.get(route);
-  if (story) {
+  const issue = issuePreviews.get(route);
+  if (story || issue) {
     out = setMeta(out, 'property', 'og:type', 'article');
     if (image) out = out.replace(/<meta property="og:image:(?:width|height)"[^>]*>\n/g, '');
+    if (issue && image) out = out.replace('</head>', `<meta property="og:image:alt" content="AI editorial illustration for this Calloway Brief issue" />\n</head>`);
   }
   const seo = makeSeo({ route, origin: ORIGIN, base, title, description: desc, image, story, stories, details });
   out = out.replace('</head>', () => seo.head + '\n</head>').replace('<div id="root"></div>', () => '<div id="root"></div>' + seo.body);

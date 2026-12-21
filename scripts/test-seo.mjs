@@ -65,4 +65,11 @@ for (const u of JSON.parse(sw.match(/const PRECACHE = (\[[^\n]*\]);/)[1])) asser
 assert.ok(/admin/.test(sw) && sw.includes("'/version.json'"), 'sw.js must bypass /admin and version.json');
 assert.ok(read('app/index.html').includes('Get the app'), '/app page not prerendered');
 assert.ok(read('support/index.html').includes('Support the hub'), '/support page not prerendered');
+const issueRoutes = urls.filter((url) => /\/brief\/issues\/[0-9a-f-]{36}\/$/.test(url));
+if (issueRoutes.length) {
+  const latest = read(issueRoutes[0].slice((origin + base).length) + 'index.html');
+  assert.match(latest, /property="og:type" content="article"/);
+  assert.match(latest, /property="og:title" content="The Calloway Brief/);
+  assert.match(latest, /property="og:image" content="https:\/\//);
+}
 console.log(`Verified robots, ${urls.length} site-generated canonical URLs, public HTML, social images, noindex and safe JSON-LD.`);

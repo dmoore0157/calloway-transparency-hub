@@ -3,7 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 
 function RedirectWithParam({ to, param = 'id' }: { to: string; param?: string }) { const params = useParams(); return <Navigate to={to + (params[param] ?? '')} replace />; }
 import { Shell } from './components/Shell';
-import { CityLayout, CityOverview, CityMoney, CityDecisions, CityPeople, CityRoads, CityPlanning, CityRecords } from './pages/city/City';
+import { CityLayout, CityOverview, CityMoney, CityDecisions, CityRoads, CityPlanning, CityRecords } from './pages/city/City';
+import { CityPeople, CityPerson } from './pages/city/CityCouncil';
 import { ExplainProvider } from './components/Explain';
 import Home from './pages/Home';
 import BriefPage, { SharedStoryPage } from './pages/brief/Brief';
@@ -67,7 +68,7 @@ export default function App() {
               <Route path="support" element={<Support />} />
               <Route path="city" element={<CityLayout />}>
                 <Route index element={<CityOverview />} /><Route path="money" element={<CityMoney />} /><Route path="decisions" element={<CityDecisions />} />
-                <Route path="people" element={<CityPeople />} /><Route path="roads" element={<CityRoads />} /><Route path="records" element={<CityRecords />} /><Route path="planning" element={<CityPlanning />} />
+                <Route path="people" element={<CityPeople />} /><Route path="people/:id" element={<CityPerson />} /><Route path="roads" element={<CityRoads />} /><Route path="records" element={<CityRecords />} /><Route path="planning" element={<CityPlanning />} />
               </Route>
               <Route path="brief" element={<BriefPage />} /><Route path="brief/story/:id" element={<SharedStoryPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} /><Route path="brief/issues" element={<PastIssuesPage />} />
               <Route path="money" element={<MoneyLayout />}>

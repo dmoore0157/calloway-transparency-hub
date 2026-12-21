@@ -9,11 +9,13 @@ fs.rmSync(path.join(dist, 'app.html'));
 const base = (html.match(/<script type="module" crossorigin src="([^"]+)\/assets\//) || [, ''])[1] + '/';
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const audits = read('data/audits.json').audits, elections = read('data/elections.json').elections, offices = read('data/officials.json').offices, meetings = read('data/meetings.json').meetings, motions = read('data/motions.json').motions, members = read('data/members.json').members, lines = read('data/budget/fy2027.json').lines;
+const cityCouncil = read('data/city/council_2027.json'), cityPeople = [cityCouncil.mayor, ...cityCouncil.council];
 const routes = [
   ['city', 'City of Murray', 'City budget, council, planning, boards and official records, separate from Calloway County government.'],
   ['city/money', 'Murray city money', 'FY2025 audited General Fund figures and the official city budget and audit library.'],
   ['city/decisions', 'Murray city decisions', 'Council meetings, agendas, ordinances and records access with clear status labels.'],
-  ['city/people', 'Murray mayor and council', 'City of Murray mayor and council roster with dated terms and official source.'],
+  ['city/people', 'Murray mayor and council, 2027–2028', 'The new Murray mayor and 12 City Council members: 2026 vote totals, what each said during the campaign, and where they stand on 911.'],
+  ...cityPeople.map((p) => [`city/people/${p.id}`, `${p.name}, ${p.role === 'mayor' ? 'Mayor of Murray' : 'Murray City Council'}`, `What ${p.name} said during the 2026 campaign, quoted from the source, with 2026 vote totals.`]),
   ['city/planning', 'Murray planning and boards', 'Planning, zoning and city board directory with official links.'],
   ['city/records', 'Murray city source records', 'City budgets, audit, council, calendar, planning and records links.'],
   ['brief', 'Local News', 'Recent civic reporting from local newsrooms, with original sources and a searchable older archive.'],

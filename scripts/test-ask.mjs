@@ -238,7 +238,10 @@ const resp = (...blocks) => ({ content: blocks, stop_reason: 'tool_use', usage: 
   const g = await runTool('get_records', { ids: ['city:general-fund:fy2025', 'city:council'] }, ctx);
   t('city: records say city, not county', /City of Murray \(not county\)/.test(g.text) && /Bob Rogers/.test(g.text) && /\$13,857,142/.test(g.text), g.text.slice(0, 300));
   const recs = corpus.records.filter((x) => x.id.startsWith('city:'));
-  t('city: every city record links to /city and an official source', recs.length > 20 && recs.every((x) => x.url.startsWith('/city') && (x.source_url === null || /murrayky\.gov/.test(x.source_url))), String(recs.length));
+  // Campaign statements and election results come from the outlets that published them; everything else must cite the city.
+  const campaign = (x) => /^city:(council-2027|election-2026|911-positions|person:)/.test(x.id);
+  t('city: every city record links to /city and an official source', recs.length > 20 && recs.every((x) => x.url.startsWith('/city') && (x.source_url === null || /murrayky\.gov/.test(x.source_url) || (campaign(x) && /^https:\/\/(www\.mymurray\.com|murraystatenews\.org|www\.wkms\.org|www\.murrayledger\.com)\//.test(x.source_url)))), String(recs.filter((x) => !x.url.startsWith('/city') || !(x.source_url === null || /murrayky\.gov/.test(x.source_url) || campaign(x))).map((x) => x.id)));
+  t('city: new council profiles carry their campaign statements', ['hudspeth', 'avery', 'bell', 'bolin', 'cherry', 'claud', 'cunha', 'futrell', 'higginson', 'hornbuckle', 'mccuiston', 'ross', 'rouse'].every((id) => recs.some((x) => x.id === `city:person:${id}` && x.url === `/city/people/${id}`)) && /Danny Hudspeth/.test(recs.find((x) => x.id === 'city:council-2027').text));
   t('city: no city record tied to a Fiscal Court member', recs.every((x) => x.members.length === 0));
   const fund = corpus.records.find((x) => x.id === 'city:general-fund:fy2025').text;
   const sum = (re) => [...fund.match(re)[1].matchAll(/\$([\d,]+)/g)].reduce((a, m) => a + Number(m[1].replace(/,/g, '')), 0);

@@ -26,3 +26,12 @@
 .city-search .input { width: 100%; }
 .city-source h3 { margin-top: 8px; }
 @media (max-width: 600px) { .city-door { min-height: 0; } .city-context { line-height: 1.45; } }
+.city-person-link { color: var(--ink); }
+.city-person-link:hover { text-decoration: none; border-color: var(--mint); }
+.city-statement { display: flex; flex-direction: column; gap: 8px; }
+.city-statement blockquote, .city-stance + p + blockquote { margin: 0; }
+.card blockquote { margin: 6px 0; padding-left: 12px; border-left: 3px solid var(--mint); line-height: 1.55; }
+.card blockquote svg { color: var(--link); vertical-align: -2px; }
+.city-check { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); color: var(--ink-muted); }
+.city-stance td { vertical-align: top; }
+a.card.city-person-link { display: block; } a.card.city-person.city-person-link { display: grid; }

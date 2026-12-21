@@ -1,0 +1,718 @@
+{
+ "compiled": "2026-12-21",
+ "term": {
+  "starts": "2027-01-01",
+  "council_ends": "2028-12-31",
+  "mayor_ends": "2030-12-31",
+  "note": "Murray council members serve two-year terms; the mayor serves four years. New officials took the oath at City Hall after the council's final 2026 meeting."
+ },
+ "election": {
+  "date": "2026-11-03",
+  "source": "wkms",
+  "status": "unofficial",
+  "seats": 12,
+  "mayor": [
+   {
+    "name": "Danny O. Hudspeth",
+    "votes": 2886,
+    "won": true
+   }
+  ],
+  "council": [
+   {
+    "name": "Linda Avery",
+    "votes": 2064,
+    "won": true,
+    "incumbent": false
+   },
+   {
+    "name": "Jeremy Bell",
+    "votes": 1842,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Wesley Bolin",
+    "votes": 1721,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Bonnie C. Higginson",
+    "votes": 1710,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Monty McCuiston",
+    "votes": 1677,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Thomas Hornbuckle Jr.",
+    "votes": 1582,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Rose Ross",
+    "votes": 1523,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Alice Rouse",
+    "votes": 1330,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Marty Futrell",
+    "votes": 1321,
+    "won": true,
+    "incumbent": false
+   },
+   {
+    "name": "Linda Cherry",
+    "votes": 1282,
+    "won": true,
+    "incumbent": true
+   },
+   {
+    "name": "Adao \"AJ\" Cunha",
+    "votes": 1241,
+    "won": true,
+    "incumbent": false
+   },
+   {
+    "name": "Ken Claud",
+    "votes": 1200,
+    "won": true,
+    "incumbent": false
+   },
+   {
+    "name": "Gayle Rogers",
+    "votes": 1160,
+    "won": false,
+    "incumbent": false
+   },
+   {
+    "name": "William C. Adams III",
+    "votes": 1133,
+    "won": false,
+    "incumbent": false
+   },
+   {
+    "name": "Martha R. \"Marti\" Erwin",
+    "votes": 1068,
+    "won": false,
+    "incumbent": false
+   },
+   {
+    "name": "Sue Hood",
+    "votes": 911,
+    "won": false,
+    "incumbent": false
+   },
+   {
+    "name": "Holly N. Blalock-Herod",
+    "votes": 874,
+    "won": false,
+    "incumbent": false
+   }
+  ]
+ },
+ "mayor": {
+  "id": "hudspeth",
+  "name": "Danny Hudspeth",
+  "ballot_name": "Danny O. Hudspeth",
+  "role": "mayor",
+  "incumbent": false,
+  "votes": 2886,
+  "rank": 1,
+  "unopposed": true,
+  "occupation": null,
+  "responded": [],
+  "background": "On the City Council since 1988. Served about 18 months as mayor in 2009 and 2010 after being appointed by the council to finish Mayor Tom Rushing's term. Ran unopposed in 2026.",
+  "statements": [
+   {
+    "topic": "Council access to residents",
+    "quote": null,
+    "reported": "Said the city plans to make office space available for council members to meet with constituents and, when necessary, bring in the city administrator or department heads to help address questions.",
+    "source": "ledger_mayor",
+    "kind": "promise"
+   },
+   {
+    "topic": "Town & Gown",
+    "quote": null,
+    "reported": "Said efforts are underway to revitalize the former Town & Gown Community Partnership, now the Town & Gown Community Innovation Council, as a forum between the city and Murray State.",
+    "source": "ledger_mayor",
+    "kind": "promise"
+   },
+   {
+    "topic": "Working with other bodies",
+    "quote": null,
+    "reported": "Stressed keeping working relationships with the Calloway County Fiscal Court, the Chamber of Commerce, the Murray-Calloway Economic Development Corporation and Murray State University.",
+    "source": "ledger_mayor",
+    "kind": "promise"
+   }
+  ],
+  "e911": null
+ },
+ "council": [
+  {
+   "id": "avery",
+   "name": "Linda Avery",
+   "ballot_name": "Linda Avery",
+   "role": "council",
+   "incumbent": false,
+   "votes": 2064,
+   "rank": 1,
+   "occupation": "Retired Circuit Court Clerk",
+   "responded": [
+    "chamber"
+   ],
+   "statements": [
+    {
+     "topic": "Taxes",
+     "quote": "I do not take tax increases lightly and would consider one only if accurate financial information clearly showed it was essential.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 5,
+     "question": "Taxes and city services"
+    },
+    {
+     "topic": "Housing",
+     "quote": "Affordable housing for residents at every income level should be a top priority for the City of Murray.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 5,
+     "question": "Workforce and quality of life"
+    },
+    {
+     "topic": "Long-range plan",
+     "quote": "The city must regularly review and update a long-range plan to guide consistent, sustainable growth.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 5,
+     "question": "Infrastructure and planning"
+    }
+   ],
+   "e911": {
+    "stance": "Supports coordination in general; named no 911 position",
+    "quote": "The city, county, Murray State University, and the business community must work together to identify opportunities for coordination and reduce unnecessary duplication."
+   },
+   "won": true
+  },
+  {
+   "id": "bell",
+   "name": "Jeremy Bell",
+   "ballot_name": "Jeremy Bell",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1842,
+   "rank": 2,
+   "occupation": "Sales executive",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Park funding",
+     "quote": "There are many issues facing the city like roads, infrastructure (and) sidewalks, but one of the biggest is funding for the park.",
+     "source": "msn",
+     "kind": "promise"
+    },
+    {
+     "topic": "Taxes",
+     "quote": "If any new tax was to be enacted it would be a good idea to let the people vote on it.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 7,
+     "question": "Taxes and city services"
+    },
+    {
+     "topic": "City pay",
+     "quote": "We have tried over the years to increase wages but need to do more.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 7,
+     "question": "Workforce and quality of life"
+    }
+   ],
+   "e911": {
+    "stance": "Opposes consolidating 911 with the county",
+    "quote": "I don't believe there should be a consolidation of that service with the county."
+   },
+   "won": true
+  },
+  {
+   "id": "bolin",
+   "name": "Wesley Bolin",
+   "ballot_name": "Wesley Bolin",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1721,
+   "rank": 3,
+   "occupation": null,
+   "responded": [],
+   "statements": [],
+   "e911": null,
+   "won": true
+  },
+  {
+   "id": "higginson",
+   "name": "Bonnie Higginson",
+   "ballot_name": "Bonnie C. Higginson",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1710,
+   "rank": 4,
+   "occupation": "Retired from Murray State University",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Park funding",
+     "quote": "Sound financial funding for the Murray-Calloway County Park. We will need to work closely with the Calloway County Fiscal Court to ensure that the future of the park is on solid ground.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 19,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Transitional housing",
+     "quote": "I believe that the city can be involved with appropriate nonprofit organizations to create temporary housing for homeless individuals and families.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 19,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Abandoned properties",
+     "quote": "I would like for the City to work with property owners to pursue improvement or elimination of these properties.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 19,
+     "question": "Workforce and quality of life"
+    },
+    {
+     "topic": "Property tax (claim about the record)",
+     "quote": "We have not had to raise property taxes for five years and will be voting to decrease the tax at our October City Council meeting.",
+     "source": "chamber",
+     "kind": "claim",
+     "page": 19,
+     "question": "Taxes and city services"
+    }
+   ],
+   "e911": {
+    "stance": "Proposes a city, county and university group to study 911",
+    "quote": "One such group would focus on 911 operations and fees to determine the best and most fiscally responsible way to deliver excellent 911 services to all citizens."
+   },
+   "won": true
+  },
+  {
+   "id": "mccuiston",
+   "name": "Monty McCuiston",
+   "ballot_name": "Monty McCuiston",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1677,
+   "rank": 5,
+   "occupation": "Small business owner",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Housing work group",
+     "quote": "Then, create an Housing Initiative Work Group consisting of representatives from city and government, the EDC, Murray State, local builders and contractors, realtors, bank representatives and the planning and zoning boards to study the needs of affordable housing and identify areas that could be developed for low income housing.",
+     "source": "msn",
+     "kind": "promise"
+    },
+    {
+     "topic": "Indoor sportsplex",
+     "quote": "In addition to adding more youth sports opportunities by adding an indoor sportsplex.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 23,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Taxes (claim about the record)",
+     "quote": "I am proud to say that during my 8 years we have not raised taxes, in fact we just voted to lower the tax rate for 2027 all while providing quality service.",
+     "source": "chamber",
+     "kind": "claim",
+     "page": 23,
+     "question": "Taxes and city services"
+    }
+   ],
+   "e911": {
+    "stance": "Willing to hear all agencies on a combined 911",
+    "quote": "I would be willing to sit down with representatives from all agencies to hear their view on a combined 911 operation."
+   },
+   "won": true
+  },
+  {
+   "id": "hornbuckle",
+   "name": "Thomas Hornbuckle Jr.",
+   "ballot_name": "Thomas Hornbuckle Jr.",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1582,
+   "rank": 6,
+   "occupation": "Geriatric behavioral health nurse",
+   "responded": [
+    "chamber"
+   ],
+   "statements": [
+    {
+     "topic": "Shelters",
+     "quote": "The increase in development of Domestic Violence/Women's Shelters, emergency short-term crisis shelters, and shelters for homeless and disabled Veterans.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 21,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Taxes",
+     "quote": "I would ONLY support a new or increased tax or fee when there's an unavoidable public need and our citizens clearly see what they pay and where those funds go.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 21,
+     "question": "Taxes and city services"
+    }
+   ],
+   "e911": {
+    "stance": "Answer did not address 911",
+    "quote": null
+   },
+   "won": true
+  },
+  {
+   "id": "ross",
+   "name": "Rose Ross",
+   "ballot_name": "Rose Ross",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1523,
+   "rank": 7,
+   "occupation": "Retired",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Sidewalks and bike paths",
+     "quote": "Continue expanding sidewalks and bike paths so that residents of all ages have safe alternatives to driving.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 27,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Data centers",
+     "quote": "That includes being thoughtful about data centers and their potential impact on water, energy and infrastructure.",
+     "source": "msn",
+     "kind": "promise"
+    },
+    {
+     "topic": "Property tax (claim about the record)",
+     "quote": "We lowered the property tax rate this year and have not raised it during the past four years.",
+     "source": "chamber",
+     "kind": "claim",
+     "page": 27,
+     "question": "Taxes and city services"
+    }
+   ],
+   "e911": {
+    "stance": "Would not back consolidation without assurance service holds or improves",
+    "quote": "I would not support consolidation without a clear understanding that it would maintain or improve service for both City and County residents."
+   },
+   "won": true
+  },
+  {
+   "id": "rouse",
+   "name": "Alice Rouse",
+   "ballot_name": "Alice Rouse",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1330,
+   "rank": 8,
+   "occupation": "Retired publisher, Murray Ledger & Times",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Bypass",
+     "quote": "Two priorities that I hold dear are getting the bypass done so we can keep truck traffic manageable.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 29,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Starter-home subdivision",
+     "quote": "I believe there's a developer looking at that already, and I would like to look at ways the city could help with incentivizing it.",
+     "source": "msn",
+     "kind": "promise"
+    },
+    {
+     "topic": "Taxes",
+     "quote": "Personally, I don't foresee the need to increase taxes and don't believe we should do so unless there is significant return on investment.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 29,
+     "question": "Taxes and city services"
+    }
+   ],
+   "e911": {
+    "stance": "Says 911 is likely the first place to cut duplication",
+    "quote": "I definitely think we should explore ways to reduce duplication in services and the first place is to start it likely the 911 system."
+   },
+   "won": true
+  },
+  {
+   "id": "futrell",
+   "name": "Marty Futrell",
+   "ballot_name": "Marty Futrell",
+   "role": "council",
+   "incumbent": false,
+   "votes": 1321,
+   "rank": 9,
+   "occupation": "Self-employed businessman",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Code enforcement",
+     "quote": "The city has ordinances against these eyesores that need to be enforced to make our community more livable and loveable.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 17,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Park funding",
+     "quote": "City and county government should work together, yes, I said together, and find a way to continually fund our park system that is fair for everyone",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 17,
+     "question": "Taxes and city services"
+    }
+   ],
+   "e911": {
+    "stance": "Calls 911 the top priority for consolidation",
+    "quote": "A perfect example of that is our 911 system. This should be our top priority for consolidation."
+   },
+   "won": true
+  },
+  {
+   "id": "cherry",
+   "name": "Linda Cherry",
+   "ballot_name": "Linda Cherry",
+   "role": "council",
+   "incumbent": true,
+   "votes": 1282,
+   "rank": 10,
+   "occupation": null,
+   "responded": [],
+   "statements": [],
+   "e911": null,
+   "won": true
+  },
+  {
+   "id": "cunha",
+   "name": "AJ Cunha",
+   "ballot_name": "Adao \"AJ\" Cunha",
+   "role": "council",
+   "incumbent": false,
+   "votes": 1241,
+   "rank": 11,
+   "occupation": "Retired military",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Sidewalks and crosswalks",
+     "quote": "We need to repair overdue city sidewalks and install light-up crosswalks and stop signs in high-traffic, low-light areas to better protect pedestrians and cyclists.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 13,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "First-year priority",
+     "quote": "During my first year, public safety will be my top priority.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 13,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Sports complex",
+     "quote": "Consideration should be given to construct a multi-sport complex keeping local sports tournaments in Murray.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 13,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Taxes",
+     "quote": "I would only support a new or increased tax or fee as a last resort",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 13,
+     "question": "Taxes and city services"
+    },
+    {
+     "topic": "Downtown",
+     "quote": "I support a funding increase to continue the historic preservation and investment into our city, current businesses, and those looking to open a business in downtown Murray.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 13,
+     "question": "Infrastructure and planning"
+    }
+   ],
+   "e911": {
+    "stance": "Supports a formal public review of 911",
+    "quote": "Regarding local 911 operations, I fully support a formal, public cost-and-service review of current operations, and fees."
+   },
+   "won": true
+  },
+  {
+   "id": "claud",
+   "name": "Ken Claud",
+   "ballot_name": "Ken Claud",
+   "role": "council",
+   "incumbent": false,
+   "votes": 1200,
+   "rank": 12,
+   "occupation": "Calloway County Jailer",
+   "responded": [
+    "chamber",
+    "msn"
+   ],
+   "statements": [
+    {
+     "topic": "Data centers",
+     "quote": "While the City Council has passed an ordinance placing certain restrictions on data centers, we must remain vigilant to ensure they do not negatively impact our community or quality of life.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 11,
+     "question": "Long-term vision and first-year priorities"
+    },
+    {
+     "topic": "Permits and licenses",
+     "quote": "We should look for ways to streamline permitting and licensing processes to make Murray as business friendly as possible.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 11,
+     "question": "Business and economic development"
+    },
+    {
+     "topic": "Taxes",
+     "quote": "We deserve to know the costs, understand the options, and provide input before any new tax or fee is enacted.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 11,
+     "question": "Taxes and city services"
+    },
+    {
+     "topic": "Public safety pay",
+     "quote": "We must provide competitive compensation to retain these dedicated officers and support staff.",
+     "source": "chamber",
+     "kind": "promise",
+     "page": 11,
+     "question": "Workforce and quality of life"
+    }
+   ],
+   "e911": {
+    "stance": "Supports an independent study before any merger decision",
+    "quote": "I would support conducting a comprehensive, independent study to examine the potential benefits, costs, challenges, and drawbacks of such a merger before any final decision is made."
+   },
+   "won": true
+  }
+ ],
+ "not_elected": [],
+ "leaving": [
+  {
+   "name": "Bob Rogers",
+   "role": "Mayor",
+   "note": "Mayor since 2019. Did not file for the 2026 mayor's race."
+  },
+  {
+   "name": "Danny Hudspeth",
+   "role": "Council member",
+   "note": "Leaves the council to become mayor."
+  },
+  {
+   "name": "Johnny Bohannon",
+   "role": "Council member",
+   "note": "Not on the 2026 council ballot."
+  },
+  {
+   "name": "Joe Darnall",
+   "role": "Council member",
+   "note": "Not on the 2026 council ballot."
+  },
+  {
+   "name": "Terry Strieter",
+   "role": "Council member",
+   "note": "Not on the 2026 council ballot."
+  }
+ ],
+ "issue_911": {
+  "question": "Would you support a formal, public cost-and-service review of local 911 operations and fees to determine whether greater coordination, shared services or consolidation would improve service or reduce duplication?",
+  "asked_by": "chamber",
+  "context": "The City of Murray and Calloway County each run a 911 dispatch center."
+ },
+ "record_check": {
+  "status": "not_started",
+  "note": "The new terms begin January 1, 2027. The hub will test each statement against approved City Council minutes, the same way it tests Fiscal Court promises. City minutes are not on the hub yet, so no statement has a record rating."
+ },
+ "sources": {
+  "chamber": {
+   "label": "Murray-Calloway County Chamber of Commerce, 2026 Murray City Council Candidate Survey",
+   "url": "https://www.mymurray.com/assets/pdf/Murray_City_Council_Candidate_Guide_2026/",
+   "said_on": "2026-09-30",
+   "note": "Answers were due September 30, 2026 and are printed as submitted."
+  },
+  "msn": {
+   "label": "The Murray State News, \"Murray and Calloway County candidate questionnaire\"",
+   "url": "https://murraystatenews.org/206901/news/murray-and-calloway-county-candidate-questionnaire/",
+   "said_on": "2026-10-15",
+   "note": "Answer to: What is the biggest issue facing the city of Murray, and how do you plan to address it?"
+  },
+  "wkms": {
+   "label": "WKMS, 2026 General Election Results: Calloway County",
+   "url": "https://www.wkms.org/interactives-tools/2026-11-03/2026-general-election-results-calloway-county",
+   "said_on": "2026-11-03",
+   "note": "Unofficial results as reported by WKMS."
+  },
+  "ledger_mayor": {
+   "label": "Murray Ledger & Times, \"Hudspeth to begin second stint as mayor\"",
+   "url": "https://www.murrayledger.com/news/hudspeth-to-begin-second-stint-as-mayor/article_4d2a1b43-a81d-458e-ad6c-5a9c017eff0f.html",
+   "said_on": "2026-12-15",
+   "note": "Remarks at his swearing-in at City Hall, as reported by the Ledger."
+  },
+  "ledger_filings": {
+   "label": "Murray Ledger & Times, \"Election filings finalized for 2026\"",
+   "url": "https://www.murrayledger.com/news/election-filings-finalized-for-2026/article_7d55b630-975d-4720-8944-ad6a639eb25e.html",
+   "said_on": null,
+   "note": "Candidate list at the January 2026 filing deadline."
+  }
+ }
+}

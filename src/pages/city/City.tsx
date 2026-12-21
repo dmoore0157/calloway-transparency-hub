@@ -59,7 +59,7 @@ export function CityLayout() {
 const cards = [
   { to: '/city/money', title: 'Follow city money', description: 'Audited General Fund results, the current budget library, and what each number means.', icon: Landmark },
   { to: '/city/decisions', title: 'Follow decisions', description: 'Council meeting access, ordinances, and what is still awaiting official minutes.', icon: CalendarDays },
-  { to: '/city/people', title: 'Know who serves', description: 'The mayor and council, clearly dated ahead of the January term change.', icon: Users },
+  { to: '/city/people', title: 'Know who serves', description: 'The new mayor and council, their 2026 vote totals and what each one promised.', icon: Users },
   { to: '/city/roads', title: 'Find city street help', description: 'Check who maintains the road, report a concern and follow its public ticket.', icon: Construction },
   { to: '/city/planning', title: 'See what is planned', description: 'Planning, zoning, and the boards that shape city services.', icon: MapPinned },
 ];
@@ -118,19 +118,6 @@ export function CityDecisions() {
     {actions.length ? <div className="grid cols-2">{actions.map((action) => <div className="card" key={action.id}><span className="eyebrow">{action.outcome}</span><p>{action.summary}</p><Source id={action.source} label="Original action record" /></div>)}</div> : <div className="card"><p>No City vote or action has passed the source review yet. Meeting listings alone do not establish an outcome.</p><Source id="clerk" label="Request the official record" /></div>}
     <Section title="Ordinance status matters" />
     <div className="card"><ol className="city-steps"><li>Proposed or introduced</li><li>Read and considered</li><li>Approved and signed</li><li>Published, then codified</li></ol><p className="small muted">An agenda item or draft is not an adopted law. Recent passed ordinances may appear before the online code is updated. <Source id="code" /></p></div>
-  </>;
-}
-
-export function CityPeople() {
-  const city = useCity();
-  return <>
-    <Meta title="Murray city leaders" description="City of Murray mayor and council roster, with term dates and original city source." />
-    <Context />
-    <div className="city-title-row"><div><h2>Mayor and council</h2><p>The City's sourced roster for the term ending {city.council.termEnds}. Terms and appointments are rechecked before the next roster is published.</p></div><ShareButton title="Murray mayor and council" /></div>
-    <div className="card city-mayor"><span className="eyebrow">Mayor · term ending {city.council.termEnds}</span><h3>{city.council.mayor}</h3><Source id="council" label="Official City Council roster" /></div>
-    <Section title={`Council members · ${city.council.termEnds.slice(0, 4)} roster`} />
-    <div className="grid cols-3">{city.council.members.map((name) => <div className="card city-person" key={name}><Users size={18} aria-hidden="true" /><strong>{name}</strong><span className="small muted">Council member</span></div>)}</div>
-    <p className="city-source-line">Names and terms: <Source id="council" />. This roster is time-sensitive and must be rechecked at the January transition.</p>
   </>;
 }
 

@@ -53,3 +53,24 @@ for (const board of city.boards) {
   sourceExists(board.source, board.id);
 }
 console.log(`City review gate: ${city.facts.length} sourced financial facts, ${city.council.members.length} council members, ${city.boards.length} boards, ${city.sources.length} official sources.`);
+
+// Mayor and council elected November 2026: structure, vote order and sourcing.
+const cc = JSON.parse(fs.readFileSync('data/city/council_2027.json', 'utf8'));
+assert.ok(iso.test(cc.term.starts) && iso.test(cc.term.council_ends) && iso.test(cc.term.mayor_ends));
+assert.equal(cc.council.length, 12, 'twelve council seats');
+assert.equal(new Set(cc.council.map((p) => p.id)).size, 12, 'unique council ids');
+const ranked = [...cc.election.council].sort((a, b) => b.votes - a.votes);
+assert.deepEqual(ranked.filter((c) => c.won).map((c) => c.name).sort(), ranked.slice(0, 12).map((c) => c.name).sort(), 'winners are the top 12 vote-getters');
+assert.deepEqual(cc.council.map((p) => p.ballot_name).sort(), ranked.slice(0, 12).map((c) => c.name).sort(), 'profiles match the winners');
+for (const p of [cc.mayor, ...cc.council]) {
+  assert.ok(/^[a-z]+$/.test(p.id) && p.name && Number.isSafeInteger(p.votes), `${p.id}: basic fields`);
+  for (const st of p.statements) {
+    assert.ok(cc.sources[st.source], `${p.id}: unknown source ${st.source}`);
+    assert.ok(st.topic && (st.quote || st.reported), `${p.id}: statement needs words`);
+    assert.ok(['promise', 'claim'].includes(st.kind), `${p.id}: statement kind`);
+    if (st.source === 'chamber') assert.ok(Number.isInteger(st.page), `${p.id}: chamber page`);
+  }
+  if (p.e911?.quote) assert.ok(p.e911.stance, `${p.id}: 911 stance`);
+}
+for (const s of Object.values(cc.sources)) assert.equal(new URL(s.url).protocol, 'https:');
+console.log(`City council gate: mayor + ${cc.council.length} members, ${[cc.mayor, ...cc.council].reduce((t, p) => t + p.statements.length, 0)} sourced campaign statements.`);

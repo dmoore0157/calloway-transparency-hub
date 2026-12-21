@@ -1,6 +1,6 @@
 name: Refresh Kentucky law
 # Downloads the KRS chapters (scripts/fetch-krs.mjs -> data/krs.json) and KAR regulations (scripts/fetch-kar.mjs ->
-# data/kar.json) on county government, commits any change, and redeploys so the "Ask the records" assistant reads the current text.
+# data/kar.json) on county and city government, commits any change, and redeploys so the "Ask the records" assistant reads the current text.
 on:
   workflow_dispatch:
   schedule:

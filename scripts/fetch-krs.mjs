@@ -1,4 +1,4 @@
-// Downloads the Kentucky Revised Statutes chapters that govern county government and its offices from the
+// Downloads the Kentucky Revised Statutes chapters that govern county and city government and their offices from the
 // Legislative Research Commission site and writes data/krs.json for the "Ask the records" assistant.
 //   node scripts/fetch-krs.mjs [--only 67,68]   (needs network and `pdftotext` from poppler-utils)
 // Runs weekly in .github/workflows/krs.yml. Section text comes from the official PDF of each section.
@@ -10,15 +10,15 @@ import { execFileSync } from 'node:child_process';
 const BASE = 'https://apps.legislature.ky.gov/law/statutes/';
 const OUT = 'data/krs.json';
 
-/** Chapters to load, with the parts of county government each one governs (used as search tags). */
+/** Chapters to load, with the parts of county and city government each one governs (used as search tags). */
 export const CHAPTERS = {
-  '61': ['Open meetings', 'Open records', 'Public officers', 'All county offices'],
+  '61': ['Open meetings', 'Open records', 'Public officers', 'All county offices', 'City Council', 'City boards'],
   '62': ['Oaths and bonds of officers', 'All county offices'],
   '63': ['Removal and vacancies in office', 'All county offices'],
   '64': ['Fees and salaries of county officers', 'County Clerk', 'Sheriff', 'Fiscal Court'],
-  '65': ['Local government general provisions', 'Interlocal agreements', 'Special districts', 'Ethics code', 'Fiscal Court', '911 dispatch'],
+  '65': ['Local government general provisions', 'Interlocal agreements', 'Special districts', 'Ethics code', 'Fiscal Court', 'City Council', '911 dispatch'],
   '65A': ['Special districts', 'Fiscal Court'],
-  '66': ['County bonds and debt', 'Fiscal Court'],
+  '66': ['County bonds and debt', 'City bonds and debt', 'Fiscal Court', 'City Council'],
   '67': ['Fiscal Court', 'Judge-Executive', 'Magistrates', 'County ordinances', 'County administrative code'],
   '68': ['County finance', 'County Treasurer', 'County budget', 'Fiscal Court', 'Judge-Executive'],
   '69': ['County Attorney'],
@@ -26,15 +26,20 @@ export const CHAPTERS = {
   '71': ['Jailer', 'County jail'],
   '72': ['Coroner'],
   '75': ['Fire protection districts', 'Fire departments'],
-  '91A': ['Local taxes', 'Insurance premium tax', 'Transient room tax', 'Fiscal Court'],
-  '100': ['Planning and zoning'],
-  '132': ['Property tax rates', 'Property Valuation Administrator', 'Fiscal Court'],
+  '91A': ['Local taxes', 'Insurance premium tax', 'Transient room tax', 'City budget', 'City audit', 'City finance', 'Fiscal Court', 'City Council'],
+  '82': ['City government', 'Home rule', 'City ordinances', 'City Council'],
+  '83A': ['City government', 'Mayor', 'City Council', 'City ordinances', 'City officers'],
+  '92': ['City finance', 'City taxes', 'Occupational license tax', 'City Council'],
+  '95': ['City police', 'City fire department', 'Police and firefighters'],
+  '96': ['City utilities', 'Gas, water and sewer', 'City Council'],
+  '100': ['Planning and zoning', 'Planning Commission', 'Board of Zoning Adjustments'],
+  '132': ['Property tax rates', 'Property Valuation Administrator', 'Fiscal Court', 'City Council'],
   '133': ['Property tax assessment', 'Board of Assessment Appeals', 'Property Valuation Administrator'],
   '134': ['Tax collection', 'Sheriff', 'Delinquent taxes', 'County Clerk'],
   '147A': ['Area development districts'],
   '178': ['County roads', 'Road department', 'Fiscal Court'],
   '179': ['County roads', 'County road engineer', 'Road department', 'County road aid'],
-  '424': ['Legal notices and advertising', 'Publication requirements'],
+  '424': ['Legal notices and advertising', 'Publication requirements', 'City ordinances'],
   '441': ['County jail', 'Jailer', 'Fiscal Court'],
   '45A': ['Purchasing and bids', 'Local procurement', 'Fiscal Court'],
   '116': ['Voter registration', 'Elections'],

@@ -1,0 +1,6 @@
+{
+  "_about": "Yearly giving report shown on /support. Add one entry per calendar year after it ends: total received (before Stripe fees), Stripe fees, and what the money paid for. Never name givers. Amounts in dollars.",
+  "opened": "2026-12-20",
+  "next_report": "January 2027",
+  "reports": []
+}

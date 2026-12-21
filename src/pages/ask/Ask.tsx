@@ -9,6 +9,7 @@ import { askQuestion, askStatus, shareAnswer, rateAnswer, sharedAnswer, AskError
 import { backendReady } from '../../lib/supabase';
 import { useAsync } from '../../lib/useAsync';
 import { dateLong } from '../../lib/format';
+import { SupportNote } from '../../components/SupportNote';
 
 const SUGGESTIONS = [
   'What did the state auditors find in the most recent audit, and has it happened before?',
@@ -88,6 +89,7 @@ export function AskPage() {
       <div ref={endRef} />
     </div>
     {turns.length > 0 && !busy && <div className="row" style={{ marginTop: 10 }}><button className="btn small" onClick={() => setTurns([])}>Start over</button></div>}
+    {!busy && turns.some((t) => t.answer?.status === 'answered') && <SupportNote title="Answers like this cost money to run">Every question is answered by an AI model the hub pays for, and readers help keep it free for everyone.</SupportNote>}
     <Rules />
   </>);
 }

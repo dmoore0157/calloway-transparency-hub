@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bell, BellOff, Check, Download, Share, Smartphone, WifiOff } from 'lucide-react';
 import { Meta } from '../../components/Meta';
 import { Section } from '../../components/ui';
+import { SupportNote } from '../../components/SupportNote';
 import { recall } from '../../lib/device';
 import {
   TOPICS, type Topic, type AlertStatus, alertSupport, alertStatus, canPromptInstall, onInstallChange, platform, promptInstall,
@@ -40,6 +41,8 @@ export default function GetApp() {
       <p>Installing stores the hub's pages on your phone and nothing else. If you turn on alerts, your browser's maker (Apple, Google, Mozilla or Microsoft) gives the hub a random delivery address for this browser. The hub keeps that address, the topics you choose, the road reports you follow, whether you use a phone and when the address was last used. It does not know your name, email, phone number or location.</p>
       <p style={{ margin: 0 }}>Turning alerts off deletes the address from the hub. Addresses that stop working, or haven't been used for 180 days, are deleted automatically. Alerts state what was posted and link to the record; they are worded the same way for every official. See <Link to="/records/about">how the hub works</Link>.</p>
     </div>
+
+    <SupportNote title="Free to install, free to use">There is no app-store fee and no subscription. Readers cover what alerts and the hub cost to run.</SupportNote>
   </>;
 }
 

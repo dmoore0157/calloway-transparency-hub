@@ -344,6 +344,10 @@ table.data tr:last-child td { border-bottom: none; }
 .support-banner-btn { flex: none; background: var(--amber); color: var(--navy) !important; font-weight: 800; font-size: 13px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
 .support-banner-btn:hover { text-decoration: none; background: #FFC966; }
 .support-banner-x { flex: none; color: var(--ink-muted); }
+.support-note { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; border-left: 4px solid var(--amber); }
+.support-note-icon { color: var(--amber); flex: none; margin-top: 2px; }
+.support-note p { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; }
+.support-note-link { font-weight: 700; font-size: 14px; }
 .jurisdiction-picker { margin: 24px 0; }
 .jurisdiction-picker h2 { margin-bottom: 4px; }
 .bottom-nav a:hover { text-decoration: none; }

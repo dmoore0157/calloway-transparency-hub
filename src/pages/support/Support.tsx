@@ -51,7 +51,7 @@ export default function Support() {
     <div className="card small">
       <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
         <li>Tell a neighbor, or share a page that helped you. Every record page has a share button.</li>
-        <li>Post or hand out the <a href="/print/hub-flyer.pdf" target="_blank" rel="noopener">printable flyer (PDF, letter size)</a>. Its codes open the hub and this page. There's also a <a href="/print/hub-flyer.png" target="_blank" rel="noopener">picture version</a> for social media.</li>
+        <li>Post or hand out the <a href="/print/hub-flyer.pdf" target="_blank" rel="noopener">printable flyer (PDF, letter size)</a>. Its codes open the hub and this page. There's also a <a href="/print/hub-flyer.png" target="_blank" rel="noopener">picture version</a> for social media, and a <a href="/print/brief-flyer.pdf" target="_blank" rel="noopener">version whose code signs people up for the Brief</a>.</li>
         <li>Sign up for <Link to="/brief/newsletter">the Calloway Brief</Link> and forward it.</li>
         <li>Spot an error? <Link to="/feedback">Tell the hub</Link> so it can be checked and corrected.</li>
       </ul>

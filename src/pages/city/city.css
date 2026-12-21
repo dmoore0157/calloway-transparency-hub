@@ -40,3 +40,8 @@ a.card.city-person-link { display: block; } a.card.city-person.city-person-link 
 .city-money-tabs .chip { text-decoration: none; }
 table.data tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
 .lede { max-width: 720px; }
+.city-law { margin-top: 20px; }
+.city-law h2 { font-size: 20px; margin-bottom: 6px; }
+.city-law-topic + .city-law-topic { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
+.city-law ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.city-law li { line-height: 1.45; }

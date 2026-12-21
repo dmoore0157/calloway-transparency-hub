@@ -1,0 +1,661 @@
+{
+ "note": "Plain-English notes for City of Murray money items. Matched by alias, first match wins. Separate from the county glossary.",
+ "terms": [
+  {
+   "badge": "in",
+   "aliases": [
+    "property tax"
+   ],
+   "what": "City tax on real estate and on business personal property inside city limits. The Property Valuation Administrator sets values; the City Council sets the rate each year.",
+   "why": "It is one of the City's largest local taxes. Raising the rate above the compensating rate takes a public hearing first.",
+   "law": [
+    "132.027"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "insurance premium tax",
+    "insurance tax"
+   ],
+   "what": "A city license tax on insurance companies, based on premiums for policies covering people and property in the city. Companies usually pass it to policyholders on their bills.",
+   "why": "Residents pay it through their insurance bills, so it is easy to miss. A rate change can only start on July 1.",
+   "law": [
+    "91A.080"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "occupational license tax",
+    "occupational tax"
+   ],
+   "what": "A tax on wages earned by people who work inside city limits, plus business net profits earned in the city. Employers withhold it from paychecks.",
+   "why": "It is the largest tax in the General Fund. People who work in Murray pay it even if they live elsewhere.",
+   "law": [
+    "67.750"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "occupational business license"
+   ],
+   "what": "The license the City requires to do business in the city. The budget and audit list it separately from the payroll tax.",
+   "why": "It shows how much the City collects from businesses themselves, apart from what workers pay.",
+   "law": [
+    "92.330"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "vehicle tax"
+   ],
+   "what": "City property tax on cars, trucks and boats. The County Clerk collects it when owners renew registration and passes the City's share on.",
+   "why": "It is a city tax collected by a county office, which is why the County Clerk appears in the City budget.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "omitted tangibles"
+   ],
+   "what": "Tax on business personal property that was not reported on time and was added to the tax roll later.",
+   "why": "It is small and changes with how much unreported property is found.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "franchise tax"
+   ],
+   "what": "Fees companies pay to run lines or services through city streets and rights of way, such as cable or telephone.",
+   "why": "It is a steady source that rises and falls with what those companies bill in the city.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "bank shares"
+   ],
+   "what": "A local tax on deposits held in bank offices in the city. Budgets still use the old name, bank shares tax.",
+   "why": "It grows when local bank deposits grow.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "payment in lieu",
+    "payments in lieu"
+   ],
+   "what": "Money a tax-exempt owner pays the City in place of property tax.",
+   "why": "It recovers part of the cost of city services for property that pays no property tax.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "mat funds",
+    "municipal aid"
+   ],
+   "what": "The City's share of state fuel tax money, called municipal aid. It must be spent on city streets. This line moves part of it into the General Fund for street administration.",
+   "why": "It is state money tied to streets, so it cannot pay for unrelated services.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "school tax collection fee"
+   ],
+   "what": "A fee the City receives for collecting school property taxes along with its own tax bills.",
+   "why": "It covers part of the cost of running the City's tax billing.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "penalties & interest",
+    "penalties and interest"
+   ],
+   "what": "Charges added when taxes are paid late.",
+   "why": "It rises and falls with late payments, not with tax rates.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "interest income",
+    "interest"
+   ],
+   "what": "Earnings on city money held in banks and investments until it is spent.",
+   "why": "It rises with interest rates and with how much cash the City holds. State law limits where the money can be invested.",
+   "law": [
+    "66.480"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "tourism commission",
+    "transient room tax"
+   ],
+   "what": "The hotel room tax. The City collects it and passes it to the Murray tourism commission.",
+   "why": "It is money in and money out. The City does not keep it for its own services.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "klefpf"
+   ],
+   "what": "The Kentucky Law Enforcement Foundation Program Fund. The state pays a yearly training incentive to certified police officers, plus the employer retirement cost on that pay. It flows through the City.",
+   "why": "It is state money that matches a set police pay cost, so it shows up as both revenue and spending.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "dofp",
+    "fire educ",
+    "fire retirement incentive"
+   ],
+   "what": "The state's firefighter training incentive. Career firefighters who complete required training get a yearly payment, plus the retirement cost on it. It flows through the City.",
+   "why": "It is state money that matches a set fire pay cost, so it shows up as both revenue and spending.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "school resource officer"
+   ],
+   "what": "Murray Independent Schools' share of the cost of police officers assigned to schools.",
+   "why": "It shows the school district pays part of school safety staffing.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "natural gas department",
+    "water & wastewater department",
+    "sanitation & transfer station"
+   ],
+   "what": "A yearly transfer from a city-owned utility to the General Fund. Each of the three utilities sends $200,000 in the FY2027 budget.",
+   "why": "Utility customers help pay for general city services this way. The Council decides by ordinance how utility profits are used.",
+   "law": [
+    "96.200"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "fema"
+   ],
+   "what": "Federal Emergency Management Agency money that pays back part of the cost of a declared disaster.",
+   "why": "It only appears after a disaster, so it is not a steady source.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "lwcf"
+   ],
+   "what": "A federal Land and Water Conservation Fund grant for parks. The local government pays half of the project cost.",
+   "why": "The City must budget its matching share to receive it.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "eecbg"
+   ],
+   "what": "A federal Energy Efficiency and Conservation Block Grant. The City is using it to switch street lights to LED.",
+   "why": "LED lights cost less to run, which can lower the City's power bills.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "american rescue plan"
+   ],
+   "what": "Federal COVID relief money sent to cities. It had to be committed by the end of 2024 and spent by the end of 2026.",
+   "why": "It was one-time money, so anything it paid for needs another source later.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "opio"
+   ],
+   "what": "Money from national settlements with opioid makers and distributors. The settlements limit it to fighting the opioid epidemic.",
+   "why": "It can only be spent on approved opioid treatment, prevention and recovery uses.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "business loop"
+   ],
+   "what": "State Transportation Cabinet money for a road project the budget calls the Business Loop. It is the largest single receipt line in the FY2027 budget.",
+   "why": "It is project money. It is spent on that project and does not pay for regular services.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "transportation cabinet"
+   ],
+   "what": "Money from the Kentucky Transportation Cabinet for the project named in the line.",
+   "why": "It is project money, spent on that project, not on regular services.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "tap grant"
+   ],
+   "what": "A federal Transportation Alternatives Program grant, run by the state, for sidewalks and similar projects. The local government pays 20%.",
+   "why": "The City must pay its match, which is shown on the project spending side.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "cdbg"
+   ],
+   "what": "A federal Community Development Block Grant, run in Kentucky by the Department for Local Government. Projects must mainly benefit low and moderate income residents.",
+   "why": "It pays for buildings or services the City might not afford alone, with federal rules attached.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "cmrs"
+   ],
+   "what": "A grant from the state 911 Services Board, funded by the 911 fee on cell phones.",
+   "why": "It helps pay for 911 equipment without using local taxes.",
+   "law": [
+    "65.760"
+   ]
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "bja"
+   ],
+   "what": "A U.S. Department of Justice Bureau of Justice Assistance grant. Here it helps buy police body cameras.",
+   "why": "Federal grants like this often require a local match and reports.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "asset fort",
+    "equitable sharing"
+   ],
+   "what": "The police department's share of property seized in joint cases with federal agencies.",
+   "why": "Federal rules limit it to law enforcement uses.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "sale of assets"
+   ],
+   "what": "Money from selling city property such as old vehicles or equipment.",
+   "why": "It is one-time money.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "donation",
+    "contribution"
+   ],
+   "what": "Gifts from people or groups for a city purpose, often parks.",
+   "why": "Donations are usually tied to a project and are one-time money.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "grant funds received",
+    "intergovernmental"
+   ],
+   "what": "Money from state and federal governments, mostly for specific projects.",
+   "why": "Grants rise and fall with projects, which makes total revenue swing year to year.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "grant",
+    "state funds"
+   ],
+   "what": "Grant or state money for the project named in the line.",
+   "why": "Grants are usually one-time and tied to one purpose. A grant in the budget is expected, not yet received.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "fines and fees",
+    "citation",
+    "parking violation"
+   ],
+   "what": "Fines and fees for things like citations and parking.",
+   "why": "These are small parts of the General Fund.",
+   "law": []
+  },
+  {
+   "badge": "in",
+   "aliases": [
+    "license and permits",
+    "building permit",
+    "fire inspection"
+   ],
+   "what": "Fees for permits and inspections, such as building permits and fire inspections.",
+   "why": "They help cover the cost of reviewing building work and inspecting for safety.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "local allocation",
+    "murray - calloway park",
+    "murray-calloway park",
+    "transit authority",
+    "main street",
+    "airport",
+    "animal shelter",
+    "playhouse",
+    "economic development",
+    "hope calloway",
+    "youth center",
+    "needline",
+    "senior citizens",
+    "art guild",
+    "human rights",
+    "watch program",
+    "beautification",
+    "tree board",
+    "edc incentive",
+    "special appropriation",
+    "reappropriation"
+   ],
+   "what": "Money the City gives to a local organization or another public body, or a set transfer to another city fund.",
+   "why": "These are choices the Council makes in the budget each year.",
+   "law": [
+    "91A.030"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "transfer to cemetery",
+    "transfer to e911"
+   ],
+   "what": "A set transfer from the General Fund to another city fund that cannot cover its own costs.",
+   "why": "It shows the General Fund supports these services.",
+   "law": [
+    "65.760"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "city hall annual lease"
+   ],
+   "what": "A yearly lease payment for City Hall, budgeted with local allocations.",
+   "why": "It is a fixed cost the City pays each year.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "special fund",
+    "special funded projects",
+    "street repairs",
+    "firehydrant",
+    "kia cleaner water",
+    "weaks center",
+    "welcome center",
+    "park fund",
+    "resurface"
+   ],
+   "what": "One-time projects, usually paid with grants plus the City's local match.",
+   "why": "These lines make spending jump in some years and fall in others.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "administration",
+    "general government"
+   ],
+   "what": "Citywide management and City Hall offices, such as the mayor, city clerk and finance.",
+   "why": "It pays for running the City as a whole, not one service.",
+   "law": [
+    "83A.130",
+    "83A.085"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "planning"
+   ],
+   "what": "City planning and zoning staff, building inspection and code enforcement. Staff support the Planning Commission and Board of Zoning Adjustments.",
+   "why": "Zoning decisions shape what can be built and where.",
+   "law": [
+    "100.133",
+    "100.217"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "fire"
+   ],
+   "what": "The Murray Fire Department: firefighters, fire stations, trucks and equipment.",
+   "why": "Fire protection is one of the City's largest costs.",
+   "law": [
+    "95.440"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "police"
+   ],
+   "what": "The Murray Police Department: officers, dispatch support, vehicles and equipment.",
+   "why": "Police is one of the City's largest costs.",
+   "law": [
+    "95.019",
+    "95.440"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "street"
+   ],
+   "what": "The City street department: paving, repairs, signs, sidewalks and street maintenance.",
+   "why": "Roads inside city limits may be city, county or state roads. This pays for the city ones.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "information technology"
+   ],
+   "what": "Computers, software and networks for city departments.",
+   "why": "It supports every department.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "engineering"
+   ],
+   "what": "City engineering staff who design and oversee public works projects.",
+   "why": "It supports street, utility and building projects.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "personnel"
+   ],
+   "what": "Salaries, wages and benefits such as health insurance and retirement.",
+   "why": "People are the largest cost in most city departments.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "operating"
+   ],
+   "what": "Day-to-day costs such as fuel, utilities, supplies, repairs and contracts.",
+   "why": "These costs come back every year.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "capital"
+   ],
+   "what": "Purchases of lasting things such as vehicles, equipment and buildings.",
+   "why": "Capital costs swing from year to year as big items are bought.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "debt service: principal",
+    "debt service: interest",
+    "debt service"
+   ],
+   "what": "Payments on loans: principal pays down what is owed, interest is the cost of borrowing.",
+   "why": "Once a loan is signed, the City must budget these payments every year.",
+   "law": [
+    "66.111"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "change in reserves",
+    "reserves",
+    "fund balance",
+    "ending balance"
+   ],
+   "what": "Savings the General Fund carries from year to year. A negative change means the plan uses savings.",
+   "why": "Savings cover emergencies and cash needs between tax collections.",
+   "law": []
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "general fund"
+   ],
+   "what": "The City's main operating fund. It pays for police, fire, streets and administration from taxes, fees and transfers.",
+   "why": "It is the fund most people mean when they talk about the city budget.",
+   "law": [
+    "91A.030"
+   ]
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "non-major funds"
+   ],
+   "what": "Smaller funds, including municipal aid (MAT), LGEA, cemetery, E911, ABC and court awards. Each has its own limits on use.",
+   "why": "Money in these funds is mostly tied to one purpose.",
+   "law": []
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "natural gas"
+   ],
+   "what": "The City-owned natural gas utility, paid for by gas customers.",
+   "why": "Its rates and spending are separate from taxes.",
+   "law": [
+    "96.200"
+   ]
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "water and wastewater"
+   ],
+   "what": "The City-owned water and sewer utility, paid for by customers. Most City debt is low-interest state loans for this system.",
+   "why": "Its rates and spending are separate from taxes.",
+   "law": [
+    "96.350",
+    "96.932"
+   ]
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "sanitation"
+   ],
+   "what": "City garbage collection and the transfer station, paid for by customer fees.",
+   "why": "Its fees and spending are separate from taxes.",
+   "law": []
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "central garage"
+   ],
+   "what": "The shop that maintains city vehicles. It bills other departments for its work.",
+   "why": "Its costs show up again inside the departments it serves.",
+   "law": []
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "storm water"
+   ],
+   "what": "Drainage and storm water work, paid for by a separate storm water charge.",
+   "why": "It keeps drainage costs separate from the General Fund.",
+   "law": []
+  },
+  {
+   "badge": "fund",
+   "aliases": [
+    "utility capital projects"
+   ],
+   "what": "Capital spending moved out of the utility funds into a separate projects fund. It shows up as both a source and a use.",
+   "why": "It is an accounting step, so it should not be added twice.",
+   "law": []
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "kia"
+   ],
+   "what": "A loan from the Kentucky Infrastructure Authority, the state's low-interest lender for water and sewer systems. Utility customers repay it.",
+   "why": "These loans make up most of what the City owes.",
+   "law": [
+    "66.041"
+   ]
+  },
+  {
+   "badge": "cat",
+   "aliases": [
+    "fire station",
+    "convention center"
+   ],
+   "what": "A bank note the City signed for a building project. It is repaid from city revenue.",
+   "why": "The City must budget each year's payment until it is paid off.",
+   "law": [
+    "66.041",
+    "66.111"
+   ]
+  }
+ ]
+}

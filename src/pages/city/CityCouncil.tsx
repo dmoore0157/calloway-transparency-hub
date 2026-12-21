@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Quote, Users } from 'lucide-react';
 import { Meta } from '../../components/Meta';
 import { Section, Stat, Ext, ShareButton, Crumb } from '../../components/ui';
+import { CityLaw } from './cityLaw';
 import { BriefSignup } from '../../components/BriefSignup';
 import council from '../../../data/city/council_2027.json';
 
@@ -84,6 +85,7 @@ export function CityPeople() {
 
     <div className="card accent city-callout"><h3>How promises get checked</h3><p>{council.record_check.note}</p><p className="small">Spot an error or a missing statement? <Link to="/records/corrections">Send a correction</Link>.</p></div>
     <BriefSignup title="Follow the new council every week" compact />
+    <CityLaw topics={['people']} title="The rules for who serves" />
   </>;
 }
 

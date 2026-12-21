@@ -29,6 +29,7 @@ const issues = read('data/issues.json').issues;
 const city = read('data/city/murray.json');
 const cityCouncil = read('data/city/council_2027.json');
 const cityMoney = read('data/city/money.json');
+const cityLaw = read('data/city/law.json');
 
 const byId = Object.fromEntries(members.map((m) => [m.id, m]));
 const name = (id) => (id ? byId[id]?.full_name ?? id : 'not named');
@@ -232,6 +233,8 @@ for (const o of officials.offices) add({ id: `office:${o.id}`, type: 'office', d
     const dt = cm.debt;
     add({ id: 'city:debt:fy2025', type: 'city_budget', date: dt.as_of, title: 'City of Murray debt at June 30, 2025', text: `City of Murray (not county) debt at June 30, 2025, from the City's FY2025 audit. City government (governmental activities) notes: ${dt.governmental.map((l) => `${l.name} ${usd(l.balance)} (${l.terms})`).join('; ')}; total ${usd(dt.totals.governmental)}. Water and sewer loans (business-type, repaid from utility revenue): ${dt.business.map((l) => `${l.name} ${usd(l.balance)} (${l.terms})`).join('; ')}; total ${usd(dt.totals.business)}. Principal due by fiscal year: ${dt.schedule.map((r) => `${r.years}: city ${usd(r.gov_principal)}, water and sewer ${usd(r.bus_principal)}`).join('; ')}. Interest still to pay: ${usd(dt.totals.gov_interest)} city and ${usd(dt.totals.bus_interest)} water and sewer. Net pension liability (CERS): ${usd(dt.pension.cers_nonhazardous)} nonhazardous, ${usd(dt.pension.cers_hazardous)} hazardous, ${usd(dt.pension.convention_center)} convention center. Conduit bonds the City issued for others, not City debts: ${dt.conduit.items.map((c) => `${c.name} ${usd(c.amount)}`).join('; ')}.`, url: '/city/money/debt', source_url: pg(dt.source, 48), source_label: `${ms[dt.source].label}, pages 48 to 50 (City of Murray)`, tags: [...cityTag, 'debt', 'loans', 'KIA', 'fire station', 'pension', 'bonds'] });
   }
+  // State law that governs City of Murray bodies (plain-English summaries; the statute text controls).
+  for (const [key, t] of Object.entries(cityLaw.topics)) add({ id: `city:law:${key}`, type: 'law', date: null, title: `City of Murray: Kentucky law on ${t.title.toLowerCase()}`, text: `Kentucky statutes that govern the City of Murray (not county): ${t.title}. ${t.intro} ${t.sections.map((x) => `KRS ${x.cite} (${x.title}): ${x.why}`).join(' ')} These are plain-English summaries; the statute text controls, and city ordinances can add rules.`, url: key === 'planning' ? '/city/planning' : key === 'people' ? '/city/people' : key === 'council' || key === 'meetings' ? '/city/decisions' : key === 'debt' ? '/city/money/debt' : key === 'budget' || key === 'taxes' ? '/city/money' : '/city/money/where-it-goes', source_url: t.sections[0].url, source_label: `Kentucky Revised Statutes (${t.sections.map((x) => `KRS ${x.cite}`).join(', ')})`, tags: [...cityTag, 'KRS', 'law', 'statute', key, ...t.sections.map((x) => `KRS ${x.cite}`)] });
   // The mayor and council elected November 3, 2026 (terms start January 1, 2027) and their campaign statements.
   {
     const cc = cityCouncil, cs = cc.sources, all = [cc.mayor, ...cc.council];

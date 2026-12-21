@@ -1,0 +1,323 @@
+{
+ "source": "Kentucky Revised Statutes, from the hub's copy fetched 2026-12-21 (data/krs.json).",
+ "topics": {
+  "council": {
+   "title": "City Council and Mayor",
+   "intro": "Murray uses the mayor-council plan. These sections set who holds which power and how an ordinance becomes law.",
+   "sections": [
+    {
+     "cite": "83A.130",
+     "title": "Mayor-council plan -- Powers and duties of mayor and council.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25182",
+     "why": "The Mayor runs the executive side of city government and presides at council meetings. The Mayor votes only to break a tie and can veto an ordinance within 10 days. The Council can override a veto."
+    },
+    {
+     "cite": "83A.030",
+     "title": "Composition and size of city legislative bodies for mayor-council, commission, and city manager plans -- Ordinance requirements.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53989",
+     "why": "Sets the size of a mayor-council city legislative body: at least 6 and no more than 12 members."
+    },
+    {
+     "cite": "83A.060",
+     "title": "Enactment of ordinances.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50324",
+     "why": "An ordinance covers one subject and is read on two separate days before passage, unless two-thirds of the Council votes to treat it as an emergency. A majority of the Council is a quorum. Each member's vote on an ordinance must be entered in the official record."
+    },
+    {
+     "cite": "82.082",
+     "title": "Power for public purpose only and not in conflict with Constitution or statutes.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48682",
+     "why": "Home rule. A city may do anything for a public purpose unless the state constitution or a statute forbids it or the state already covers the subject."
+    },
+    {
+     "cite": "83A.080",
+     "title": "Nonelective city offices and officers -- Appointment -- Removal -- Statement of reason for removal -- Prohibition against creating or altering elected office.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25174",
+     "why": "Appointed offices such as city clerk, police chief and fire chief are created by ordinance. The Mayor appoints them with the Council's approval."
+    },
+    {
+     "cite": "83A.085",
+     "title": "Office of city clerk required, except in city of first class -- Duties -- Combination with other nonelected city office -- Information on city and officials to Department for Local Government.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47650",
+     "why": "The City Clerk keeps the City's permanent records and is the official custodian for open records requests."
+    },
+    {
+     "cite": "424.130",
+     "title": "Times and periods of publication -- Posting of delinquent tax lists.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48657",
+     "why": "Sets when ordinances and other legal notices must be published in the newspaper."
+    }
+   ]
+  },
+  "meetings": {
+   "title": "Open meetings and open records",
+   "intro": "The same open government law covers the City Council, the County and every city board.",
+   "sections": [
+    {
+     "cite": "61.810",
+     "title": "Exceptions to open meetings.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=52570",
+     "why": "Every meeting of a quorum where public business is discussed is open to the public. The law lists the few topics that can be discussed in closed session."
+    },
+    {
+     "cite": "61.815",
+     "title": "Requirements for conducting closed sessions.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23045",
+     "why": "Before a closed session, the body must say in open session what it will discuss and which exception allows it. No final action can be taken in closed session."
+    },
+    {
+     "cite": "61.820",
+     "title": "Schedule of regular meetings to be made available.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=42576",
+     "why": "Regular meetings follow a public schedule set by ordinance or similar action."
+    },
+    {
+     "cite": "61.823",
+     "title": "Special meetings -- Emergency meetings.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23047",
+     "why": "Special meetings need written notice with an agenda at least 24 hours ahead. Only agenda items can be discussed."
+    },
+    {
+     "cite": "61.835",
+     "title": "Minutes to be recorded -- Open to public.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23051",
+     "why": "Minutes must record every vote and action. They must be open to the public no later than right after the next meeting."
+    },
+    {
+     "cite": "61.846",
+     "title": "Enforcement by administrative procedure -- Appeal.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23054",
+     "why": "How to complain if you think a meeting broke the law: a written complaint to the presiding officer, then an appeal to the Attorney General."
+    },
+    {
+     "cite": "61.872",
+     "title": "Right of Kentucky residents to inspect public records -- Written application -- Limitation.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=51391",
+     "why": "Any Kentucky resident may inspect public records. The custodian may ask for a written request."
+    }
+   ]
+  },
+  "people": {
+   "title": "Who can serve and how they are paid",
+   "intro": "State law sets the terms, qualifications and pay rules for the Mayor and Council.",
+   "sections": [
+    {
+     "cite": "83A.040",
+     "title": "Election of mayors and legislative bodies -- Qualifications -- Vacancies -- Removal of elected officers.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058",
+     "why": "The Mayor serves 4 years and must be at least 21 and a city resident for at least 1 year. Council members serve 2 years and must be at least 18 and a city resident for at least 1 year. Covers how vacancies are filled."
+    },
+    {
+     "cite": "83A.070",
+     "title": "Compensation of elected officers, appointed officials, and employees.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25172",
+     "why": "The Council sets elected officials' pay by ordinance before the election. Pay cannot change during a term."
+    },
+    {
+     "cite": "83A.165",
+     "title": "Election to fill unexpired term of city office.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49480",
+     "why": "How an unexpired term is filled at an election."
+    },
+    {
+     "cite": "83A.175",
+     "title": "Filling vacancy in city office or in candidacy for city office.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57012",
+     "why": "How a city election runs when there are not enough candidates, or when a city has no primary."
+    },
+    {
+     "cite": "65.003",
+     "title": "Codes of ethics for city, county, charter county, urban-county government, and consolidated local government officials and employees -- Codes of ethics for boards, officers, and employees of special purpose governmental entities -- Interlocal agreements -- Delegation of council's subpoena power to investigate code of ethics violations -- Group responsible for enforcement in consolidated local government -- Procurement of attorney services.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57990",
+     "why": "Every city must adopt a code of ethics that covers its elected officials, appointed officials and employees."
+    }
+   ]
+  },
+  "budget": {
+   "title": "Budget and audit",
+   "intro": "These rules apply to the City's budget and audits every year.",
+   "sections": [
+    {
+     "cite": "91A.030",
+     "title": "Annual budget.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25561",
+     "why": "The City adopts its budget by ordinance each year. The Mayor proposes it with a budget message at least 30 days before July 1. Spending cannot be budgeted above expected revenue and available money. The Council can amend it during the year."
+    },
+    {
+     "cite": "91A.040",
+     "title": "Annual and biennial city audits -- Exemption -- Agreed-upon procedures engagement -- Financial statement -- Publication -- Contents -- Enforcement action -- Penalties -- Extension -- Withholding of state funds for noncompliance -- Audit expenses to be billed to audited city.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57562",
+     "why": "An independent CPA audits the City every year. The audit is due by March 1 after the year ends and goes to the state Department for Local Government."
+    }
+   ]
+  },
+  "taxes": {
+   "title": "Taxes",
+   "intro": "What state law says about the taxes in the City budget.",
+   "sections": [
+    {
+     "cite": "92.281",
+     "title": "Levy of all taxes authorized by Constitution Section 181 -- Exceptions -- License fees -- Occupational tax.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48683",
+     "why": "Cities may levy the taxes the Kentucky Constitution allows."
+    },
+    {
+     "cite": "92.330",
+     "title": "Purpose of tax levied or imposed by city of home rule class to be specified -- Funds not to be diverted.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43685",
+     "why": "Each city tax or license fee is set by ordinance. The ordinance must say what the money is for, and the money cannot be spent on anything else."
+    },
+    {
+     "cite": "132.027",
+     "title": "City and urban-county government tax rate limitation -- Levy exceeding compensating tax rate subject to recall vote or reconsideration.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=28207",
+     "why": "A property tax rate that would bring in more than the compensating rate needs a public hearing with newspaper notice first. If the rate brings in more than 4% above that, not counting new property, voters can petition for a recall vote."
+    },
+    {
+     "cite": "91A.080",
+     "title": "License tax on insurance companies.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43399",
+     "why": "The insurance premium tax. A city files its rate with the state Department of Insurance, and a change takes effect only on July 1."
+    },
+    {
+     "cite": "67.750",
+     "title": "Definitions for KRS 67.750 to 67.790.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48677",
+     "why": "Definitions for the occupational license tax law, KRS 67.750 to 67.790, which covers payroll and net profits taxes in cities and counties."
+    }
+   ]
+  },
+  "debt": {
+   "title": "Debt and investments",
+   "intro": "Limits on what the City can borrow and how it invests idle money.",
+   "sections": [
+    {
+     "cite": "66.041",
+     "title": "Maximum percentages of net indebtedness.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23570",
+     "why": "Caps a city's net debt as a share of taxable property value: 10% for cities of 15,000 people or more, lower for smaller cities."
+    },
+    {
+     "cite": "66.111",
+     "title": "Tax levy and budget appropriation to pay bond debt charges.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23585",
+     "why": "After bonds are issued, the City must budget enough each year to pay them."
+    },
+    {
+     "cite": "66.480",
+     "title": "Investment of public funds -- Limitations -- Written investment policy -- Duties of state local debt officer -- Investment pool -- Rating agency.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53011",
+     "why": "Lists where a city may invest public money and requires a written investment policy."
+    }
+   ]
+  },
+  "utilities": {
+   "title": "City utilities",
+   "intro": "Murray runs its own natural gas, water and wastewater, and sanitation services.",
+   "sections": [
+    {
+     "cite": "96.350",
+     "title": "City of home rule class may acquire and operate waterworks -- Sewerage system may be joined.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43751",
+     "why": "A home rule city may own and operate waterworks and join a sewer system with it."
+    },
+    {
+     "cite": "96.200",
+     "title": "Use of profits from city-owned public utility.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48688",
+     "why": "The Council decides by ordinance how utility profits may be used. Without such an ordinance, surplus earnings go to the city treasury for general government."
+    },
+    {
+     "cite": "96.539",
+     "title": "Development of rules to govern extension of water and sewer service by city.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26250",
+     "why": "A city water or sewer utility must have written rules for extending service to new customers."
+    },
+    {
+     "cite": "96.932",
+     "title": "Enforcement of sewer charge collections by discontinuing water service.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26315",
+     "why": "A city may cut off water service when sewer bills go unpaid."
+    }
+   ]
+  },
+  "safety": {
+   "title": "Police, fire and 911",
+   "intro": "Rules for city police and fire departments and for 911 service.",
+   "sections": [
+    {
+     "cite": "95.019",
+     "title": "Chief of police and police force in urban-county governments and cities to have common law and statutory powers of constables and sheriffs.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43691",
+     "why": "City police have the same powers as sheriffs and constables."
+    },
+    {
+     "cite": "95.440",
+     "title": "Police and fire department members in city of home rule class or urban-county government -- Qualifications -- Examination -- Tenure -- Reinstatement.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54976",
+     "why": "Sets qualifications and testing for city police officers and firefighters."
+    },
+    {
+     "cite": "95.470",
+     "title": "Prohibition of political activity for police and fire departments in cities of home rule class and urban-county governments.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43699",
+     "why": "Limits political activity by members of city police and fire departments."
+    },
+    {
+     "cite": "65.760",
+     "title": "Establishment of 911 emergency telephone service by local government -- Sources and disposition of revenues -- Funding.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45284",
+     "why": "How a local government sets up and pays for 911 service, alone or jointly with others."
+    }
+   ]
+  },
+  "planning": {
+   "title": "Planning and zoning",
+   "intro": "KRS Chapter 100 governs the Planning Commission and the Board of Zoning Adjustments.",
+   "sections": [
+    {
+     "cite": "100.133",
+     "title": "Planning commission -- Members, appointment -- Qualifications.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26689",
+     "why": "A planning commission has 5 to 20 members, and at least two-thirds must be citizen members."
+    },
+    {
+     "cite": "100.167",
+     "title": "Minutes and bylaws.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26702",
+     "why": "The commission keeps minutes with the vote count on every question and notes who was absent or did not vote."
+    },
+    {
+     "cite": "100.211",
+     "title": "Procedure for amending zoning map and text of regulation -- Notice -- Hearing -- Time limit for final action.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=42977",
+     "why": "How a zoning map change is proposed, noticed, heard and decided."
+    },
+    {
+     "cite": "100.217",
+     "title": "Board of adjustment -- Membership -- Appointment -- Terms -- Vacancies -- Oath -- Compensation -- Removal -- Officers -- Effect of compact -- Membership upon establishment of consolidated local government.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47963",
+     "why": "Sets up the Board of Adjustments: who serves, terms and removal."
+    },
+    {
+     "cite": "100.237",
+     "title": "Conditional use permits.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43780",
+     "why": "The Board of Adjustments decides conditional use permits and can attach conditions."
+    },
+    {
+     "cite": "100.241",
+     "title": "Variances.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26743",
+     "why": "The Board of Adjustments decides variances and can attach conditions."
+    },
+    {
+     "cite": "100.347",
+     "title": "Appeal from board of adjustment, planning commission, or legislative body action -- Final action defined.",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56263",
+     "why": "Anyone harmed by a final zoning decision can appeal to Circuit Court within 30 days."
+    }
+   ]
+  }
+ }
+}

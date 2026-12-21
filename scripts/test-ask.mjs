@@ -240,7 +240,9 @@ const resp = (...blocks) => ({ content: blocks, stop_reason: 'tool_use', usage: 
   const recs = corpus.records.filter((x) => x.id.startsWith('city:'));
   // Campaign statements and election results come from the outlets that published them; everything else must cite the city.
   const campaign = (x) => /^city:(council-2027|election-2026|911-positions|person:)/.test(x.id);
-  t('city: every city record links to /city and an official source', recs.length > 20 && recs.every((x) => x.url.startsWith('/city') && (x.source_url === null || /murrayky\.gov/.test(x.source_url) || (campaign(x) && /^https:\/\/(www\.mymurray\.com|murraystatenews\.org|www\.wkms\.org|www\.murrayledger\.com)\//.test(x.source_url)))), String(recs.filter((x) => !x.url.startsWith('/city') || !(x.source_url === null || /murrayky\.gov/.test(x.source_url) || campaign(x))).map((x) => x.id)));
+  // State law summaries cite the legislature's official copy.
+  const stateLaw = (x) => /^city:law:/.test(x.id) && /^https:\/\/apps\.legislature\.ky\.gov\//.test(x.source_url);
+  t('city: every city record links to /city and an official source', recs.length > 20 && recs.every((x) => x.url.startsWith('/city') && (x.source_url === null || /murrayky\.gov/.test(x.source_url) || stateLaw(x) || (campaign(x) && /^https:\/\/(www\.mymurray\.com|murraystatenews\.org|www\.wkms\.org|www\.murrayledger\.com)\//.test(x.source_url)))), String(recs.filter((x) => !x.url.startsWith('/city') || !(x.source_url === null || /murrayky\.gov/.test(x.source_url) || campaign(x))).map((x) => x.id)));
   t('city: new council profiles carry their campaign statements', ['hudspeth', 'avery', 'bell', 'bolin', 'cherry', 'claud', 'cunha', 'futrell', 'higginson', 'hornbuckle', 'mccuiston', 'ross', 'rouse'].every((id) => recs.some((x) => x.id === `city:person:${id}` && x.url === `/city/people/${id}`)) && /Danny Hudspeth/.test(recs.find((x) => x.id === 'city:council-2027').text));
   {
     const r3 = await runTool('search_records', { query: 'Murray city budget 2027 police department', types: ['city_budget'], member: null, limit: 8 }, ctx);
@@ -251,6 +253,10 @@ const resp = (...blocks) => ({ content: blocks, stop_reason: 'tool_use', usage: 
     t('city money: debt record carries the audited totals', Boolean(dt) && /\$3,386,824/.test(dt.text) && /\$50,315,794/.test(dt.text));
     const b = recs.find((x) => x.id === 'city:budget:fy2027');
     t('city money: budget record says it is a plan and names the document', Boolean(b) && /FY27 Final Budget Distribution Copy/.test(b.text) && /\$57,636,267/.test(b.text) && /no council minutes online/.test(b.text));
+    const r4 = await runTool('search_records', { query: 'Murray city council ordinance two readings mayor veto', types: ['law'], member: null, limit: 8 }, ctx);
+    t('city law: council and ordinance rules are searchable', /city:law:council/.test(r4.text), r4.text.slice(0, 300));
+    const lw = recs.find((x) => x.id === 'city:law:budget');
+    t('city law: budget record cites KRS 91A.030 and 91A.040', Boolean(lw) && /KRS 91A\.030/.test(lw.text) && /KRS 91A\.040/.test(lw.text) && /City of Murray \(not county\)/.test(lw.text));
   }
   t('city: no city record tied to a Fiscal Court member', recs.every((x) => x.members.length === 0));
   const fund = corpus.records.find((x) => x.id === 'city:general-fund:fy2025').text;

@@ -2,13 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { X } from 'lucide-react';
 import { findTerm, type Term } from '../lib/data';
 
-export type ExplainDetail = { title: string; def?: Term; amounts?: { label: string; value: string }[]; source?: string; extra?: ReactNode };
+export type ExplainDetail = { title: string; def?: Term; amounts?: { label: string; value: string }[]; source?: string; extra?: ReactNode; /** false = never fall back to the county glossary */ lookup?: boolean };
 const Ctx = createContext<(d: ExplainDetail) => void>(() => {});
 export const useExplain = () => useContext(Ctx);
 
 export function ExplainProvider({ children }: { children: ReactNode }) {
   const [detail, setDetail] = useState<ExplainDetail | null>(null);
-  const open = useCallback((d: ExplainDetail) => setDetail({ ...d, def: d.def ?? findTerm(d.title) }), []);
+  const open = useCallback((d: ExplainDetail) => setDetail({ ...d, def: d.def ?? (d.lookup === false ? undefined : findTerm(d.title)) }), []);
   useEffect(() => {
     if (!detail) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDetail(null); };
@@ -46,7 +46,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function ExplainButton({ title, def, amounts, source, label }: ExplainDetail & { label?: string }) {
+export function ExplainButton({ title, def, amounts, source, extra, lookup, label }: ExplainDetail & { label?: string }) {
   const open = useExplain();
-  return <button type="button" className="explain-btn" aria-label={label ?? `What is ${title}?`} onClick={(e) => { e.stopPropagation(); open({ title, def, amounts, source }); }}>i</button>;
+  return <button type="button" className="explain-btn" aria-label={label ?? `What is ${title}?`} onClick={(e) => { e.stopPropagation(); open({ title, def, amounts, source, extra, lookup }); }}>i</button>;
 }

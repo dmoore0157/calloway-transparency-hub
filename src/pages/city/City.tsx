@@ -5,6 +5,7 @@ import { Meta } from '../../components/Meta';
 import { Hero, Section, Stat, Ext, ShareButton } from '../../components/ui';
 import previewCity from '../../../data/city/murray.json';
 import { backendReady, supabase } from '../../lib/supabase';
+import { CityLaw } from './cityLaw';
 import './city.css';
 
 type CityData = Omit<typeof previewCity, 'actions'> & { actions: { id: string; summary: string; outcome: string; source: string }[] };
@@ -100,6 +101,7 @@ export function CityDecisions() {
     {actions.length ? <div className="grid cols-2">{actions.map((action) => <div className="card" key={action.id}><span className="eyebrow">{action.outcome}</span><p>{action.summary}</p><Source id={action.source} label="Original action record" /></div>)}</div> : <div className="card"><p>No City vote or action has passed the source review yet. Meeting listings alone do not establish an outcome.</p><Source id="clerk" label="Request the official record" /></div>}
     <Section title="Ordinance status matters" />
     <div className="card"><ol className="city-steps"><li>Proposed or introduced</li><li>Read and considered</li><li>Approved and signed</li><li>Published, then codified</li></ol><p className="small muted">An agenda item or draft is not an adopted law. Recent passed ordinances may appear before the online code is updated. <Source id="code" /></p></div>
+    <CityLaw topics={['council', 'meetings']} title="The rules for the Council and its meetings" />
   </>;
 }
 
@@ -115,6 +117,7 @@ export function CityPlanning() {
     <div className="grid cols-2">{boards.map((board) => <div className="card city-board" key={board.id}><span className="eyebrow">Board or commission</span><h3>{board.name}</h3><p>{board.focus}</p><Source id={board.source} label="Official board information" /></div>)}</div>
     {boards.length === 0 && <div className="card">No matching board. <Source id="boards" label="Browse the full city directory" />.</div>}
     <div className="card accent city-callout"><h3>Planning a project?</h3><p>Read the current zoning guidance and check the Planning Commission before relying on a summary here. A proposal or public hearing does not establish final approval.</p><Source id="zoning" label="City zoning resources" /> · <Source id="planning" label="Planning Commission" /></div>
+    <CityLaw topics={['planning']} title="The rules for planning and zoning" />
   </>;
 }
 

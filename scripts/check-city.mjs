@@ -102,3 +102,27 @@ assert.equal(sum(dt.schedule, 'gov_principal') + sum(dt.schedule, 'bus_principal
 for (const s of Object.values(cm.sources)) assert.ok(new URL(s.url).hostname === 'www.murrayky.gov', 'city money sources are City documents');
 for (const st of cm.budget.statements) assert.ok(st.text && Number.isInteger(st.page));
 console.log(`City money gate: ${cm.budget.receipts.length} receipt lines, ${cm.budget.departments.length} departments, ${cm.audited.length} audits, ${dt.governmental.length + dt.business.length} loans, all totals reconcile.`);
+
+// City law and explainers: every cited statute exists in data/krs.json, is in force, and the title matches.
+const cityLaw = JSON.parse(fs.readFileSync('data/city/law.json', 'utf8'));
+const cityGloss = JSON.parse(fs.readFileSync('data/city/glossary.json', 'utf8'));
+const krsAll = new Map(JSON.parse(fs.readFileSync('data/krs.json', 'utf8')).sections.map((x) => [x.cite, x]));
+const lawCites = new Set();
+for (const [key, t] of Object.entries(cityLaw.topics)) {
+  assert.ok(t.title && t.intro && t.sections.length, `law topic ${key}`);
+  for (const sec of t.sections) {
+    const k = krsAll.get(sec.cite);
+    assert.ok(k, `KRS ${sec.cite} missing from data/krs.json`);
+    assert.equal(k.status, 'in_force', `KRS ${sec.cite} not in force`);
+    assert.equal(sec.title, k.title, `KRS ${sec.cite} title drifted`);
+    assert.equal(sec.url, k.url, `KRS ${sec.cite} url drifted`);
+    assert.ok(sec.why && !/—/.test(sec.why), `KRS ${sec.cite} needs a plain summary without em-dashes`);
+    lawCites.add(sec.cite);
+  }
+}
+for (const t of cityGloss.terms) {
+  assert.ok(['in', 'cat', 'fund'].includes(t.badge) && t.aliases.length && t.what && t.why, `city term ${t.aliases[0]}`);
+  assert.ok(!/—/.test(t.what + t.why), `city term ${t.aliases[0]} has an em-dash`);
+  for (const c of t.law) assert.ok(lawCites.has(c), `city term ${t.aliases[0]} cites KRS ${c}, which is not in data/city/law.json`);
+}
+console.log(`City law gate: ${lawCites.size} statutes in ${Object.keys(cityLaw.topics).length} topics match data/krs.json; ${cityGloss.terms.length} city explainer notes.`);

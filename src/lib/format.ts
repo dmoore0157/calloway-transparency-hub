@@ -1,7 +1,7 @@
 export const usd = (n: number, opts: { compact?: boolean; cents?: boolean } = {}) => {
   if (opts.compact) {
     const abs = Math.abs(n);
-    if (abs >= 1e6) return (n < 0 ? '-' : '') + '$' + (abs / 1e6).toFixed(abs >= 1e7 ? 0 : 2).replace(/\.?0+$/, '') + 'M';
+    if (abs >= 1e6) return (n < 0 ? '-' : '') + '$' + (abs / 1e6).toFixed(abs >= 1e7 ? 0 : 2).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + 'M';
     if (abs >= 1e3) return (n < 0 ? '-' : '') + '$' + Math.round(abs / 1e3) + 'K';
   }
   return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: opts.cents ? 2 : 0, minimumFractionDigits: opts.cents ? 2 : 0 });

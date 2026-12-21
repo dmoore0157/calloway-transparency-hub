@@ -74,3 +74,31 @@ for (const p of [cc.mayor, ...cc.council]) {
 }
 for (const s of Object.values(cc.sources)) assert.equal(new URL(s.url).protocol, 'https:');
 console.log(`City council gate: mayor + ${cc.council.length} members, ${[cc.mayor, ...cc.council].reduce((t, p) => t + p.statements.length, 0)} sourced campaign statements.`);
+
+// City money: FY2027 budget and five audits. Every total is re-added here so a bad edit fails the build.
+const cm = JSON.parse(fs.readFileSync('data/city/money.json', 'utf8'));
+const sum = (xs, k) => xs.reduce((t, x) => t + (x[k] ?? 0), 0);
+const near = (a, b, msg, tol = 1) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
+const af = cm.budget.all_funds;
+assert.equal(sum(af.by_fund, 'sources'), af.funding_sources.fy2027_budget, 'funds add to funding sources');
+assert.equal(sum(af.by_fund, 'spending'), af.expenditures.fy2027_budget, 'funds add to spending');
+near(sum(af.spending_lines, 'fy2027_budget'), af.expenditures.fy2027_budget, 'spending lines FY2027');
+near(sum(af.spending_lines, 'fy2026_budget'), af.expenditures.fy2026_budget, 'spending lines FY2026');
+const gfs = Object.fromEntries(cm.budget.gf_summary.map((r) => [r.name, r]));
+for (const k of ['fy2025_actual', 'fy2026_budget', 'fy2027_budget']) near(sum(cm.budget.receipts, k), gfs['Total Receipts'][k], `receipts ${k}`, 0);
+for (const d of cm.budget.departments) for (const part of ['personnel', 'operating', 'capital']) if (d[part]) near(sum(d[part].lines, 'fy2027_budget'), d[part].subtotal.fy2027_budget, `${d.name} ${part}`);
+for (const a of cm.audited) {
+  assert.ok(cm.sources[a.source] && Number.isInteger(a.page) && Number.isInteger(a.findings_page), `audit ${a.fy}`);
+  for (const col of ['original', 'final', 'actual']) {
+    near(sum(a.revenue, col), a.totals.revenue[col], `FY${a.fy} revenue ${col}`, 0);
+    near(sum(a.spending, col), a.totals.spending[col], `FY${a.fy} spending ${col}`, 0);
+  }
+}
+assert.deepEqual(cm.audited.map((a) => a.fy), [2021, 2022, 2023, 2024, 2025]);
+const dt = cm.debt;
+assert.equal(sum(dt.governmental, 'balance'), dt.totals.governmental);
+assert.equal(sum(dt.business, 'balance'), dt.totals.business);
+assert.equal(sum(dt.schedule, 'gov_principal') + sum(dt.schedule, 'bus_principal'), dt.totals.governmental + dt.totals.business);
+for (const s of Object.values(cm.sources)) assert.ok(new URL(s.url).hostname === 'www.murrayky.gov', 'city money sources are City documents');
+for (const st of cm.budget.statements) assert.ok(st.text && Number.isInteger(st.page));
+console.log(`City money gate: ${cm.budget.receipts.length} receipt lines, ${cm.budget.departments.length} departments, ${cm.audited.length} audits, ${dt.governmental.length + dt.business.length} loans, all totals reconcile.`);

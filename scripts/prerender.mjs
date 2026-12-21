@@ -12,7 +12,13 @@ const audits = read('data/audits.json').audits, elections = read('data/elections
 const cityCouncil = read('data/city/council_2027.json'), cityPeople = [cityCouncil.mayor, ...cityCouncil.council];
 const routes = [
   ['city', 'City of Murray', 'City budget, council, planning, boards and official records, separate from Calloway County government.'],
-  ['city/money', 'Murray city money', 'FY2025 audited General Fund figures and the official city budget and audit library.'],
+  ['city/money', 'Murray city money', 'The City of Murray FY2027 budget for every fund, the General Fund, and five audited years, FY2021 to FY2025.'],
+  ['city/money/sources', 'Where Murray city money comes from', 'City of Murray General Fund receipts in the FY2027 budget: taxes, fees, utility transfers and grants.'],
+  ['city/money/where-it-goes', 'Where Murray city money goes', 'City of Murray FY2027 spending by department, local allocations and every city fund.'],
+  ['city/money/budget-vs-actual', 'Murray city budget vs. actual', 'The City of Murray General Fund plan next to what actually happened, from five City audits.'],
+  ['city/money/lines', 'Murray city budget line items', 'Search every City of Murray General Fund budget line for FY2027.'],
+  ['city/money/grants', 'Murray city grants and projects', 'Grants, donations and special project spending in the City of Murray FY2027 budget.'],
+  ['city/money/debt', 'Murray city debt', 'What the City of Murray owed at June 30, 2025, and when it comes due.'],
   ['city/decisions', 'Murray city decisions', 'Council meetings, agendas, ordinances and records access with clear status labels.'],
   ['city/people', 'Murray mayor and council, 2027–2028', 'The new Murray mayor and 12 City Council members: 2026 vote totals, what each said during the campaign, and where they stand on 911.'],
   ...cityPeople.map((p) => [`city/people/${p.id}`, `${p.name}, ${p.role === 'mayor' ? 'Mayor of Murray' : 'Murray City Council'}`, `What ${p.name} said during the 2026 campaign, quoted from the source, with 2026 vote totals.`]),
@@ -219,7 +225,7 @@ const titleOf = new Map(routes.map(([route, title, desc]) => [route, [title, des
 const link = (route) => { const [title, desc] = titleOf.get(route) ?? [route, '']; return `- [${title}](${ORIGIN}${routePath(base, route)})${desc ? `: ${desc}` : ''}`; };
 const llmSections = [
   ['Calloway County government', ['money', 'money/where-it-goes', 'money/budget-vs-actual', 'money/lines', 'decisions', 'decisions/meetings', 'decisions/votes', 'decisions/ordinances', 'decisions/calendar', 'leaders', 'leaders/elections', 'records/audits']],
-  ['City of Murray', ['city', 'city/money', 'city/decisions', 'city/people', 'city/planning', 'city/records']],
+  ['City of Murray', ['city', 'city/money', 'city/money/budget-vs-actual', 'city/money/debt', 'city/decisions', 'city/people', 'city/planning', 'city/records']],
   ['Roads and local news', ['roads', 'roads/list', 'roads/districts', 'brief']],
   ['How the hub works', ['records/about', 'records/sources', 'records/corrections', 'leaders/methodology', 'records/glossary']],
   ['Data', ['records/data']],

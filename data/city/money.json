@@ -1,0 +1,3324 @@
+{
+ "checked": "2026-12-21",
+ "sources": {
+  "budget2027": {
+   "label": "City of Murray FY2027 budget, final distribution copy",
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20260617145347289_0d6b44124102428da1fc42560e00d9ee.pdf",
+   "date": "2026-06-11"
+  },
+  "library": {
+   "label": "City budget and audit library",
+   "url": "https://www.murrayky.gov/Blog/38/budget-audit"
+  },
+  "audit2021": {
+   "label": "City of Murray audit, fiscal year ended June 30, 2021",
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20250708091311961_667e3c4d457e49dea005cda4ac8f4741.pdf",
+   "date": "2022-01-24"
+  },
+  "audit2022": {
+   "label": "City of Murray audit, fiscal year ended June 30, 2022",
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20250708091251945_adc9eabfe7e943da85640d1fb530a352.pdf",
+   "date": "2023-03-08"
+  },
+  "audit2023": {
+   "label": "City of Murray audit, fiscal year ended June 30, 2023",
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20250708091234367_161785f4828e4efb89c25418a910e555.pdf",
+   "date": "2024-03-14"
+  },
+  "audit2024": {
+   "label": "City of Murray audit, fiscal year ended June 30, 2024",
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20250708091154132_34929f3fb92e4d9f84fc5cca3622560f.pdf",
+   "date": "2025-03-13"
+  },
+  "audit2025": {
+   "label": "City of Murray audit, fiscal year ended June 30, 2025",
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20260618093209648_22346e3e1d434a4a96ea1223dddc439e.pdf",
+   "date": "2026-03-26"
+  }
+ },
+ "budget": {
+  "fy": 2027,
+  "period": "July 1, 2026 to June 30, 2027",
+  "title": "FY27 Final Budget Distribution Copy",
+  "document_date": "2026-06-11",
+  "message_date": "2026-05-14",
+  "all_funds": {
+   "page": 5,
+   "funding_sources": {
+    "fy2026_budget": 64507001,
+    "fy2027_budget": 61880229
+   },
+   "beginning_balance": {
+    "fy2026_budget": 16667456,
+    "fy2027_budget": 21151753
+   },
+   "total_available": {
+    "fy2026_budget": 81174457,
+    "fy2027_budget": 83031982
+   },
+   "expenditures": {
+    "fy2026_budget": 60688265,
+    "fy2027_budget": 57636267
+   },
+   "by_fund": [
+    {
+     "name": "General Fund",
+     "sources": 26754464,
+     "spending": 26186882
+    },
+    {
+     "name": "Non-major funds (MAT, LGEA, cemetery, E911, ABC, court awards)",
+     "sources": 1677814,
+     "spending": 2029595
+    },
+    {
+     "name": "Natural gas",
+     "sources": 9132000,
+     "spending": 8809238
+    },
+    {
+     "name": "Water and wastewater",
+     "sources": 14265351,
+     "spending": 10920980
+    },
+    {
+     "name": "Sanitation and transfer station",
+     "sources": 4450790,
+     "spending": 4361993
+    },
+    {
+     "name": "Central garage",
+     "sources": 308000,
+     "spending": 297484
+    },
+    {
+     "name": "Storm water",
+     "sources": 612038,
+     "spending": 350323
+    },
+    {
+     "name": "Utility capital projects (accounting transfers)",
+     "sources": 4679772,
+     "spending": 4679772
+    }
+   ],
+   "gf_ending_balance": 21719335,
+   "gf_reserved": 560410,
+   "spending_lines": [
+    {
+     "name": "Special funded projects",
+     "fy2026_budget": 15064077,
+     "fy2027_budget": 13845666
+    },
+    {
+     "name": "Water and wastewater",
+     "fy2026_budget": 10779101,
+     "fy2027_budget": 10920980
+    },
+    {
+     "name": "Natural gas",
+     "fy2026_budget": 8769758,
+     "fy2027_budget": 8809238
+    },
+    {
+     "name": "Utility capital projects",
+     "fy2026_budget": 6384471,
+     "fy2027_budget": 4679772
+    },
+    {
+     "name": "Fire department",
+     "fy2026_budget": 5323831,
+     "fy2027_budget": 4459285
+    },
+    {
+     "name": "Sanitation and transfer station",
+     "fy2026_budget": 4347480,
+     "fy2027_budget": 4361993
+    },
+    {
+     "name": "Police department",
+     "fy2026_budget": 3586364,
+     "fy2027_budget": 3574308
+    },
+    {
+     "name": "Non-major funds",
+     "fy2026_budget": 1935009,
+     "fy2027_budget": 2029595
+    },
+    {
+     "name": "Street department",
+     "fy2026_budget": 1128164,
+     "fy2027_budget": 1560162
+    },
+    {
+     "name": "Administration",
+     "fy2026_budget": 1415436,
+     "fy2027_budget": 1396386
+    },
+    {
+     "name": "Local allocations",
+     "fy2026_budget": 599800,
+     "fy2027_budget": 569300
+    },
+    {
+     "name": "Planning",
+     "fy2026_budget": 351486,
+     "fy2027_budget": 402341
+    },
+    {
+     "name": "Storm water",
+     "fy2026_budget": 345195,
+     "fy2027_budget": 350323
+    },
+    {
+     "name": "Information technology",
+     "fy2026_budget": 328834,
+     "fy2027_budget": 349834
+    },
+    {
+     "name": "Central garage",
+     "fy2026_budget": 299710,
+     "fy2027_budget": 297484
+    },
+    {
+     "name": "Engineering",
+     "fy2026_budget": 29550,
+     "fy2027_budget": 29600
+    }
+   ]
+  },
+  "gf_summary": [
+   {
+    "name": "Operating Funds",
+    "section": "receipts",
+    "fy2025_actual": 14336271,
+    "fy2026_budget": 12741454,
+    "fy2027_budget": 13101454
+   },
+   {
+    "name": "Other Funds",
+    "section": "receipts",
+    "fy2025_actual": 1452616,
+    "fy2026_budget": 1168208,
+    "fy2027_budget": 1125000
+   },
+   {
+    "name": "Special Funds",
+    "section": "receipts",
+    "fy2025_actual": 2232075,
+    "fy2026_budget": 13693802,
+    "fy2027_budget": 12528010
+   },
+   {
+    "name": "Total Receipts",
+    "section": "receipts",
+    "fy2025_actual": 18020962,
+    "fy2026_budget": 27603464,
+    "fy2027_budget": 26754464
+   },
+   {
+    "name": "Personnel Expenses",
+    "section": "expenditures",
+    "fy2025_actual": 8182010,
+    "fy2026_budget": 8201463,
+    "fy2027_budget": 8112474
+   },
+   {
+    "name": "Operating Expenses",
+    "section": "expenditures",
+    "fy2025_actual": 2034901,
+    "fy2026_budget": 2522725,
+    "fy2027_budget": 3006449
+   },
+   {
+    "name": "Capital Expenditures",
+    "section": "expenditures",
+    "fy2025_actual": 1174793,
+    "fy2026_budget": 1439477,
+    "fy2027_budget": 652993
+   },
+   {
+    "name": "Local Allocations",
+    "section": "expenditures",
+    "fy2025_actual": 978139,
+    "fy2026_budget": 599800,
+    "fy2027_budget": 569300
+   },
+   {
+    "name": "Special Fund Expenditures",
+    "section": "expenditures",
+    "fy2025_actual": 2141525,
+    "fy2026_budget": 15064077,
+    "fy2027_budget": 13845666
+   },
+   {
+    "name": "Total Expenditures",
+    "section": "expenditures",
+    "fy2025_actual": 14511368,
+    "fy2026_budget": 27827541,
+    "fy2027_budget": 26186882
+   },
+   {
+    "name": "Change in Reserves",
+    "section": "expenditures",
+    "fy2025_actual": 3509594,
+    "fy2026_budget": -224077,
+    "fy2027_budget": 567582
+   }
+  ],
+  "receipts": [
+   {
+    "group": "Operating fund sources",
+    "name": "Real & Personal Property Taxes",
+    "page": 6,
+    "fy2025_actual": 3909664,
+    "fy2026_budget": 3600000,
+    "fy2027_budget": 3800000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Insurance Premium Tax",
+    "page": 6,
+    "fy2025_actual": 2631527,
+    "fy2026_budget": 2400000,
+    "fy2027_budget": 2400000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Occupational License Tax",
+    "page": 6,
+    "fy2025_actual": 5232098,
+    "fy2026_budget": 4700000,
+    "fy2027_budget": 4820000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Occupational Business Licenses",
+    "page": 6,
+    "fy2025_actual": 371165,
+    "fy2026_budget": 350000,
+    "fy2027_budget": 380000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Vehicle Tax - County Court Clerk",
+    "page": 6,
+    "fy2025_actual": 455690,
+    "fy2026_budget": 425000,
+    "fy2027_budget": 450000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Omitted Tangibles Tax",
+    "page": 6,
+    "fy2025_actual": 41716,
+    "fy2026_budget": 40000,
+    "fy2027_budget": 15000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Franchise Taxes",
+    "page": 6,
+    "fy2025_actual": 193403,
+    "fy2026_budget": 183914,
+    "fy2027_budget": 190000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Bank Shares Taxes",
+    "page": 6,
+    "fy2025_actual": 238582,
+    "fy2026_budget": 240000,
+    "fy2027_budget": 245000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Payment in Lieu of Taxes",
+    "page": 6,
+    "fy2025_actual": 59954,
+    "fy2026_budget": 62000,
+    "fy2027_budget": 62000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Fire Inspection Fees",
+    "page": 6,
+    "fy2025_actual": 26654,
+    "fy2026_budget": 34960,
+    "fy2027_budget": 30000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Citation Fees",
+    "page": 6,
+    "fy2025_actual": 0,
+    "fy2026_budget": 1000,
+    "fy2027_budget": 1000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Building Permits",
+    "page": 6,
+    "fy2025_actual": 40166,
+    "fy2026_budget": 58180,
+    "fy2027_budget": 40000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "MAT Funds - Street Administration",
+    "page": 6,
+    "fy2025_actual": 50000,
+    "fy2026_budget": 50000,
+    "fy2027_budget": 50000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "GF Miscellaneous Revenue",
+    "page": 6,
+    "fy2025_actual": 60920,
+    "fy2026_budget": 31400,
+    "fy2027_budget": 40000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Base Court Revenues (HB 413)",
+    "page": 6,
+    "fy2025_actual": 18645,
+    "fy2026_budget": 20000,
+    "fy2027_budget": 20000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "School Tax Collection Fee",
+    "page": 6,
+    "fy2025_actual": 68740,
+    "fy2026_budget": 70000,
+    "fy2027_budget": 70000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Penalties & Interest",
+    "page": 6,
+    "fy2025_actual": 50989,
+    "fy2026_budget": 55000,
+    "fy2027_budget": 68454
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Interest Income",
+    "page": 6,
+    "fy2025_actual": 861874,
+    "fy2026_budget": 400000,
+    "fy2027_budget": 400000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Parking Violations",
+    "page": 6,
+    "fy2025_actual": 1500,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "group": "Operating fund sources",
+    "name": "Property Rent & Sales",
+    "page": 6,
+    "fy2025_actual": 22984,
+    "fy2026_budget": 15000,
+    "fy2027_budget": 15000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "Tourism Commission Receipts",
+    "page": 6,
+    "fy2025_actual": 391412,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Other fund sources",
+    "name": "KLEFPF - Police Educ. Incentive Salary",
+    "page": 6,
+    "fy2025_actual": 138122,
+    "fy2026_budget": 168794,
+    "fy2027_budget": 150000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "KLEFPF - Police Retirement Incentive",
+    "page": 6,
+    "fy2025_actual": 45922,
+    "fy2026_budget": 60310,
+    "fy2027_budget": 50000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "DOFP - Fire Educ. Incentive Salary",
+    "page": 6,
+    "fy2025_actual": 142066,
+    "fy2026_budget": 168794,
+    "fy2027_budget": 155000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "DOFP - Fire Retirement Incentive",
+    "page": 6,
+    "fy2025_actual": 54841,
+    "fy2026_budget": 60310,
+    "fy2027_budget": 60000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "Police Dept Reimb Grants",
+    "page": 6,
+    "fy2025_actual": 5253,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "MIS School Resource Officer Support",
+    "page": 6,
+    "fy2025_actual": 75000,
+    "fy2026_budget": 105000,
+    "fy2027_budget": 105000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "Natural Gas Department",
+    "page": 6,
+    "fy2025_actual": 200000,
+    "fy2026_budget": 200000,
+    "fy2027_budget": 200000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "Water & Wastewater Department",
+    "page": 6,
+    "fy2025_actual": 200000,
+    "fy2026_budget": 200000,
+    "fy2027_budget": 200000
+   },
+   {
+    "group": "Other fund sources",
+    "name": "Sanitation & Transfer Station",
+    "page": 6,
+    "fy2025_actual": 200000,
+    "fy2026_budget": 200000,
+    "fy2027_budget": 200000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "FEMA Disaster Relief",
+    "page": 7,
+    "fy2025_actual": 43395,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Murray Park Donations/contributions",
+    "page": 7,
+    "fy2025_actual": 321787,
+    "fy2026_budget": 100000,
+    "fy2027_budget": 50000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Murray City Park LWCF Grant-Welcome Center",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 250000,
+    "fy2027_budget": 250000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Murray City Park Welcome Center Donations",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 150000,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "EECBG Funds Street Lighting to LED",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 1000000,
+    "fy2027_budget": 400000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "American Rescue Plan Act grant funds",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "National Opiods Settlement Funds",
+    "page": 7,
+    "fy2025_actual": 165896,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Murray City Park LWCF Grant",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Proceeds From Sale of Assets",
+    "page": 7,
+    "fy2025_actual": 122970,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Transportation Cabinet (Business Loop)",
+    "page": 7,
+    "fy2025_actual": 321384,
+    "fy2026_budget": 7758158,
+    "fy2027_budget": 7500000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Transportation Cabinet (Fire Ladder Truck)",
+    "page": 7,
+    "fy2025_actual": 1000000,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "16th Street Sidewalk TAP Grant",
+    "page": 7,
+    "fy2025_actual": 248643,
+    "fy2026_budget": 3483454,
+    "fy2027_budget": 3170510
+   },
+   {
+    "group": "Special fund sources",
+    "name": "HWY 783 and 121 S Bridges Util Reloc State Funds",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "CPPP - Resurface North 10th (Sharpe to Olive)",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 183000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "CPPP - Resurface S 6th St",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 87000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Donations",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "CDBG Grant- New Fire Station",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Fire Training Facility Grant",
+    "page": 7,
+    "fy2025_actual": 8000,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "County and Sr Citizens Match-Weaks Center",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 57980,
+    "fy2027_budget": 53290
+   },
+   {
+    "group": "Special fund sources",
+    "name": "HB 723 Grant Funds-Weaks Center Match",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 84210,
+    "fy2027_budget": 84210
+   },
+   {
+    "group": "Special fund sources",
+    "name": "CDBG Grant Funds-Weaks Center",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 750000,
+    "fy2027_budget": 750000
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Grant - Dispatch Radio Room Remodel",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 60000,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "E911 Radio Console Replacement CMRS Grant",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Police BJA Body Worn Camera Fed Grant",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "group": "Special fund sources",
+    "name": "Police Federal Asset Fort/equit Sharing Funds",
+    "page": 7,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   }
+  ],
+  "departments": [
+   {
+    "name": "Administration",
+    "page": 9,
+    "total": {
+     "fy2025_actual": 1167327,
+     "fy2026_budget": 1415436,
+     "fy2027_budget": 1396386
+    },
+    "personnel": {
+     "subtotal": {
+      "fy2025_actual": 517014,
+      "fy2026_budget": 552041,
+      "fy2027_budget": 519022
+     },
+     "lines": [
+      {
+       "name": "Salaries",
+       "fy2025_actual": 407236,
+       "fy2026_budget": 419957,
+       "fy2027_budget": 410957
+      },
+      {
+       "name": "SALARIES Admin Allocation to ABC",
+       "fy2025_actual": -7478,
+       "fy2026_budget": -7717,
+       "fy2027_budget": -7581
+      },
+      {
+       "name": "Education",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Life Insurance",
+       "fy2025_actual": 40,
+       "fy2026_budget": 95,
+       "fy2027_budget": 95
+      },
+      {
+       "name": "Expense Allowance - Mayor",
+       "fy2025_actual": 493,
+       "fy2026_budget": 2000,
+       "fy2027_budget": 2000
+      },
+      {
+       "name": "Medical Insurance",
+       "fy2025_actual": 28778,
+       "fy2026_budget": 26500,
+       "fy2027_budget": 26500
+      },
+      {
+       "name": "Social Security",
+       "fy2025_actual": 30420,
+       "fy2026_budget": 32127,
+       "fy2027_budget": 32127
+      },
+      {
+       "name": "Workmen's Compensation",
+       "fy2025_actual": -2680,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 800
+      },
+      {
+       "name": "Unemployment Insurance",
+       "fy2025_actual": 2299,
+       "fy2026_budget": 2500,
+       "fy2027_budget": 2500
+      },
+      {
+       "name": "Kentucky Retirement",
+       "fy2025_actual": 57906,
+       "fy2026_budget": 78196,
+       "fy2027_budget": 54196
+      },
+      {
+       "name": "Benefits on Salary Allocation to ABC",
+       "fy2025_actual": 0,
+       "fy2026_budget": -2617,
+       "fy2027_budget": -2571
+      }
+     ]
+    },
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 650313,
+      "fy2026_budget": 863395,
+      "fy2027_budget": 859364
+     },
+     "lines": [
+      {
+       "name": "Boards & Commissions",
+       "fy2025_actual": 325,
+       "fy2026_budget": 5000,
+       "fy2027_budget": 5000
+      },
+      {
+       "name": "Facilities Maint.",
+       "fy2025_actual": 5620,
+       "fy2026_budget": 8000,
+       "fy2027_budget": 8000
+      },
+      {
+       "name": "Misc Office Equip",
+       "fy2025_actual": 0,
+       "fy2026_budget": 3000,
+       "fy2027_budget": 6000
+      },
+      {
+       "name": "Advertising",
+       "fy2025_actual": 5100,
+       "fy2026_budget": 5000,
+       "fy2027_budget": 5000
+      },
+      {
+       "name": "Postage",
+       "fy2025_actual": 4648,
+       "fy2026_budget": 5300,
+       "fy2027_budget": 5300
+      },
+      {
+       "name": "Tax Collection Fees",
+       "fy2025_actual": 3552,
+       "fy2026_budget": 4000,
+       "fy2027_budget": 4000
+      },
+      {
+       "name": "Professional Services",
+       "fy2025_actual": 11267,
+       "fy2026_budget": 15000,
+       "fy2027_budget": 20000
+      },
+      {
+       "name": "Business License Cost",
+       "fy2025_actual": 2442,
+       "fy2026_budget": 2500,
+       "fy2027_budget": 2500
+      },
+      {
+       "name": "Credit Card Expense",
+       "fy2025_actual": 7225,
+       "fy2026_budget": 6500,
+       "fy2027_budget": 6500
+      },
+      {
+       "name": "Telephone/internet",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Utilities",
+       "fy2025_actual": 20427,
+       "fy2026_budget": 19000,
+       "fy2027_budget": 19000
+      },
+      {
+       "name": "General Insurance",
+       "fy2025_actual": 190457,
+       "fy2026_budget": 195000,
+       "fy2027_budget": 223000
+      },
+      {
+       "name": "Office Supplies",
+       "fy2025_actual": 4039,
+       "fy2026_budget": 9000,
+       "fy2027_budget": 9000
+      },
+      {
+       "name": "Travel & Meetings",
+       "fy2025_actual": 3158,
+       "fy2026_budget": 9150,
+       "fy2027_budget": 9150
+      },
+      {
+       "name": "Dues & Subscriptions",
+       "fy2025_actual": 15102,
+       "fy2026_budget": 12000,
+       "fy2027_budget": 12000
+      },
+      {
+       "name": "Drug Screening/physicals",
+       "fy2025_actual": 761,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 1000
+      },
+      {
+       "name": "Auto Repair and Maintenance",
+       "fy2025_actual": 1824,
+       "fy2026_budget": 4800,
+       "fy2027_budget": 4800
+      },
+      {
+       "name": "Vehicle Lease Expense",
+       "fy2025_actual": 150,
+       "fy2026_budget": 3000,
+       "fy2027_budget": 3000
+      },
+      {
+       "name": "Miscellaneous",
+       "fy2025_actual": 39606,
+       "fy2026_budget": 15000,
+       "fy2027_budget": 15000
+      },
+      {
+       "name": "Ordinance Codification",
+       "fy2025_actual": 2958,
+       "fy2026_budget": 3500,
+       "fy2027_budget": 3500
+      },
+      {
+       "name": "Legal Services",
+       "fy2025_actual": 9615,
+       "fy2026_budget": 50000,
+       "fy2027_budget": 50000
+      },
+      {
+       "name": "Calloway County PVA",
+       "fy2025_actual": 40000,
+       "fy2026_budget": 40000,
+       "fy2027_budget": 40000
+      },
+      {
+       "name": "Street Lights",
+       "fy2025_actual": 282037,
+       "fy2026_budget": 290000,
+       "fy2027_budget": 290000
+      },
+      {
+       "name": "Community Development",
+       "fy2025_actual": 0,
+       "fy2026_budget": 157645,
+       "fy2027_budget": 117614
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 0,
+      "fy2026_budget": 0,
+      "fy2027_budget": 18000
+     },
+     "lines": [
+      {
+       "name": "Sale of Property",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Capital Other",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 18000
+      }
+     ]
+    }
+   },
+   {
+    "name": "Planning",
+    "page": 10,
+    "total": {
+     "fy2025_actual": 332478,
+     "fy2026_budget": 351486,
+     "fy2027_budget": 402341
+    },
+    "personnel": {
+     "subtotal": {
+      "fy2025_actual": 308581,
+      "fy2026_budget": 266186,
+      "fy2027_budget": 273721
+     },
+     "lines": [
+      {
+       "name": "Salaries",
+       "fy2025_actual": 227481,
+       "fy2026_budget": 186296,
+       "fy2027_budget": 193731
+      },
+      {
+       "name": "Education",
+       "fy2025_actual": 0,
+       "fy2026_budget": 1500,
+       "fy2027_budget": 1500
+      },
+      {
+       "name": "Life Insurance",
+       "fy2025_actual": 82,
+       "fy2026_budget": 350,
+       "fy2027_budget": 350
+      },
+      {
+       "name": "Medical Insurance",
+       "fy2025_actual": 26027,
+       "fy2026_budget": 26200,
+       "fy2027_budget": 26200
+      },
+      {
+       "name": "Social Security",
+       "fy2025_actual": 16968,
+       "fy2026_budget": 14252,
+       "fy2027_budget": 14252
+      },
+      {
+       "name": "Workmen's Compensation",
+       "fy2025_actual": 655,
+       "fy2026_budget": 2900,
+       "fy2027_budget": 3000
+      },
+      {
+       "name": "Kentucky Retirement",
+       "fy2025_actual": 37368,
+       "fy2026_budget": 34688,
+       "fy2027_budget": 34688
+      }
+     ]
+    },
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 23897,
+      "fy2026_budget": 85300,
+      "fy2027_budget": 86020
+     },
+     "lines": [
+      {
+       "name": "Legal Services",
+       "fy2025_actual": 2125,
+       "fy2026_budget": 1200,
+       "fy2027_budget": 1200
+      },
+      {
+       "name": "Boards and Commissions",
+       "fy2025_actual": 6500,
+       "fy2026_budget": 10000,
+       "fy2027_budget": 10000
+      },
+      {
+       "name": "Professional Services",
+       "fy2025_actual": 0,
+       "fy2026_budget": 5500,
+       "fy2027_budget": 5500
+      },
+      {
+       "name": "Advertising",
+       "fy2025_actual": 1180,
+       "fy2026_budget": 2000,
+       "fy2027_budget": 2000
+      },
+      {
+       "name": "Postage",
+       "fy2025_actual": 413,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 1000
+      },
+      {
+       "name": "Telephone",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 720
+      },
+      {
+       "name": "Gasoline",
+       "fy2025_actual": 281,
+       "fy2026_budget": 700,
+       "fy2027_budget": 700
+      },
+      {
+       "name": "Auto Repair/maintenance",
+       "fy2025_actual": 3115,
+       "fy2026_budget": 2300,
+       "fy2027_budget": 2300
+      },
+      {
+       "name": "Vehicle Lease Expense",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Materials & Supplies",
+       "fy2025_actual": 1615,
+       "fy2026_budget": 3000,
+       "fy2027_budget": 3000
+      },
+      {
+       "name": "Travel & Meetings",
+       "fy2025_actual": 702,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 1000
+      },
+      {
+       "name": "Dues & Subscriptions",
+       "fy2025_actual": 1381,
+       "fy2026_budget": 4500,
+       "fy2027_budget": 4500
+      },
+      {
+       "name": "Drug Screening & Physicals",
+       "fy2025_actual": 42,
+       "fy2026_budget": 100,
+       "fy2027_budget": 100
+      },
+      {
+       "name": "Miscellaneous",
+       "fy2025_actual": 311,
+       "fy2026_budget": 500,
+       "fy2027_budget": 500
+      },
+      {
+       "name": "Material & Supplies",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Planning/zoning Development",
+       "fy2025_actual": 0,
+       "fy2026_budget": 5000,
+       "fy2027_budget": 5000
+      },
+      {
+       "name": "Code Enforcement**",
+       "fy2025_actual": 852,
+       "fy2026_budget": 30000,
+       "fy2027_budget": 30000
+      },
+      {
+       "name": "Building Official Office",
+       "fy2025_actual": 380,
+       "fy2026_budget": 3500,
+       "fy2027_budget": 3500
+      },
+      {
+       "name": "Comp. Comm. Development",
+       "fy2025_actual": 5000,
+       "fy2026_budget": 5000,
+       "fy2027_budget": 5000
+      },
+      {
+       "name": "Engineering/consulting",
+       "fy2025_actual": 0,
+       "fy2026_budget": 10000,
+       "fy2027_budget": 10000
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 0,
+      "fy2026_budget": 0,
+      "fy2027_budget": 42600
+     },
+     "lines": [
+      {
+       "name": "Equipment - Capital",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 42600
+      },
+      {
+       "name": "Planning/zoning Development",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      }
+     ]
+    }
+   },
+   {
+    "name": "Fire",
+    "page": 11,
+    "total": {
+     "fy2025_actual": 5011530,
+     "fy2026_budget": 5323831,
+     "fy2027_budget": 4459285
+    },
+    "personnel": {
+     "subtotal": {
+      "fy2025_actual": 3552314,
+      "fy2026_budget": 3597176,
+      "fy2027_budget": 3615944
+     },
+     "lines": [
+      {
+       "name": "Salaries",
+       "fy2025_actual": 2002786,
+       "fy2026_budget": 1990236,
+       "fy2027_budget": 2038296
+      },
+      {
+       "name": "Education",
+       "fy2025_actual": 0,
+       "fy2026_budget": 3500,
+       "fy2027_budget": 3500
+      },
+      {
+       "name": "Life Insurance",
+       "fy2025_actual": 1245,
+       "fy2026_budget": 1500,
+       "fy2027_budget": 1500
+      },
+      {
+       "name": "Medical Insurance",
+       "fy2025_actual": 418071,
+       "fy2026_budget": 456300,
+       "fy2027_budget": 456300
+      },
+      {
+       "name": "Social Security",
+       "fy2025_actual": 155825,
+       "fy2026_budget": 165869,
+       "fy2027_budget": 165869
+      },
+      {
+       "name": "State Incentive",
+       "fy2025_actual": 142639,
+       "fy2026_budget": 168794,
+       "fy2027_budget": 168794
+      },
+      {
+       "name": "Workmen's Compensation",
+       "fy2025_actual": 31463,
+       "fy2026_budget": 50000,
+       "fy2027_budget": 38000
+      },
+      {
+       "name": "Kentucky Retirement",
+       "fy2025_actual": 800285,
+       "fy2026_budget": 768404,
+       "fy2027_budget": 751086
+      },
+      {
+       "name": "Benefits on Salary Allocation to ABC",
+       "fy2025_actual": 0,
+       "fy2026_budget": -7427,
+       "fy2027_budget": -7401
+      }
+     ]
+    },
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 348079,
+      "fy2026_budget": 369878,
+      "fy2027_budget": 390448
+     },
+     "lines": [
+      {
+       "name": "Facility Maintenance",
+       "fy2025_actual": 14274,
+       "fy2026_budget": 23000,
+       "fy2027_budget": 23000
+      },
+      {
+       "name": "Fire Hydrants",
+       "fy2025_actual": 36518,
+       "fy2026_budget": 36653,
+       "fy2027_budget": 36723
+      },
+      {
+       "name": "Utilities",
+       "fy2025_actual": 16014,
+       "fy2026_budget": 15000,
+       "fy2027_budget": 15000
+      },
+      {
+       "name": "Electricity",
+       "fy2025_actual": 31967,
+       "fy2026_budget": 31100,
+       "fy2027_budget": 38600
+      },
+      {
+       "name": "Office Supplies",
+       "fy2025_actual": 2196,
+       "fy2026_budget": 4000,
+       "fy2027_budget": 4000
+      },
+      {
+       "name": "Telephone",
+       "fy2025_actual": 3570,
+       "fy2026_budget": 4200,
+       "fy2027_budget": 4200
+      },
+      {
+       "name": "Gasoline",
+       "fy2025_actual": 28082,
+       "fy2026_budget": 28000,
+       "fy2027_budget": 31000
+      },
+      {
+       "name": "Uniforms",
+       "fy2025_actual": 19870,
+       "fy2026_budget": 20125,
+       "fy2027_budget": 20125
+      },
+      {
+       "name": "Training School & Supplies",
+       "fy2025_actual": 7432,
+       "fy2026_budget": 13000,
+       "fy2027_budget": 13000
+      },
+      {
+       "name": "Vehicle Repair & Maintenance",
+       "fy2025_actual": 126871,
+       "fy2026_budget": 100000,
+       "fy2027_budget": 100000
+      },
+      {
+       "name": "Equipment Repair & Maintenance",
+       "fy2025_actual": 13517,
+       "fy2026_budget": 20000,
+       "fy2027_budget": 30000
+      },
+      {
+       "name": "Vehicle Lease Expense",
+       "fy2025_actual": 2806,
+       "fy2026_budget": 3500,
+       "fy2027_budget": 3500
+      },
+      {
+       "name": "Housekeeping Supplies",
+       "fy2025_actual": 4255,
+       "fy2026_budget": 6500,
+       "fy2027_budget": 6500
+      },
+      {
+       "name": "Travel & Meetings",
+       "fy2025_actual": 3964,
+       "fy2026_budget": 8000,
+       "fy2027_budget": 8000
+      },
+      {
+       "name": "Dues & Subscriptions",
+       "fy2025_actual": 8451,
+       "fy2026_budget": 11000,
+       "fy2027_budget": 11000
+      },
+      {
+       "name": "Misc. Equipment",
+       "fy2025_actual": 8546,
+       "fy2026_budget": 20000,
+       "fy2027_budget": 20000
+      },
+      {
+       "name": "Safety Program",
+       "fy2025_actual": 9326,
+       "fy2026_budget": 7500,
+       "fy2027_budget": 7500
+      },
+      {
+       "name": "Miscellaneous",
+       "fy2025_actual": 3791,
+       "fy2026_budget": 8000,
+       "fy2027_budget": 8000
+      },
+      {
+       "name": "Drug Screening/pre-employment",
+       "fy2025_actual": 3735,
+       "fy2026_budget": 6500,
+       "fy2027_budget": 6500
+      },
+      {
+       "name": "Fire Marshall Office",
+       "fy2025_actual": 2894,
+       "fy2026_budget": 3800,
+       "fy2027_budget": 3800
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 1111137,
+      "fy2026_budget": 1356777,
+      "fy2027_budget": 452893
+     },
+     "lines": [
+      {
+       "name": "Facility Improve/design/construction",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Other Equipment",
+       "fy2025_actual": 21279,
+       "fy2026_budget": 21535,
+       "fy2027_budget": 19000
+      },
+      {
+       "name": "New Vehicles",
+       "fy2025_actual": 655965,
+       "fy2026_budget": 901349,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Debt Service",
+       "fy2025_actual": 433893,
+       "fy2026_budget": 433893,
+       "fy2027_budget": 433893
+      }
+     ]
+    }
+   },
+   {
+    "name": "Street",
+    "page": 12,
+    "total": {
+     "fy2025_actual": 1085034,
+     "fy2026_budget": 1128164,
+     "fy2027_budget": 1560162
+    },
+    "personnel": {
+     "subtotal": {
+      "fy2025_actual": 644642,
+      "fy2026_budget": 639396,
+      "fy2027_budget": 645594
+     },
+     "lines": [
+      {
+       "name": "Salaries",
+       "fy2025_actual": 429710,
+       "fy2026_budget": 405604,
+       "fy2027_budget": 419970
+      },
+      {
+       "name": "Education",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Life Insurance",
+       "fy2025_actual": 254,
+       "fy2026_budget": 500,
+       "fy2027_budget": 500
+      },
+      {
+       "name": "Medical Insurance",
+       "fy2025_actual": 100649,
+       "fy2026_budget": 111740,
+       "fy2027_budget": 111740
+      },
+      {
+       "name": "Social Security",
+       "fy2025_actual": 31619,
+       "fy2026_budget": 31029,
+       "fy2027_budget": 31029
+      },
+      {
+       "name": "Workmen's Compensation",
+       "fy2025_actual": 4945,
+       "fy2026_budget": 15000,
+       "fy2027_budget": 10000
+      },
+      {
+       "name": "Kentucky Retirement",
+       "fy2025_actual": 77465,
+       "fy2026_budget": 75523,
+       "fy2027_budget": 72355
+      }
+     ]
+    },
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 424192,
+      "fy2026_budget": 472568,
+      "fy2027_budget": 902568
+     },
+     "lines": [
+      {
+       "name": "Advertising",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Rental Equipment",
+       "fy2025_actual": 417,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 1000
+      },
+      {
+       "name": "Water, Sewer and Gas",
+       "fy2025_actual": 9744,
+       "fy2026_budget": 12000,
+       "fy2027_budget": 12000
+      },
+      {
+       "name": "Electricity",
+       "fy2025_actual": 3644,
+       "fy2026_budget": 3600,
+       "fy2027_budget": 3600
+      },
+      {
+       "name": "Telephone",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Office Supplies",
+       "fy2025_actual": 543,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 1000
+      },
+      {
+       "name": "Gasoline",
+       "fy2025_actual": 21695,
+       "fy2026_budget": 23000,
+       "fy2027_budget": 23000
+      },
+      {
+       "name": "Vehicle Repair & Maint",
+       "fy2025_actual": 102432,
+       "fy2026_budget": 90000,
+       "fy2027_budget": 90000
+      },
+      {
+       "name": "Vehicle Lease Expense",
+       "fy2025_actual": 10067,
+       "fy2026_budget": 10068,
+       "fy2027_budget": 10068
+      },
+      {
+       "name": "Materials & Supplies",
+       "fy2025_actual": 26583,
+       "fy2026_budget": 30000,
+       "fy2027_budget": 30000
+      },
+      {
+       "name": "Uniforms",
+       "fy2025_actual": 10674,
+       "fy2026_budget": 5500,
+       "fy2027_budget": 5500
+      },
+      {
+       "name": "Equip Repair & Maint",
+       "fy2025_actual": 1835,
+       "fy2026_budget": 10000,
+       "fy2027_budget": 10000
+      },
+      {
+       "name": "General Insurance",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Safety Program",
+       "fy2025_actual": 5513,
+       "fy2026_budget": 5000,
+       "fy2027_budget": 5000
+      },
+      {
+       "name": "Travel & Meetings",
+       "fy2025_actual": 910,
+       "fy2026_budget": 1400,
+       "fy2027_budget": 1400
+      },
+      {
+       "name": "Training",
+       "fy2025_actual": 2166,
+       "fy2026_budget": 3500,
+       "fy2027_budget": 3500
+      },
+      {
+       "name": "Legal Services",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Miscellaneous",
+       "fy2025_actual": 1954,
+       "fy2026_budget": 6000,
+       "fy2027_budget": 6000
+      },
+      {
+       "name": "Facility Maintenance",
+       "fy2025_actual": 4924,
+       "fy2026_budget": 3000,
+       "fy2027_budget": 3000
+      },
+      {
+       "name": "Dues & Subscriptions",
+       "fy2025_actual": 2672,
+       "fy2026_budget": 5500,
+       "fy2027_budget": 5500
+      },
+      {
+       "name": "Drug Screening/pre-employment",
+       "fy2025_actual": 1181,
+       "fy2026_budget": 2000,
+       "fy2027_budget": 2000
+      },
+      {
+       "name": "Street and Sidewalk Maintenance",
+       "fy2025_actual": 217238,
+       "fy2026_budget": 260000,
+       "fy2027_budget": 690000
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 16200,
+      "fy2026_budget": 16200,
+      "fy2027_budget": 12000
+     },
+     "lines": [
+      {
+       "name": "Radios",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Equipment",
+       "fy2025_actual": 16200,
+       "fy2026_budget": 16200,
+       "fy2027_budget": 12000
+      },
+      {
+       "name": "Concrete Sidewalk Forms",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      }
+     ]
+    }
+   },
+   {
+    "name": "Police",
+    "page": 13,
+    "total": {
+     "fy2025_actual": 3586063,
+     "fy2026_budget": 3586364,
+     "fy2027_budget": 3574308
+    },
+    "personnel": {
+     "subtotal": {
+      "fy2025_actual": 3159459,
+      "fy2026_budget": 3146664,
+      "fy2027_budget": 3058193
+     },
+     "lines": [
+      {
+       "name": "Salaries",
+       "fy2025_actual": 1806979,
+       "fy2026_budget": 1875278,
+       "fy2027_budget": 1909614
+      },
+      {
+       "name": "Education",
+       "fy2025_actual": 0,
+       "fy2026_budget": 3600,
+       "fy2027_budget": 3600
+      },
+      {
+       "name": "Life Insurance",
+       "fy2025_actual": 1148,
+       "fy2026_budget": 2000,
+       "fy2027_budget": 2000
+      },
+      {
+       "name": "Medical Insurance",
+       "fy2025_actual": 284697,
+       "fy2026_budget": 269802,
+       "fy2027_budget": 269802
+      },
+      {
+       "name": "Social Security",
+       "fy2025_actual": 164516,
+       "fy2026_budget": 156023,
+       "fy2027_budget": 156023
+      },
+      {
+       "name": "State Incentive",
+       "fy2025_actual": 133706,
+       "fy2026_budget": 164232,
+       "fy2027_budget": 164232
+      },
+      {
+       "name": "Workmen's Compensation",
+       "fy2025_actual": 29304,
+       "fy2026_budget": 42000,
+       "fy2027_budget": 30000
+      },
+      {
+       "name": "Kentucky Retirement",
+       "fy2025_actual": 739109,
+       "fy2026_budget": 819487,
+       "fy2027_budget": 712159
+      },
+      {
+       "name": "Benefits on Salary Allocation to ABC",
+       "fy2025_actual": 0,
+       "fy2026_budget": -185757,
+       "fy2027_budget": -189236
+      }
+     ]
+    },
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 396999,
+      "fy2026_budget": 439700,
+      "fy2027_budget": 476115
+     },
+     "lines": [
+      {
+       "name": "Misc Office Equip & Maintenance",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Office Supplies",
+       "fy2025_actual": 6173,
+       "fy2026_budget": 10000,
+       "fy2027_budget": 10000
+      },
+      {
+       "name": "Gasoline",
+       "fy2025_actual": 55919,
+       "fy2026_budget": 60000,
+       "fy2027_budget": 60000
+      },
+      {
+       "name": "Vehicle Repair/ Maintenance",
+       "fy2025_actual": 70226,
+       "fy2026_budget": 60000,
+       "fy2027_budget": 60000
+      },
+      {
+       "name": "Uniforms",
+       "fy2025_actual": 58469,
+       "fy2026_budget": 106000,
+       "fy2027_budget": 106000
+      },
+      {
+       "name": "Code Enforcement**",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Training, Schools & Supplies",
+       "fy2025_actual": 53210,
+       "fy2026_budget": 40000,
+       "fy2027_budget": 40000
+      },
+      {
+       "name": "Identification Supplies",
+       "fy2025_actual": 6747,
+       "fy2026_budget": 8000,
+       "fy2027_budget": 8000
+      },
+      {
+       "name": "Travel & Meetings",
+       "fy2025_actual": 4267,
+       "fy2026_budget": 5500,
+       "fy2027_budget": 5500
+      },
+      {
+       "name": "Dues & Subscriptions",
+       "fy2025_actual": 13483,
+       "fy2026_budget": 7000,
+       "fy2027_budget": 43415
+      },
+      {
+       "name": "Legal Services",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Misc. Equipment",
+       "fy2025_actual": 4164,
+       "fy2026_budget": 9000,
+       "fy2027_budget": 9000
+      },
+      {
+       "name": "Miscellaneous",
+       "fy2025_actual": 8694,
+       "fy2026_budget": 10200,
+       "fy2027_budget": 10200
+      },
+      {
+       "name": "Drug Screening/pre-employment",
+       "fy2025_actual": 5494,
+       "fy2026_budget": 6000,
+       "fy2027_budget": 6000
+      },
+      {
+       "name": "Postage",
+       "fy2025_actual": 581,
+       "fy2026_budget": 1000,
+       "fy2027_budget": 1000
+      },
+      {
+       "name": "Telephone",
+       "fy2025_actual": 14767,
+       "fy2026_budget": 10000,
+       "fy2027_budget": 10000
+      },
+      {
+       "name": "Facility Maint.",
+       "fy2025_actual": 25007,
+       "fy2026_budget": 27000,
+       "fy2027_budget": 27000
+      },
+      {
+       "name": "Facility Utilities",
+       "fy2025_actual": 49129,
+       "fy2026_budget": 50000,
+       "fy2027_budget": 50000
+      },
+      {
+       "name": "Safety Program",
+       "fy2025_actual": 11655,
+       "fy2026_budget": 10000,
+       "fy2027_budget": 10000
+      },
+      {
+       "name": "Crime Prevent/public Affairs/education",
+       "fy2025_actual": 9014,
+       "fy2026_budget": 20000,
+       "fy2027_budget": 20000
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 29605,
+      "fy2026_budget": 0,
+      "fy2027_budget": 40000
+     },
+     "lines": [
+      {
+       "name": "Facility Improve Construction",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "Other Equipment",
+       "fy2025_actual": 29605,
+       "fy2026_budget": 0,
+       "fy2027_budget": 40000
+      },
+      {
+       "name": "Debt Service - Police Fleet",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      },
+      {
+       "name": "New Vehicles",
+       "fy2025_actual": 0,
+       "fy2026_budget": 0,
+       "fy2027_budget": 0
+      }
+     ]
+    }
+   },
+   {
+    "name": "Information technology",
+    "page": 14,
+    "total": {
+     "fy2025_actual": 209272,
+     "fy2026_budget": 328834,
+     "fy2027_budget": 349834
+    },
+    "personnel": null,
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 191421,
+      "fy2026_budget": 279834,
+      "fy2027_budget": 279834
+     },
+     "lines": [
+      {
+       "name": "Office Equipment Repairs & Maint.",
+       "fy2025_actual": 311,
+       "fy2026_budget": 3500,
+       "fy2027_budget": 3500
+      },
+      {
+       "name": "Software Licensing",
+       "fy2025_actual": 60166,
+       "fy2026_budget": 82184,
+       "fy2027_budget": 82184
+      },
+      {
+       "name": "Professional Services",
+       "fy2025_actual": 10262,
+       "fy2026_budget": 6000,
+       "fy2027_budget": 6000
+      },
+      {
+       "name": "Telephone",
+       "fy2025_actual": 15982,
+       "fy2026_budget": 18000,
+       "fy2027_budget": 18000
+      },
+      {
+       "name": "Office Expense",
+       "fy2025_actual": 58944,
+       "fy2026_budget": 115500,
+       "fy2027_budget": 115500
+      },
+      {
+       "name": "Training, Travel & Meetings",
+       "fy2025_actual": 0,
+       "fy2026_budget": 850,
+       "fy2027_budget": 850
+      },
+      {
+       "name": "Dues & Subscriptions",
+       "fy2025_actual": 45756,
+       "fy2026_budget": 47800,
+       "fy2027_budget": 47800
+      },
+      {
+       "name": "Miscellaneous Office Equipment",
+       "fy2025_actual": 0,
+       "fy2026_budget": 6000,
+       "fy2027_budget": 6000
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 17851,
+      "fy2026_budget": 49000,
+      "fy2027_budget": 70000
+     },
+     "lines": [
+      {
+       "name": "IT Office Equipment",
+       "fy2025_actual": 17851,
+       "fy2026_budget": 49000,
+       "fy2027_budget": 70000
+      }
+     ]
+    }
+   },
+   {
+    "name": "Engineering",
+    "page": 15,
+    "total": {
+     "fy2025_actual": 0,
+     "fy2026_budget": 29550,
+     "fy2027_budget": 29600
+    },
+    "personnel": null,
+    "operating": {
+     "subtotal": {
+      "fy2025_actual": 0,
+      "fy2026_budget": 12050,
+      "fy2027_budget": 12100
+     },
+     "lines": [
+      {
+       "name": "Engineering & Consulting",
+       "fy2025_actual": 0,
+       "fy2026_budget": 5000,
+       "fy2027_budget": 5000
+      },
+      {
+       "name": "Travel & Meetings - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 1500,
+       "fy2027_budget": 1500
+      },
+      {
+       "name": "Dues & Subscriptions - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 150,
+       "fy2027_budget": 150
+      },
+      {
+       "name": "Legal Services",
+       "fy2025_actual": 0,
+       "fy2026_budget": 1500,
+       "fy2027_budget": 1500
+      },
+      {
+       "name": "Miscellaneous - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 250,
+       "fy2027_budget": 250
+      },
+      {
+       "name": "Gasoline - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 150,
+       "fy2027_budget": 200
+      },
+      {
+       "name": "Vehicle Repair & Maint - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 750,
+       "fy2027_budget": 750
+      },
+      {
+       "name": "Vehicle Lease Expense",
+       "fy2025_actual": 0,
+       "fy2026_budget": 1250,
+       "fy2027_budget": 1250
+      },
+      {
+       "name": "Material & Supplies - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 1500,
+       "fy2027_budget": 1500
+      }
+     ]
+    },
+    "capital": {
+     "subtotal": {
+      "fy2025_actual": 0,
+      "fy2026_budget": 17500,
+      "fy2027_budget": 17500
+     },
+     "lines": [
+      {
+       "name": "Equipment-Capital - -",
+       "fy2025_actual": 0,
+       "fy2026_budget": 17500,
+       "fy2027_budget": 17500
+      }
+     ]
+    }
+   }
+  ],
+  "local_allocations": [
+   {
+    "name": "Tourism Commission Receipts Transfer",
+    "page": 8,
+    "fy2025_actual": 361496,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "Murray - Calloway Park",
+    "page": 8,
+    "fy2025_actual": 160000,
+    "fy2026_budget": 160000,
+    "fy2027_budget": 160000
+   },
+   {
+    "name": "City Hall Annual Lease Payment",
+    "page": 8,
+    "fy2025_actual": 12570,
+    "fy2026_budget": 13000,
+    "fy2027_budget": 13000
+   },
+   {
+    "name": "Transfer to Cemetery",
+    "page": 8,
+    "fy2025_actual": 60000,
+    "fy2026_budget": 60000,
+    "fy2027_budget": 60000
+   },
+   {
+    "name": "Transfer to E911",
+    "page": 8,
+    "fy2025_actual": 260000,
+    "fy2026_budget": 260000,
+    "fy2027_budget": 260000
+   },
+   {
+    "name": "Murray Calloway Transit Authority",
+    "page": 8,
+    "fy2025_actual": 5000,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "name": "Murray Main Street",
+    "page": 8,
+    "fy2025_actual": 25000,
+    "fy2026_budget": 25000,
+    "fy2027_budget": 25000
+   },
+   {
+    "name": "Murray - Calloway Airport",
+    "page": 8,
+    "fy2025_actual": 7300,
+    "fy2026_budget": 7300,
+    "fy2027_budget": 7300
+   },
+   {
+    "name": "Animal Shelter",
+    "page": 8,
+    "fy2025_actual": 30000,
+    "fy2026_budget": 30000,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "Reappropriations",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "Special Appropriations",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "Playhouse in the Park",
+    "page": 8,
+    "fy2025_actual": 31273,
+    "fy2026_budget": 6000,
+    "fy2027_budget": 6000
+   },
+   {
+    "name": "Economic Development Funds",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 7500,
+    "fy2027_budget": 7500
+   },
+   {
+    "name": "Hope Calloway (Formerly Gentry House)",
+    "page": 8,
+    "fy2025_actual": 6000,
+    "fy2026_budget": 6000,
+    "fy2027_budget": 6000
+   },
+   {
+    "name": "Main Street Youth Center",
+    "page": 8,
+    "fy2025_actual": 5000,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "name": "Needline",
+    "page": 8,
+    "fy2025_actual": 5000,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "name": "Murray - Calloway Senior Citizens",
+    "page": 8,
+    "fy2025_actual": 5000,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "name": "Murray Art Guild",
+    "page": 8,
+    "fy2025_actual": 3500,
+    "fy2026_budget": 3500,
+    "fy2027_budget": 2000
+   },
+   {
+    "name": "Human Rights Commission",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 500,
+    "fy2027_budget": 500
+   },
+   {
+    "name": "Watch Program",
+    "page": 8,
+    "fy2025_actual": 1000,
+    "fy2026_budget": 1000,
+    "fy2027_budget": 2000
+   }
+  ],
+  "special_expenditures": [
+   {
+    "name": "KIA Cleaner Water Program 4th Street Water Main Relocation",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "American Rescue Plan Act grant expense, carried forward",
+    "page": 8,
+    "fy2025_actual": 1082372,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "National Opioids Settlement Fund Expenditure",
+    "page": 8,
+    "fy2025_actual": 60,
+    "fy2026_budget": 100000,
+    "fy2027_budget": 100000
+   },
+   {
+    "name": "Murray City Park Welcome Center Grant Expense",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 515027,
+    "fy2027_budget": 515027
+   },
+   {
+    "name": "Street Lighting to LED-EECBG Grant Expense",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 1000000,
+    "fy2027_budget": 400000
+   },
+   {
+    "name": "Murray Park Fund Expenditures",
+    "page": 8,
+    "fy2025_actual": 362255,
+    "fy2026_budget": 200000,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "Transportation Cabinet (Business Loop)",
+    "page": 8,
+    "fy2025_actual": 303839,
+    "fy2026_budget": 7758158,
+    "fy2027_budget": 7500000
+   },
+   {
+    "name": "16th St Sidewalk TAP Grant and Local Match expense",
+    "page": 8,
+    "fy2025_actual": 310795,
+    "fy2026_budget": 4354319,
+    "fy2027_budget": 3963139
+   },
+   {
+    "name": "CPPP - Resurface North 10th (Sharpe to Olive)",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 183000
+   },
+   {
+    "name": "CPPP - Resurface S 6th St",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 87000
+   },
+   {
+    "name": "Street Repairs*",
+    "page": 8,
+    "fy2025_actual": 132,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "FIREHYDRANT MARKERS (Paving)",
+    "page": 8,
+    "fy2025_actual": 419,
+    "fy2026_budget": 5000,
+    "fy2027_budget": 5000
+   },
+   {
+    "name": "Police BJA Body Worn Camera Fed Grant Expense",
+    "page": 8,
+    "fy2025_actual": 39073,
+    "fy2026_budget": 39073,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "Weaks Center Grant and match expense",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 937500,
+    "fy2027_budget": 937500
+   },
+   {
+    "name": "Murray City Park LWCF Grant Expense",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 0,
+    "fy2027_budget": 0
+   },
+   {
+    "name": "EDC Incentive Program",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 100000,
+    "fy2027_budget": 100000
+   },
+   {
+    "name": "Beautification Committee",
+    "page": 8,
+    "fy2025_actual": 2780,
+    "fy2026_budget": 7500,
+    "fy2027_budget": 7500
+   },
+   {
+    "name": "Tree Board",
+    "page": 8,
+    "fy2025_actual": 0,
+    "fy2026_budget": 7500,
+    "fy2027_budget": 7500
+   },
+   {
+    "name": "Murray-calloway Park Project Fund",
+    "page": 8,
+    "fy2025_actual": 39800,
+    "fy2026_budget": 40000,
+    "fy2027_budget": 40000
+   }
+  ],
+  "statements": [
+   {
+    "text": "The City of Murray continues to see improved general fund tax revenues with no planned increase in tax rates.",
+    "page": 3
+   },
+   {
+    "text": "A salary increase equivalent of $1.00 per hour for all City employees.",
+    "page": 3
+   },
+   {
+    "text": "The largest capital projects in the General Fund include the following: $7,500,000 for the business loop, $3,963,139 for the 16th St Sidewalk project and $1,125,000 appropriated for street paving and sidewalk improvements in the City.",
+    "page": 4
+   },
+   {
+    "text": "Direct cash transfers from the Utility Fund to the General Fund will remain the same amounts as FY26: Gas - $200,000, Water - $200,000, Sanitation - $200,000",
+    "page": 4
+   },
+   {
+    "text": "The largest capital projects in the Utility Fund are $721,235 for the waterline extension from Opportunity Drive to Robert Young Boulevard, $641,600 of system improvements with KIA Grant funding and $600,000 for a Screw Press Dewatering System installed in the Waste Water Plant.",
+    "page": 4
+   }
+  ]
+ },
+ "audited": [
+  {
+   "fy": 2021,
+   "page": 60,
+   "auditor": "Romaine & Towery, Certified Public Accountants",
+   "report_date": "2022-01-24",
+   "findings": "The schedule of findings lists no financial statement findings (\"No Matters were reported\").",
+   "findings_page": 74,
+   "revenue": [
+    {
+     "name": "Property taxes",
+     "original": 2970000,
+     "final": 2970000,
+     "actual": 3563504
+    },
+    {
+     "name": "Insurance tax",
+     "original": 1475000,
+     "final": 1475000,
+     "actual": 1767801
+    },
+    {
+     "name": "Occupational tax",
+     "original": 3300000,
+     "final": 3300000,
+     "actual": 3975455
+    },
+    {
+     "name": "Franchise taxes",
+     "original": 165000,
+     "final": 165000,
+     "actual": 187292
+    },
+    {
+     "name": "Occupational business licenses",
+     "original": 300000,
+     "final": 300000,
+     "actual": 368435
+    },
+    {
+     "name": "Payments in lieu of taxes",
+     "original": 65000,
+     "final": 65000,
+     "actual": 67120
+    },
+    {
+     "name": "Bank shares",
+     "original": 127000,
+     "final": 127000,
+     "actual": 151180
+    },
+    {
+     "name": "License and permits",
+     "original": 60000,
+     "final": 60000,
+     "actual": 71691
+    },
+    {
+     "name": "Fines and fees",
+     "original": 30800,
+     "final": 30800,
+     "actual": 112802
+    },
+    {
+     "name": "Intergovernmental revenue",
+     "original": 22000,
+     "final": 22000,
+     "actual": 11449
+    },
+    {
+     "name": "Interest",
+     "original": 40000,
+     "final": 40000,
+     "actual": 58077
+    },
+    {
+     "name": "Miscellaneous income",
+     "original": 146600,
+     "final": 146600,
+     "actual": 212323
+    },
+    {
+     "name": "Grant funds received",
+     "original": 2725496,
+     "final": 4556879,
+     "actual": 3016995
+    },
+    {
+     "name": "Transient room tax",
+     "original": 135000,
+     "final": 135000,
+     "actual": 0
+    }
+   ],
+   "spending": [
+    {
+     "name": "General government",
+     "original": 4328722,
+     "final": 4344022,
+     "actual": 2139713
+    },
+    {
+     "name": "Police department",
+     "original": 4259605,
+     "final": 4506219,
+     "actual": 3930806
+    },
+    {
+     "name": "Fire department",
+     "original": 4276405,
+     "final": 4555080,
+     "actual": 6247268
+    },
+    {
+     "name": "Street department",
+     "original": 1050124,
+     "final": 1050124,
+     "actual": 832453
+    },
+    {
+     "name": "Planning and zoning",
+     "original": 609230,
+     "final": 609230,
+     "actual": 378996
+    },
+    {
+     "name": "Debt service: principal",
+     "original": null,
+     "final": null,
+     "actual": 533326
+    },
+    {
+     "name": "Debt service: interest",
+     "original": null,
+     "final": null,
+     "actual": 68158
+    }
+   ],
+   "totals": {
+    "revenue": {
+     "original": 11561896,
+     "final": 13393279,
+     "actual": 13564124
+    },
+    "spending": {
+     "original": 14524086,
+     "final": 15064675,
+     "actual": 14130720
+    },
+    "transfers": {
+     "original": 1254000,
+     "final": 954000,
+     "actual": 1254000
+    },
+    "net_change": {
+     "original": -1708190,
+     "final": -717396,
+     "actual": 687404
+    },
+    "ending_balance": {
+     "original": 4676985,
+     "final": 6991231,
+     "actual": 8396031
+    }
+   },
+   "source": "audit2021"
+  },
+  {
+   "fy": 2022,
+   "page": 65,
+   "auditor": "Romaine & Associates, PLLC",
+   "report_date": "2023-03-08",
+   "findings": "The schedule of findings lists no financial statement findings (\"No Matters were reported\").",
+   "findings_page": 74,
+   "revenue": [
+    {
+     "name": "Property taxes",
+     "original": 2970000,
+     "final": 2970000,
+     "actual": 3571198
+    },
+    {
+     "name": "Insurance tax",
+     "original": 1500000,
+     "final": 1500000,
+     "actual": 1818810
+    },
+    {
+     "name": "Occupational tax",
+     "original": 3800000,
+     "final": 3800000,
+     "actual": 4275178
+    },
+    {
+     "name": "Franchise taxes",
+     "original": 165000,
+     "final": 165000,
+     "actual": 187832
+    },
+    {
+     "name": "Occupational business licenses",
+     "original": 300000,
+     "final": 300000,
+     "actual": 343718
+    },
+    {
+     "name": "Payments in lieu of taxes",
+     "original": 65000,
+     "final": 65000,
+     "actual": 56770
+    },
+    {
+     "name": "Bank shares",
+     "original": 135000,
+     "final": 135000,
+     "actual": 245525
+    },
+    {
+     "name": "License and permits",
+     "original": 60000,
+     "final": 60000,
+     "actual": 81434
+    },
+    {
+     "name": "Fines and fees",
+     "original": 25250,
+     "final": 25250,
+     "actual": 130267
+    },
+    {
+     "name": "Intergovernmental revenue",
+     "original": 22000,
+     "final": 22000,
+     "actual": 18876
+    },
+    {
+     "name": "Interest",
+     "original": 26000,
+     "final": 26000,
+     "actual": 71375
+    },
+    {
+     "name": "Miscellaneous income",
+     "original": 204800,
+     "final": 204800,
+     "actual": 527556
+    },
+    {
+     "name": "Contributions",
+     "original": 0,
+     "final": 1200000,
+     "actual": 1227700
+    },
+    {
+     "name": "Grant funds received",
+     "original": 3098510,
+     "final": 8299973,
+     "actual": 6985261
+    },
+    {
+     "name": "Transient room tax",
+     "original": 200000,
+     "final": 200000,
+     "actual": 0
+    }
+   ],
+   "spending": [
+    {
+     "name": "General government",
+     "original": 5204268,
+     "final": 9103281,
+     "actual": 4630142
+    },
+    {
+     "name": "Police department",
+     "original": 3924927,
+     "final": 3999927,
+     "actual": 3370732
+    },
+    {
+     "name": "Fire department",
+     "original": 3904486,
+     "final": 5053362,
+     "actual": 4398447
+    },
+    {
+     "name": "Street department",
+     "original": 1077531,
+     "final": 1378531,
+     "actual": 1283095
+    },
+    {
+     "name": "Planning and zoning",
+     "original": 444820,
+     "final": 444820,
+     "actual": 402042
+    },
+    {
+     "name": "Debt service: principal",
+     "original": 487510,
+     "final": 487510,
+     "actual": 190009
+    },
+    {
+     "name": "Debt service: interest",
+     "original": null,
+     "final": null,
+     "actual": 90724
+    }
+   ],
+   "totals": {
+    "revenue": {
+     "original": 12571560,
+     "final": 18973023,
+     "actual": 19541500
+    },
+    "spending": {
+     "original": 15043542,
+     "final": 20467431,
+     "actual": 14365191
+    },
+    "transfers": {
+     "original": 1075000,
+     "final": 4075000,
+     "actual": 3105000
+    },
+    "net_change": {
+     "original": -1396982,
+     "final": 2580592,
+     "actual": 8281309
+    },
+    "ending_balance": {
+     "original": 5589247,
+     "final": 10976623,
+     "actual": 16677340
+    }
+   },
+   "source": "audit2022"
+  },
+  {
+   "fy": 2023,
+   "page": 64,
+   "auditor": "Romaine & Associates, PLLC",
+   "report_date": "2024-03-14",
+   "findings": "The schedule of findings lists no financial statement findings (\"No Matters were reported\").",
+   "findings_page": 78,
+   "revenue": [
+    {
+     "name": "Property taxes",
+     "original": 3260000,
+     "final": 3260000,
+     "actual": 3702499
+    },
+    {
+     "name": "Insurance tax",
+     "original": 1600000,
+     "final": 1600000,
+     "actual": 2059292
+    },
+    {
+     "name": "Occupational tax",
+     "original": 3800000,
+     "final": 3800000,
+     "actual": 4583585
+    },
+    {
+     "name": "Franchise taxes",
+     "original": 175000,
+     "final": 175000,
+     "actual": 196876
+    },
+    {
+     "name": "Occupational business licenses",
+     "original": 325000,
+     "final": 325000,
+     "actual": 365303
+    },
+    {
+     "name": "Payments in lieu of taxes",
+     "original": 64000,
+     "final": 64000,
+     "actual": 49994
+    },
+    {
+     "name": "Bank shares",
+     "original": 205000,
+     "final": 205000,
+     "actual": 246156
+    },
+    {
+     "name": "License and permits",
+     "original": 55000,
+     "final": 55000,
+     "actual": 164837
+    },
+    {
+     "name": "Fines and fees",
+     "original": 80000,
+     "final": 80000,
+     "actual": 74749
+    },
+    {
+     "name": "Intergovernmental revenue",
+     "original": 20000,
+     "final": 20000,
+     "actual": 310680
+    },
+    {
+     "name": "Interest",
+     "original": 43500,
+     "final": 43500,
+     "actual": 530838
+    },
+    {
+     "name": "Miscellaneous income",
+     "original": 1628052,
+     "final": 1628052,
+     "actual": 377704
+    },
+    {
+     "name": "Contributions",
+     "original": 50000,
+     "final": 50000,
+     "actual": 200359
+    },
+    {
+     "name": "Grant funds received",
+     "original": 2732580,
+     "final": 3843953,
+     "actual": 2267507
+    }
+   ],
+   "spending": [
+    {
+     "name": "General government",
+     "original": 8972583,
+     "final": 9628881,
+     "actual": 3389918
+    },
+    {
+     "name": "Police department",
+     "original": 3786153,
+     "final": 3786153,
+     "actual": 3533399
+    },
+    {
+     "name": "Fire department",
+     "original": 4227085,
+     "final": 4727085,
+     "actual": 4314947
+    },
+    {
+     "name": "Street department",
+     "original": 1373133,
+     "final": 1373133,
+     "actual": 1270205
+    },
+    {
+     "name": "Planning and zoning",
+     "original": 468832,
+     "final": 468832,
+     "actual": 331289
+    },
+    {
+     "name": "Debt service: principal",
+     "original": 487510,
+     "final": 487510,
+     "actual": 394325
+    },
+    {
+     "name": "Debt service: interest",
+     "original": null,
+     "final": null,
+     "actual": 95234
+    }
+   ],
+   "totals": {
+    "revenue": {
+     "original": 14038132,
+     "final": 15149505,
+     "actual": 15130379
+    },
+    "spending": {
+     "original": 19315296,
+     "final": 20471594,
+     "actual": 13329317
+    },
+    "transfers": {
+     "original": 345000,
+     "final": 345000,
+     "actual": 135000
+    },
+    "net_change": {
+     "original": -4932164,
+     "final": -4977089,
+     "actual": 1936062
+    },
+    "ending_balance": {
+     "original": 5524459,
+     "final": 3418942,
+     "actual": 18613402
+    }
+   },
+   "source": "audit2023"
+  },
+  {
+   "fy": 2024,
+   "page": 64,
+   "auditor": "Romaine & Associates, PLLC",
+   "report_date": "2025-03-13",
+   "findings": "The internal control report says the auditors did not identify any material weaknesses and found no reportable noncompliance. This audit has no schedule of findings.",
+   "findings_page": 72,
+   "revenue": [
+    {
+     "name": "Property taxes",
+     "original": 3423300,
+     "final": 3423300,
+     "actual": 4065921
+    },
+    {
+     "name": "Insurance tax",
+     "original": 1600000,
+     "final": 1600000,
+     "actual": 2313203
+    },
+    {
+     "name": "Occupational tax",
+     "original": 3800000,
+     "final": 3800000,
+     "actual": 4859149
+    },
+    {
+     "name": "Franchise taxes",
+     "original": 175000,
+     "final": 175000,
+     "actual": 179425
+    },
+    {
+     "name": "Occupational business licenses",
+     "original": 325000,
+     "final": 325000,
+     "actual": 373773
+    },
+    {
+     "name": "Payments in lieu of taxes",
+     "original": 64000,
+     "final": 64000,
+     "actual": 58816
+    },
+    {
+     "name": "Bank shares",
+     "original": 245000,
+     "final": 245000,
+     "actual": 233917
+    },
+    {
+     "name": "License and permits",
+     "original": 125000,
+     "final": 125000,
+     "actual": 72605
+    },
+    {
+     "name": "Fines and fees",
+     "original": 15500,
+     "final": 15500,
+     "actual": 161496
+    },
+    {
+     "name": "Intergovernmental revenue",
+     "original": 20000,
+     "final": 20000,
+     "actual": 14244
+    },
+    {
+     "name": "Interest",
+     "original": 250000,
+     "final": 250000,
+     "actual": 729775
+    },
+    {
+     "name": "Miscellaneous income",
+     "original": 113200,
+     "final": 113200,
+     "actual": 154368
+    },
+    {
+     "name": "Contributions",
+     "original": 50000,
+     "final": 50000,
+     "actual": 109916
+    },
+    {
+     "name": "Grant funds received",
+     "original": 9466952,
+     "final": 1900491,
+     "actual": 768924
+    }
+   ],
+   "spending": [
+    {
+     "name": "General government",
+     "original": 16411971,
+     "final": 8420798,
+     "actual": 2740868
+    },
+    {
+     "name": "Police department",
+     "original": 4451841,
+     "final": 4014665,
+     "actual": 3912854
+    },
+    {
+     "name": "Fire department",
+     "original": 4921891,
+     "final": 5255493,
+     "actual": 4966375
+    },
+    {
+     "name": "Street department",
+     "original": 1022434,
+     "final": 1022434,
+     "actual": 912073
+    },
+    {
+     "name": "Planning and zoning",
+     "original": 360621,
+     "final": 360621,
+     "actual": 300523
+    },
+    {
+     "name": "Debt service: principal",
+     "original": 487510,
+     "final": 487510,
+     "actual": 401752
+    },
+    {
+     "name": "Debt service: interest",
+     "original": null,
+     "final": null,
+     "actual": 32141
+    }
+   ],
+   "totals": {
+    "revenue": {
+     "original": 19672952,
+     "final": 12106491,
+     "actual": 14095532
+    },
+    "spending": {
+     "original": 27656268,
+     "final": 19561521,
+     "actual": 13266586
+    },
+    "transfers": {
+     "original": 600000,
+     "final": 600000,
+     "actual": -1610000
+    },
+    "net_change": {
+     "original": -7383316,
+     "final": -6855030,
+     "actual": -781054
+    },
+    "ending_balance": {
+     "original": 4361860,
+     "final": 11758372,
+     "actual": 17832348
+    }
+   },
+   "source": "audit2024"
+  },
+  {
+   "fy": 2025,
+   "page": 63,
+   "auditor": "Romaine & Associates, PLLC",
+   "report_date": "2026-03-26",
+   "findings": "The schedule of findings lists no financial statement findings (\"No Matters were reported\").",
+   "findings_page": 76,
+   "revenue": [
+    {
+     "name": "Property taxes",
+     "original": 3645000,
+     "final": 3645000,
+     "actual": 4405138
+    },
+    {
+     "name": "Insurance tax",
+     "original": 2000000,
+     "final": 2000000,
+     "actual": 2631527
+    },
+    {
+     "name": "Occupational tax",
+     "original": 4200000,
+     "final": 4200000,
+     "actual": 5254711
+    },
+    {
+     "name": "Franchise taxes",
+     "original": 183914,
+     "final": 183914,
+     "actual": 193403
+    },
+    {
+     "name": "Occupational business licenses",
+     "original": 325000,
+     "final": 325000,
+     "actual": 371165
+    },
+    {
+     "name": "Payments in lieu of taxes",
+     "original": 59000,
+     "final": 59000,
+     "actual": 59954
+    },
+    {
+     "name": "Bank shares",
+     "original": 365864,
+     "final": 365864,
+     "actual": 238582
+    },
+    {
+     "name": "License and permits",
+     "original": 93140,
+     "final": 93140,
+     "actual": 49499
+    },
+    {
+     "name": "Fines and fees",
+     "original": 15000,
+     "final": 15000,
+     "actual": 157937
+    },
+    {
+     "name": "Intergovernmental revenue",
+     "original": 20000,
+     "final": 20000,
+     "actual": 18645
+    },
+    {
+     "name": "Interest",
+     "original": 500000,
+     "final": 500000,
+     "actual": 861874
+    },
+    {
+     "name": "Miscellaneous income",
+     "original": 172792,
+     "final": 172792,
+     "actual": 260136
+    },
+    {
+     "name": "Contributions",
+     "original": 150000,
+     "final": 150000,
+     "actual": 321787
+    },
+    {
+     "name": "Grant funds received",
+     "original": 5838332,
+     "final": 2601075,
+     "actual": 2173522
+    }
+   ],
+   "spending": [
+    {
+     "name": "General government",
+     "original": 8512259,
+     "final": 3822964,
+     "actual": 3842165
+    },
+    {
+     "name": "Police department",
+     "original": 3691008,
+     "final": 3691008,
+     "actual": 3585947
+    },
+    {
+     "name": "Fire department",
+     "original": 5011831,
+     "final": 5023331,
+     "actual": 4577637
+    },
+    {
+     "name": "Street department",
+     "original": 1214908,
+     "final": 1214908,
+     "actual": 1085035
+    },
+    {
+     "name": "Planning and zoning",
+     "original": 415418,
+     "final": 415418,
+     "actual": 332465
+    },
+    {
+     "name": "Debt service: principal",
+     "original": 487510,
+     "final": 487510,
+     "actual": 359868
+    },
+    {
+     "name": "Debt service: interest",
+     "original": null,
+     "final": null,
+     "actual": 74025
+    }
+   ],
+   "totals": {
+    "revenue": {
+     "original": 17568042,
+     "final": 14330785,
+     "actual": 16997880
+    },
+    "spending": {
+     "original": 19332934,
+     "final": 14655139,
+     "actual": 13857142
+    },
+    "transfers": {
+     "original": 600000,
+     "final": 600000,
+     "actual": 390000
+    },
+    "net_change": {
+     "original": -1164892,
+     "final": 275646,
+     "actual": 3530738
+    },
+    "ending_balance": {
+     "original": 10058680,
+     "final": 18107994,
+     "actual": 21375830
+    }
+   },
+   "source": "audit2025"
+  }
+ ],
+ "debt": {
+  "as_of": "2025-06-30",
+  "source": "audit2025",
+  "pages": [
+   48,
+   49,
+   50
+  ],
+  "governmental": [
+   {
+    "name": "CFSB note, 16th Street fire station",
+    "balance": 1908706,
+    "due_next_year": 241947,
+    "terms": "Construction line refinanced into a ten-year note in December 2022"
+   },
+   {
+    "name": "The Murray Bank note, north fire station",
+    "balance": 1432001,
+    "due_next_year": 124368,
+    "terms": "Monthly payments of $13,688 through July 23, 2035, at 2.78%"
+   },
+   {
+    "name": "The Murray Bank, Murray Convention Center",
+    "balance": 46117,
+    "due_next_year": 5711,
+    "terms": "4.18% for 60 months, then 5.55% for 180 months"
+   }
+  ],
+  "business": [
+   {
+    "name": "KIA loan 12/12 (water and sewer)",
+    "balance": 47775086,
+    "due_next_year": 2864384,
+    "terms": "Kentucky Infrastructure Authority Fund A, twenty years at 1%"
+   },
+   {
+    "name": "KIA loan 19-003 (water and sewer)",
+    "balance": 1138925,
+    "due_next_year": 73303,
+    "terms": "Kentucky Infrastructure Authority Fund B, twenty years at 0.5%"
+   },
+   {
+    "name": "KIA loan 19-31 (water and sewer)",
+    "balance": 1136259,
+    "due_next_year": 70683,
+    "terms": "Kentucky Infrastructure Authority Fund A, twenty years at 0.5%"
+   },
+   {
+    "name": "KIA Fund A loan (water and sewer)",
+    "balance": 265524,
+    "due_next_year": 65391,
+    "terms": "Scheduled maturities through June 1, 2029, at 1%"
+   }
+  ],
+  "schedule": [
+   {
+    "years": "2026",
+    "gov_principal": 372026,
+    "gov_interest": 67581,
+    "bus_principal": 3073761,
+    "bus_interest": 583394
+   },
+   {
+    "years": "2027",
+    "gov_principal": 379206,
+    "gov_interest": 60886,
+    "bus_principal": 3103852,
+    "bus_interest": 547141
+   },
+   {
+    "years": "2028",
+    "gov_principal": 388157,
+    "gov_interest": 52461,
+    "bus_principal": 3134242,
+    "bus_interest": 510527
+   },
+   {
+    "years": "2029",
+    "gov_principal": 396514,
+    "gov_interest": 44675,
+    "bus_principal": 3164932,
+    "bus_interest": 473553
+   },
+   {
+    "years": "2030",
+    "gov_principal": 405006,
+    "gov_interest": 36803,
+    "bus_principal": 3127875,
+    "bus_interest": 436417
+   },
+   {
+    "years": "2031-2035",
+    "gov_principal": 1435499,
+    "gov_interest": 72163,
+    "bus_principal": 16104783,
+    "bus_interest": 1621372
+   },
+   {
+    "years": "2036-2040",
+    "gov_principal": 10416,
+    "gov_interest": 25,
+    "bus_principal": 16909106,
+    "bus_interest": 652414
+   },
+   {
+    "years": "2041-2042",
+    "gov_principal": 0,
+    "gov_interest": 0,
+    "bus_principal": 1697243,
+    "bus_interest": 8429
+   }
+  ],
+  "totals": {
+   "governmental": 3386824,
+   "business": 50315794,
+   "gov_interest": 334594,
+   "bus_interest": 4833247
+  },
+  "conduit": {
+   "total": 50160000,
+   "items": [
+    {
+     "name": "Murray State University",
+     "amount": 4315000
+    },
+    {
+     "name": "Murray-Calloway County Hospital",
+     "amount": 45845000
+    }
+   ],
+   "page": 50
+  },
+  "pension": {
+   "page": 53,
+   "cers_nonhazardous": 9055797,
+   "cers_hazardous": 12788527,
+   "convention_center": 208777
+  }
+ }
+}

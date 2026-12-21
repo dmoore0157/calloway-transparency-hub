@@ -242,6 +242,16 @@ const resp = (...blocks) => ({ content: blocks, stop_reason: 'tool_use', usage: 
   const campaign = (x) => /^city:(council-2027|election-2026|911-positions|person:)/.test(x.id);
   t('city: every city record links to /city and an official source', recs.length > 20 && recs.every((x) => x.url.startsWith('/city') && (x.source_url === null || /murrayky\.gov/.test(x.source_url) || (campaign(x) && /^https:\/\/(www\.mymurray\.com|murraystatenews\.org|www\.wkms\.org|www\.murrayledger\.com)\//.test(x.source_url)))), String(recs.filter((x) => !x.url.startsWith('/city') || !(x.source_url === null || /murrayky\.gov/.test(x.source_url) || campaign(x))).map((x) => x.id)));
   t('city: new council profiles carry their campaign statements', ['hudspeth', 'avery', 'bell', 'bolin', 'cherry', 'claud', 'cunha', 'futrell', 'higginson', 'hornbuckle', 'mccuiston', 'ross', 'rouse'].every((id) => recs.some((x) => x.id === `city:person:${id}` && x.url === `/city/people/${id}`)) && /Danny Hudspeth/.test(recs.find((x) => x.id === 'city:council-2027').text));
+  {
+    const r3 = await runTool('search_records', { query: 'Murray city budget 2027 police department', types: ['city_budget'], member: null, limit: 8 }, ctx);
+    t('city money: FY2027 budget records are searchable', /city:budget:fy2027/.test(r3.text), r3.text.slice(0, 300));
+    const audits = ['2021', '2022', '2023', '2024', '2025'].map((y) => recs.find((x) => x.id === `city:audit:fy${y}`));
+    t('city money: five audited years with findings and page links', audits.every((x) => x && /Audit findings:/.test(x.text) && /#page=\d+$/.test(x.source_url)));
+    const dt = recs.find((x) => x.id === 'city:debt:fy2025');
+    t('city money: debt record carries the audited totals', Boolean(dt) && /\$3,386,824/.test(dt.text) && /\$50,315,794/.test(dt.text));
+    const b = recs.find((x) => x.id === 'city:budget:fy2027');
+    t('city money: budget record says it is a plan and names the document', Boolean(b) && /FY27 Final Budget Distribution Copy/.test(b.text) && /\$57,636,267/.test(b.text) && /no council minutes online/.test(b.text));
+  }
   t('city: no city record tied to a Fiscal Court member', recs.every((x) => x.members.length === 0));
   const fund = corpus.records.find((x) => x.id === 'city:general-fund:fy2025').text;
   const sum = (re) => [...fund.match(re)[1].matchAll(/\$([\d,]+)/g)].reduce((a, m) => a + Number(m[1].replace(/,/g, '')), 0);

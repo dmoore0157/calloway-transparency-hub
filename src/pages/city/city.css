@@ -35,3 +35,8 @@
 .city-check { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); color: var(--ink-muted); }
 .city-stance td { vertical-align: top; }
 a.card.city-person-link { display: block; } a.card.city-person.city-person-link { display: grid; }
+
+.city-money-tabs { margin: 0 0 18px; gap: 8px; }
+.city-money-tabs .chip { text-decoration: none; }
+table.data tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+.lede { max-width: 720px; }

@@ -57,7 +57,7 @@ export function CityLayout() {
 }
 
 const cards = [
-  { to: '/city/money', title: 'Follow city money', description: 'Audited General Fund results, the current budget library, and what each number means.', icon: Landmark },
+  { to: '/city/money', title: 'Follow city money', description: 'The FY2027 budget for every city fund, five audited years, line items, grants and debt.', icon: Landmark },
   { to: '/city/decisions', title: 'Follow decisions', description: 'Council meeting access, ordinances, and what is still awaiting official minutes.', icon: CalendarDays },
   { to: '/city/people', title: 'Know who serves', description: 'The new mayor and council, their 2026 vote totals and what each one promised.', icon: Users },
   { to: '/city/roads', title: 'Find city street help', description: 'Check who maintains the road, report a concern and follow its public ticket.', icon: Construction },
@@ -80,24 +80,6 @@ export function CityOverview() {
     </div>
     <p className="city-source-line">Financial figures: <Source id="audit2025" />. Council composition: <Source id="council" />.</p>
     <div className="card city-callout"><h2>Who handles what?</h2><p>The City of Murray runs city departments and its street system. Calloway County Fiscal Court has its own budget, officials and road responsibilities. The Parks Board is a shared city and county body; Murray Independent Schools and Murray State are separate institutions.</p><div className="row"><Link className="btn small" to="/roads/report">Report a road problem</Link><Link className="btn small" to="/county">Explore County records</Link><Link className="btn small" to="/city/planning">City planning and services</Link></div></div>
-  </>;
-}
-
-export function CityMoney() {
-  const city = useCity();
-  const [flow, setFlow] = useState<'expenditure' | 'revenue'>('expenditure');
-  const spending = city.facts.filter((fact) => fact.flow === flow && !fact.isTotal).sort((a, b) => b.value - a.value);
-  const max = Math.max(...spending.map((fact) => fact.value));
-  const total = spending.reduce((sum, fact) => sum + fact.value, 0);
-  return <>
-    <Meta title="Murray city money" description="FY2025 audited General Fund revenue and expenditure, with links to the city audit and budget library." />
-    <Context />
-    <div className="city-title-row"><div><h2>City money</h2><p>Actual results for the fiscal year ended June 30, 2025. These are General Fund figures, not the entire city budget or utility finances.</p></div><ShareButton title="Murray city money" /></div>
-    <div className="grid cols-2"><Stat label="Audited revenue" value={money(factById(city, 'general-revenue').value)} sub="FY2025 General Fund" /><Stat label="Audited expenditures" value={money(factById(city, 'general-spending').value)} sub="FY2025 General Fund" /></div>
-    <Section title="Every audited General Fund line" />
-    <div className="row city-flow" role="group" aria-label="Financial lines"><button className={`chip ${flow === 'expenditure' ? 'active' : ''}`} onClick={() => setFlow('expenditure')} aria-pressed={flow === 'expenditure'}>Spending</button><button className={`chip ${flow === 'revenue' ? 'active' : ''}`} onClick={() => setFlow('revenue')} aria-pressed={flow === 'revenue'}>Revenue</button></div>
-    <div className="card city-bars">{spending.map((fact) => <div className="city-bar" key={fact.id}><div className="row between"><strong>{fact.label}</strong><strong>{money(fact.value)}</strong></div><div className="city-bar-track"><span style={{ width: `${fact.value / max * 100}%` }} /></div></div>)}<p className="small muted">{spending.length} audited {flow} lines total {money(total)}, matching the General Fund {flow === 'revenue' ? 'revenue' : 'expenditure'} figure above. Transfers are listed separately in the audit. <Source id="audit2025" /></p></div>
-    <div className="card accent city-callout"><h3>Looking for FY2027?</h3><p>The City posts its FY2027 budget in the budget library. This page does not label a figure “adopted” until the final council action and amendments are verified.</p><Source id="budget" label="Open budget and audit library" /></div>
   </>;
 }
 

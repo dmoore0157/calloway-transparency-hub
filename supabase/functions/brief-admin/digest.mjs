@@ -13,12 +13,12 @@ export function roadDigest(tickets, events, site) {
     const latestReply = updates.filter((e) => e.kind === 'ai_agency_reply').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     const newLine = t.is_new ? `New report: ${clean(t.description, 200)} ` : '';
     const response = latestReply ? `Agency response: ${clean(latestReply.note, 550)} ` : updates.length ? `Latest update: ${clean(updates.sort((a, b) => b.created_at.localeCompare(a.created_at))[0].note || updates[0].to_status?.replace(/_/g, ' '), 260)}. ` : '';
-    return `• ${clean(t.road_name || t.location_text, 80)} (${t.id}; hub status: ${t.status.replace(/_/g, ' ')}). ${newLine}${response}\nTicket and full timeline: ${site}/roads/tickets/${encodeURIComponent(t.id)}`;
+    return `• ${clean(t.road_name || t.location_text, 80)} (${t.id}; hub status: ${t.status.replace(/_/g, ' ')}). ${newLine}${response}\nTicket and full timeline: ${site}/roads/tickets/${encodeURIComponent(t.id)}/`;
   }).join('\n\n');
 }
 
 export function meetingDigest(meetings, motions, votes, members, documents, site) {
-  if (!meetings.length) return 'No newly available Fiscal Court minutes this period. Browse all meetings and votes: ' + site + '/decisions/meetings';
+  if (!meetings.length) return 'No newly available Fiscal Court minutes this period. Browse all meetings and votes: ' + site + '/decisions/meetings/';
   const people = new Map(members.map((m) => [m.id, m.full_name]));
   const docs = new Map(documents.map((d) => [d.id, d]));
   const votesByMotion = new Map();
@@ -42,6 +42,6 @@ export function meetingDigest(meetings, motions, votes, members, documents, site
     const source = /^https:\/\//.test(document?.url ?? '') ? `Official minutes: ${document.url}` : 'Official minutes link not yet available';
     const caveat = meeting.verification !== 'verified' ? 'Hub extraction; check the official minutes. ' : '';
     const more = all.length > selected.length ? `\n  ${all.length - selected.length} more motions in the full meeting record.` : '';
-    return `• Fiscal Court ${meeting.kind} meeting, ${meeting.meeting_date}. ${caveat}${all.length} recorded motions.\n${actionLines.join('\n') || `  ${clean(meeting.summary?.[0] || 'No verified motion detail available.', 200)}`}${more}\n${source}\nFull hub record: ${site}/decisions/meetings/${encodeURIComponent(meeting.id)}`;
+    return `• Fiscal Court ${meeting.kind} meeting, ${meeting.meeting_date}. ${caveat}${all.length} recorded motions.\n${actionLines.join('\n') || `  ${clean(meeting.summary?.[0] || 'No verified motion detail available.', 200)}`}${more}\n${source}\nFull hub record: ${site}/decisions/meetings/${encodeURIComponent(meeting.id)}/`;
   }).join('\n\n');
 }

@@ -30,7 +30,7 @@ async function buildDigest(frequency: string) {
   const stories = recent.map((s: { title: string; source: string; source_url: string; summary: string; published_at: string }) => `${s.title} (${s.source}, ${s.published_at})\n${s.summary}\nOriginal source: ${s.source_url}`);
   const roads = roadDigest(tickets, updates, SITE);
   const court = meetingDigest(meetings, motions, votes, members, documentRows, SITE);
-  const body = `THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview dates and links before approval. Road reply summaries are AI generated and labeled on their tickets; official minutes are the authority for votes.\n\nRECENT REPORTING\n\n${stories.length ? stories.join('\n\n') : 'No newly published stories this period.'}\n\nROAD REPORTS & RESPONSES\n\n${roads}\n\nFISCAL COURT: MINUTES & VOTES\n\n${court}\n\nPLAN YOUR WEEK\nCheck meeting times and notices: ${SITE}/decisions/calendar\n\nWEATHER\nOfficial National Weather Service forecast: https://forecast.weather.gov/MapClick.php?lat=36.6103&lon=-88.3148\n\nCalloway Transparency Hub: ${SITE}/brief`;
+  const body = `THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview dates and links before approval. Road reply summaries are AI generated and labeled on their tickets; official minutes are the authority for votes.\n\nRECENT REPORTING\n\n${stories.length ? stories.join('\n\n') : 'No newly published stories this period.'}\n\nROAD REPORTS & RESPONSES\n\n${roads}\n\nFISCAL COURT: MINUTES & VOTES\n\n${court}\n\nPLAN YOUR WEEK\nCheck meeting times and notices: ${SITE}/decisions/calendar/\n\nWEATHER\nOfficial National Weather Service forecast: https://forecast.weather.gov/MapClick.php?lat=36.6103&lon=-88.3148\n\nCalloway Transparency Hub: ${SITE}/brief/`;
   return { body, hasRoads: tickets.length > 0 && (fresh.length > 0 || updates.length > 0), hasMeetings: meetings.length > 0, imageContext: [stories[0]?.split('\n')[0], tickets[0]?.road_name, meetings[0] ? `Fiscal Court meeting ${meetings[0].meeting_date}` : ''].filter(Boolean).join('; ').slice(0, 350) };
 }
 async function generateStoryImage(id: string, actor: string) {
@@ -101,8 +101,8 @@ async function sendIssue(id: string) {
     const { data: prior } = await table().from('brief_deliveries').select('sent_at').eq('issue_id', id).eq('subscriber_id', person.id).maybeSingle();
     if (prior?.sent_at) continue;
     if (sent + failed >= 90) { remaining++; continue; }
-    const unsubscribe = `${SITE}/brief/newsletter?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
-    const text = `${outgoingBody}\n\nKeep the Brief and the hub free: there are no ads and no paywall, and readers cover the running costs. Gifts buy no say over what is published.\nSupport the hub: ${SITE}/support\n\n—\nCalloway Transparency Hub · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief\nUnsubscribe: ${unsubscribe}`;
+    const unsubscribe = `${SITE}/brief/newsletter/?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
+    const text = `${outgoingBody}\n\nKeep the Brief and the hub free: there are no ads and no paywall, and readers cover the running costs. Gifts buy no say over what is published.\nSupport the hub: ${SITE}/support/\n\n—\nCalloway Transparency Hub · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief/\nUnsubscribe: ${unsubscribe}`;
     const html = issueHtml(issue.subject, outgoingBody, SITE, Deno.env.get('BRIEF_POSTAL_ADDRESS')!, unsubscribe, issue.images ?? {});
     try {
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: person.email, subject: issue.subject, text, html }) });

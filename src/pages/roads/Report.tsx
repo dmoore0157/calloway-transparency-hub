@@ -41,6 +41,7 @@ export default function Report() {
   useEffect(() => { if (!districtEdited.current) setDistrict(mapDistrict ? String(mapDistrict) : ''); }, [mapDistrict]);
   const [nearby, setNearby] = useState<Ticket[]>([]); const [confirmNotDup, setConfirmNotDup] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [result, setResult] = useState<Result | null>(null);
+  const [briefOptIn, setBriefOptIn] = useState(false);
   const mapEl = useRef<HTMLDivElement>(null); const marker = useRef<maplibregl.Marker | null>(null); const roadRef = useRef<Road | null>(null); const pendingRoad = useRef<Road | null | undefined>(undefined);
   const map = useMap(mapEl, { zoom: 10.5, fallbackText: 'The map is unavailable in this browser. Find a road above, then use the button to place an approximate pin and describe the exact spot.', onReady: (m) => { addDistrictLayer(m); m.on('click', (e) => place([e.lngLat.lng, e.lngLat.lat])); if (pendingRoad.current !== undefined) { drawRoad(m, pendingRoad.current); pendingRoad.current = undefined; } }, onGeolocate: (c) => place([c.longitude, c.latitude]) });
 
@@ -105,6 +106,8 @@ export default function Report() {
       const location_text = approx && road ? `${locText.trim()} (pin placed at the middle of ${road.name}; the exact spot is described, not marked)` : locText;
       const r = await callFn<Result>('submit-ticket', { device_token: deviceToken(), category, severity, description, location: { lat: pos[1], lng: pos[0] }, location_text, road_name: roadName || undefined, maintainer, district_hint: district ? Number(district) : undefined, contact, photo_ids: photos.filter((p) => p.id).map((p) => p.id), confirm_not_duplicate: confirmNotDup, website: '' });
       setResult(r); setStep(4); window.scrollTo({ top: 0 });
+      // Opt-in only. The reader still has to confirm by email before any Brief is sent.
+      if (briefOptIn && contact.email) callFn('brief-subscribe', { email: contact.email, frequency: 'weekly', topics: ['County', 'Schools', 'City', 'Roads', 'Weather'] }).then(() => remember('brief:signedUp', true), () => undefined);
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   if (!backendReady) return <Empty>Reporting needs the hub's backend, which is not configured in this build. Use the <a href={COUNTY.form_url}>county's form</a> directly.</Empty>;
@@ -157,6 +160,7 @@ export default function Report() {
       {maintainer === 'county' && <label className="field"><span>Magistrate district for the problem location <span className="hint">suggested from the county map; change it if needed</span></span><select className="input" value={district} onChange={(e) => { districtEdited.current = true; setDistrict(e.target.value); }}><option value="">Not sure</option>{members.filter((m) => m.district && !m.incoming).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>}
       {mapDistrict && district && Number(district) !== mapDistrict && <p className="notice warn small">The county map places your pin in District {mapDistrict}, but you selected District {district}. Check that the pin marks the exact problem spot; your selection will be kept.</p>}
       <label className="small"><input type="checkbox" checked={contact.email_opt_in} onChange={(e) => setContact({ ...contact, email_opt_in: e.target.checked })} /> Email me my tracking link and status changes</label>
+      <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={briefOptIn} onChange={(e) => setBriefOptIn(e.target.checked)} disabled={!contact.email} /> Also send me the free weekly Calloway Brief: road reports, Fiscal Court actions and local news. You'll get a confirmation email first.</label>
       <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> I authorize the hub to send this report and my contact details to the responsible {maintainer === 'city_murray' ? 'City' : maintainer === 'county' ? 'County' : 'road agency'} and relay its replies to me. <span className="hint">Untick this to keep your details with the hub; no agency submission will be made for you.</span></label>
     </>}
     {step === 3 && <>

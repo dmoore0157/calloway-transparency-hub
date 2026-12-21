@@ -8,6 +8,7 @@ import { ExplainProvider } from './components/Explain';
 import Home from './pages/Home';
 import BriefPage, { SharedStoryPage } from './pages/brief/Brief';
 import NewsletterPage from './pages/brief/Newsletter';
+import PastIssuesPage from './pages/brief/PastIssues';
 import MoneyLayout from './pages/money/MoneyLayout';
 import MoneyOverview from './pages/money/Overview';
 import Sources from './pages/money/Sources';
@@ -68,7 +69,7 @@ export default function App() {
                 <Route index element={<CityOverview />} /><Route path="money" element={<CityMoney />} /><Route path="decisions" element={<CityDecisions />} />
                 <Route path="people" element={<CityPeople />} /><Route path="roads" element={<CityRoads />} /><Route path="records" element={<CityRecords />} /><Route path="planning" element={<CityPlanning />} />
               </Route>
-              <Route path="brief" element={<BriefPage />} /><Route path="brief/story/:id" element={<SharedStoryPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} />
+              <Route path="brief" element={<BriefPage />} /><Route path="brief/story/:id" element={<SharedStoryPage />} /><Route path="brief/newsletter" element={<NewsletterPage />} /><Route path="brief/issues" element={<PastIssuesPage />} />
               <Route path="money" element={<MoneyLayout />}>
                 <Route index element={<MoneyOverview />} /><Route path="sources" element={<Sources />} /><Route path="where-it-goes" element={<WhereItGoes />} /><Route path="budget-vs-actual" element={<BudgetVsActual />} />
                 <Route path="lines" element={<Lines />} /><Route path="lines/:account" element={<LinePage />} /><Route path="grants" element={<Grants />} /><Route path="debt" element={<Debt />} />

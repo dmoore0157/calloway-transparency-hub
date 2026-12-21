@@ -15,3 +15,8 @@
   .brief-carousel-link img{position:absolute;inset:0}
   .brief-carousel-copy{position:relative;inset:auto}
 }
+.brief-issue { margin-top: 18px; }
+.brief-issue h2 { margin: 6px 0 12px; }
+.brief-issue-body h3 { font-size: 18px; margin: 22px 0 8px; color: var(--link); }
+.brief-issue-body p { line-height: 1.6; overflow-wrap: anywhere; }
+.brief-issue-art { width: 100%; height: auto; border-radius: 12px; margin: 4px 0 8px; }

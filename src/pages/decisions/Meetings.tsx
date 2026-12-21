@@ -5,6 +5,7 @@ import { dateLong, usd } from '../../lib/format';
 import { Section, SourceNote, Empty, Ext, Crumb, ShareButton, Stat } from '../../components/ui';
 import { MotionRow } from '../../components/VoteBits';
 import { FlagButton } from '../../components/FlagButton';
+import { BriefSignup } from '../../components/BriefSignup';
 
 export default function Meetings() {
   const [q, setQ] = useState('');
@@ -50,6 +51,7 @@ export function MeetingPage() {
         <SourceNote><Ext href={mt.minutes_url}>Official minutes (PDF)</Ext></SourceNote>
         <FlagButton table="meetings" id={mt.id} />
       </div>
+      <BriefSignup title="Get every Fiscal Court meeting in your inbox">Each Monday the Calloway Brief sums up what the court did and how each motion was decided, with links to the official minutes.</BriefSignup>
       {gs.length > 0 && <><Section title="Outside funding decided at this meeting" /><div className="card"><table className="data"><tbody>{gs.map((g, i) => <tr key={i}><td>{g.prog}</td><td>{g.purpose}</td><td className="num">{g.amt || '—'}</td><td><span className="badge accent">{g.stage}</span></td></tr>)}</tbody></table><p className="small" style={{ margin: '8px 0 0' }}><Link to="/money/grants">All grants and outside funding ›</Link></p></div></>}
       <Section title={`All ${ms.length} motions, in order`} />
       <ul className="list-reset grid">{ms.map((m) => <MotionRow key={m.id} m={m} showMeeting={false} />)}</ul>

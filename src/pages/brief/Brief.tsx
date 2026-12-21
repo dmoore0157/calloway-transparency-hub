@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Bookmark, CalendarPlus, ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from 'lucide-react';
 import { calendarEvents, dayOf, downloadIcs, KINDS, timeLabel, todayCentral } from '../../lib/calendar';
 import { archivedStories, fallbackStoryImage, loadStories, recentStories, storyImage, storyImageCredit, type Story } from '../../lib/brief';
+import { BriefSignup } from '../../components/BriefSignup';
 import { Meta } from '../../components/Meta';
 import { ShareButton } from '../../components/ui';
 import './brief.css';
@@ -70,7 +71,7 @@ export function WeekPlanner() {
   return <section className="brief-planner"><div className="brief-head"><div><h2>Plan your week</h2><p>Public meetings and community dates, linked to their original notices.</p></div><Link to="/decisions/calendar">Full calendar →</Link></div>{coming.length ? <><div className="brief-event-strip">{coming.map((e, i) => <button key={e.id} onClick={() => setPicked(i)} aria-pressed={selected?.id === e.id}><small>{new Date(dayOf(e.start) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short' })}</small><strong>{Number(dayOf(e.start).slice(8))}</strong><span>{e.title}</span></button>)}</div><div className="card brief-event-detail"><div className="small muted">{KINDS[selected.kind].label} · {dateLabel(dayOf(selected.start))} · {timeLabel(selected)}</div><h3>{selected.title}</h3><p>{selected.location}{selected.description ? ` · ${selected.description}` : ''}</p><div className="row"><a href={selected.source_url} target="_blank" rel="noopener noreferrer" className="btn small">Official/source notice <ExternalLink size={13} /></a><button className="btn small" onClick={() => downloadIcs([selected], 'calloway-event.ics')}><CalendarPlus size={14} /> Add to calendar</button>{selected.meeting_id && <Link to={`/decisions/meetings/${selected.meeting_id}`} className="btn small">Minutes and votes</Link>}</div></div></> : <div className="card"><p>No upcoming dates are currently listed for this week. Check the <Link to="/decisions/calendar">full calendar</Link>.</p></div>}</section>;
 }
 export function NewsletterSignup() {
-  return <section className="card brief-signup"><div><span className="kicker">The Calloway Brief · email newsletter</span><h2>A useful week, in one email.</h2><p>Local news, road-ticket updates, public meetings, and recorded votes, with links to the sources.</p></div><Link to="/brief/newsletter" className="btn primary">Get the newsletter</Link></section>;
+  return <BriefSignup title="A useful week, in one email">Every Monday: what the Fiscal Court did and how it was decided, road report updates and local news, each linked to the original source.</BriefSignup>;
 }
 export function SharedStoryPage() {
   const { id } = useParams();

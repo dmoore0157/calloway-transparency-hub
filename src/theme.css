@@ -465,3 +465,13 @@ sup.cite { font-size: 11px; margin-left: 1px; } sup.cite a { text-decoration: no
 .legend-key { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #FFFFFF; color: var(--navy); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .legend-key.off { opacity: .45; text-decoration: line-through; }
 .recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
+.brief-inline { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; border-left: 4px solid var(--mint); }
+.brief-inline-icon { color: var(--link); flex: none; margin-top: 2px; }
+.brief-inline-body { flex: 1; min-width: 0; }
+.brief-inline-body > strong { font-size: 16px; }
+.brief-inline p { margin: 4px 0 10px; font-size: 14px; line-height: 1.5; }
+.brief-inline-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.brief-inline-form .input { flex: 1 1 200px; min-width: 0; }
+.brief-inline-form .btn { flex: none; }
+.brief-inline-links { margin: 8px 0 0 !important; }
+.brief-inline.compact { margin-top: 14px; }

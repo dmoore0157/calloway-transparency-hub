@@ -14,6 +14,7 @@ import { dateLong, relTime } from '../../lib/format';
 import { normalizeRoadName, searchRoads, ticketOnRoad, type Road } from '../../lib/roads';
 import { MAX_PHOTOS, resizePhoto, uploadPhoto } from '../../lib/photos';
 import { Camera } from 'lucide-react';
+import { BriefSignup } from '../../components/BriefSignup';
 
 function TicketLocationMap({ lng, lat }: { lng: number; lat: number }) {
   const mapEl = useRef<HTMLDivElement>(null);
@@ -95,6 +96,7 @@ export default function TicketPage() {
       <div className="row"><button className="btn" disabled={busy} onClick={() => confirm('still_issue')}>Still an issue</button><button className="btn primary" disabled={busy} onClick={() => confirm('fixed')}>Looks fixed</button>{msg && <span className="small">{msg}</span>}</div>
     </div>
     <SourceNote>Resident-submitted. Reporter contact details are stored privately and never published. An email sent by the hub does not establish agency receipt or a completed repair.</SourceNote>
+    <BriefSignup title="Get road report updates each week">Each Monday the Calloway Brief lists new road reports and any county responses, alongside Fiscal Court actions and local news.</BriefSignup>
   </>);
 }
 const label = (kind: string, to: string | null) => ({ created: 'Reported through the hub', status_change: `Status changed to ${to?.replace(/_/g, ' ')}`, confirmation_still_issue: 'Confirmed still an issue', confirmation_fixed: 'Reported as fixed', note: 'Note added', merged: 'Merged as a duplicate', county_update: 'Update from the county', agency_reply: 'Agency reply received', ai_agency_reply: 'AI summary of agency reply supplied to the hub', submitted: 'Sent to road agency', edited: 'Reporter edited the description' } as Record<string, string>)[kind] ?? kind;

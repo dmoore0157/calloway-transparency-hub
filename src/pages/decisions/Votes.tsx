@@ -8,6 +8,7 @@ import { methodLabel, voteLabel } from '../../lib/analytics';
 import { dateLong, usd } from '../../lib/format';
 import { downloadCsv } from '../../lib/csv';
 import { Download } from 'lucide-react';
+import { BriefSignup } from '../../components/BriefSignup';
 
 export default function Votes() {
   const [sp, setSp] = useSearchParams();
@@ -66,6 +67,7 @@ export function MotionPage() {
         <div className="row"><FlagButton table="motions" id={m.id} /><VoteDots votes={m.votes} /></div>
       </div>
       <div className="row between" style={{ marginTop: 12 }}>{all[i - 1] ? <Link className="btn small" to={`/decisions/motions/${all[i - 1].id}`}>‹ Previous motion</Link> : <span />}<Link className="btn small" to={`/decisions/meetings/${mt.id}`}>Whole meeting</Link>{all[i + 1] ? <Link className="btn small" to={`/decisions/motions/${all[i + 1].id}`}>Next motion ›</Link> : <span />}</div>
+      <BriefSignup compact title="Follow how the court decides">Each Monday the Calloway Brief lists the motions from the latest meeting, who moved them and how they were decided, with links to the minutes.</BriefSignup>
     </>
   );
 }

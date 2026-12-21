@@ -14,6 +14,7 @@ import { useAsync } from '../../lib/useAsync';
 import { backendReady } from '../../lib/supabase';
 import { dateLong, dateShort } from '../../lib/format';
 import { palette } from '../../lib/palette';
+import { BriefSignup } from '../../components/BriefSignup';
 
 const TABS = [['/leaders', 'Profiles'], ['/leaders/promises', 'Promise scoreboard'], ['/leaders/elections', 'Elections'], ['/leaders/methodology', 'How ratings work']];
 const TURNOVER = '2027-01-04';
@@ -153,6 +154,7 @@ export function LeaderPage() {
     <ElectionHistory rows={rows} />
     {links.length > 0 && <div className="row small" style={{ marginTop: 8 }}><span className="muted">Published statements and campaign pages:</span>{links.map((l) => <Ext key={l.url} href={l.url}>{l.label}</Ext>)}</div>}
     <SourceNote>Votes from the Fiscal Court minutes; commitments from the hub's tracker under the <Link to="/leaders/methodology">published rules</Link>; audits from the Kentucky Auditor of Public Accounts; election results from the Secretary of State, the State Board of Elections and the County Clerk. The hub links every candidate's own statements and endorses no one.</SourceNote>
+    <BriefSignup title={`Keep up with ${m.full_name} and the court`}>Each Monday the Calloway Brief sums up the latest Fiscal Court meeting: what was moved, by whom and how it was decided, with links to the official minutes.</BriefSignup>
   </>);
 }
 

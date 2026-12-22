@@ -59,11 +59,12 @@
    "schedule": "Second Thursday of the month at 6:00pm Central."
   }
  },
- "pending_review": [
+ "pending_review": [],
+ "reviewed": [
   {
    "url": "https://www.murrayky.gov/assets/files/uploads/_20260210162158484_24777b99a8924535aaef3544e17df453.pdf",
-   "page": "https://www.murrayky.gov/Blog/38/budget-audit",
-   "note": "Uploaded February 10, 2026. Not used by the hub yet. Read it and decide whether it belongs in data/city/money.json (for example a budget amendment or a financial report)."
+   "reviewed": "2026-12-22",
+   "outcome": "City of Murray FY2026 budget, dated June 12, 2025 (Mayor's message May 8, 2025). Totals match the FY2026 column of the FY2027 budget: funding sources $64,507,001, total available $81,174,457, expenditures $60,688,265. Added to data/city/money.json as sources.budget2026."
   }
  ]
 }

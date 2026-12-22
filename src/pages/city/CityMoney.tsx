@@ -38,7 +38,7 @@ export function CityMoneyLayout() {
 
 function Basis() {
   return <div className="card city-callout"><h3>Which number is which</h3>
-    <p><strong>Budget</strong> figures are the City's plan, from the <Src id="budget2027" /> dated {dateLong(B.document_date)}. The Mayor's budget message is dated {dateLong(B.message_date)}. The hub has not seen the Council's vote on it, because the City has no council minutes online.</p>
+    <p><strong>Budget</strong> figures are the City's plan, from the <Src id="budget2027" /> dated {dateLong(B.document_date)}. The Mayor's budget message is dated {dateLong(B.message_date)}. The hub has not seen the Council's vote on it, because the City has posted no council minutes after April 2024. The FY2026 budget column matches the totals in the City's own <Src id="budget2026" /> dated June 12, 2025.</p>
     <p><strong>Audited</strong> figures are what actually happened, from the City's audits by {LATEST.auditor}. The budget document also prints an "FY2025 actual" column, but it groups money differently from the audit. For example, it counts grants and transfers in the General Fund. The hub shows the two side by side but never adds them together.</p>
     <p className="small muted">City money is separate from Calloway County money. <Link to="/money">See the county's budget</Link>. All City budgets and audits: <Src id="library" />.</p>
   </div>;

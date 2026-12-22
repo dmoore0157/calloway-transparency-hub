@@ -1,0 +1,69 @@
+{
+ "checked": "2026-12-22",
+ "note": "Baseline of City of Murray web pages the hub watches. Each run compares the page's document links and key text against this file, handles anything new or changed, then updates this file. Items in pending_review were seen but not yet read.",
+ "pages": {
+  "https://www.murrayky.gov/Blog/38/budget-audit": {
+   "what": "Budgets, audits and financial reports",
+   "documents": [
+    "https://www.murrayky.gov/assets/files/uploads/_20260617145347289_0d6b44124102428da1fc42560e00d9ee.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20260210162158484_24777b99a8924535aaef3544e17df453.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708085800713_d1304d429d39493fa89627019d2c6d42.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708085837479_6ab2ae7f6ecc4c058eb094c96c8fdda6.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708085855636_25a06b4945a142538acd523aa07930a0.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708085935730_f8a125c68acc4b94a2bdaf9c486d0650.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090030965_f0888f0febaa446bba1b9a421a6e556f.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090047262_6ce593a346964b52b7dc2838d629397b.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090140701_5331e3f53f85485db3461193caa32d47.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090214264_5261a11ad0d74046b0239cf5689b81d9.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090232420_36affd1ac8854abea24ca52d98030b77.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090313218_c9f7d3f67d084114b1e881b29188645b.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090328905_bede9f2b84e44ae992aae080c01b3516.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090345812_100067d7a6644373a8d3dc4a56a891f2.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708090403625_c34dbf2e391049218d37dac38392a77f.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20260618093209648_22346e3e1d434a4a96ea1223dddc439e.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091154132_34929f3fb92e4d9f84fc5cca3622560f.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091234367_161785f4828e4efb89c25418a910e555.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091251945_adc9eabfe7e943da85640d1fb530a352.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091311961_667e3c4d457e49dea005cda4ac8f4741.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091354509_15b8ad3354ac4b24a4a5f22955a8df85.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091418353_07b2a728e38242f9b94cd5475e0b9030.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091454775_010e37ddbe9d4405b692a0ae50e924ee.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091519432_3070183106b944b5be152dfb4c7a3940.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091543729_203955644ceb45dd974d77911d2a27d5.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091615745_37f79c675b5044a79243e72cdd7559c2.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091632105_86c17845a0fa433099ef9d6030cf990f.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091652199_24cb1edc04214aaea79221dd76fa3183.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708091752591_7cd25581481143a68d31defb1872c6f5.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708093418703_c314aef5f2d44984bd9af03bfc7c53bc.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708093434844_09dc16ea1a7b456cb77d6ca9fd981848.pdf",
+    "https://www.murrayky.gov/assets/files/uploads/_20250708093506063_95bfffcbd6fd435fb8f1f84ba31a0a36.pdf"
+   ]
+  },
+  "https://www.murrayky.gov/Blog/30/city-council": {
+   "what": "Council member list (member since, term ending) and meeting schedule",
+   "members": [
+    "Bob Rogers, Mayor | 2019-Present | December 2026",
+    "Jeremy Bell | 2007-present | December 2026",
+    "Johnny Bohannon | 2021-Present | December 2026",
+    "Wesley Bolin | 2016-present | December 2026",
+    "Linda Cherry | 2007-present | December 2026",
+    "Joe Darnall | 2022-present | December 2026",
+    "Bonnie Higginson | 2022-present | December 2026",
+    "Thomas Hornbuckle Jr. | 2025-present | December 2026",
+    "Danny Hudspeth | 1988-2009, Mayor 10/09-12/10, 2011-present | December 2026",
+    "Monty McCuiston | 2019-present | December 2026",
+    "Rose Ross | 2019-present | December 2026",
+    "Alice Rouse | 2019-present | December 2026",
+    "Terry Strieter | 2022-present | December 2026"
+   ],
+   "schedule": "Second Thursday of the month at 6:00pm Central."
+  }
+ },
+ "pending_review": [
+  {
+   "url": "https://www.murrayky.gov/assets/files/uploads/_20260210162158484_24777b99a8924535aaef3544e17df453.pdf",
+   "page": "https://www.murrayky.gov/Blog/38/budget-audit",
+   "note": "Uploaded February 10, 2026. Not used by the hub yet. Read it and decide whether it belongs in data/city/money.json (for example a budget amendment or a financial report)."
+  }
+ ]
+}

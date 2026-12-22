@@ -1,6 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { Webhook } from 'npm:svix@1';
 import { service, hub, SITE_URL } from './common.ts';
+import { classifyEvent, applyBriefChange } from './events.mjs';
 
 const ok = () => new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
 const fail = (code: number) => new Response('Invalid request', { status: code });
@@ -14,7 +15,7 @@ Deno.serve(async (req) => {
   const readKey = Deno.env.get('RESEND_INBOUND_API_KEY');
   const sendKey = Deno.env.get('RESEND_API_KEY');
   const domain = Deno.env.get('ROAD_REPLY_DOMAIN')?.toLowerCase();
-  if (!secret || !readKey || !sendKey || !domain) return fail(503);
+  if (!secret) return fail(503);
   const raw = await req.text();
   let event: { type?: string; data?: { email_id?: string } };
   try {
@@ -24,7 +25,17 @@ Deno.serve(async (req) => {
       'svix-signature': req.headers.get('svix-signature') ?? '',
     }) as typeof event;
   } catch { return fail(401); }
+  // The provider plan allows one webhook endpoint, so delivery problems for The Calloway Brief arrive here too.
+  // A permanent bounce, a provider suppression or a spam complaint stops newsletter mail to that address.
+  const change = classifyEvent(event);
+  if (change) {
+    const result = await applyBriefChange((name: string) => hub(service()).from(name), change);
+    if (result.error) { console.error('Brief suppression failed:', result.error); return fail(500); } // Resend retries
+    if (result.updated) console.log('Brief suppression:', change.status, result.updated);
+    return ok();
+  }
   if (event.type !== 'email.received' || !event.data?.email_id) return ok();
+  if (!readKey || !sendKey || !domain) return fail(503);
   const id = event.data.email_id;
   const sb = service();
   const response = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${readKey}` } });

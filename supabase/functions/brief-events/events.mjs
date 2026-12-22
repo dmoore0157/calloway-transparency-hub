@@ -1,4 +1,6 @@
 // Turns an email provider webhook event into a subscriber change. No Deno APIs: tested by scripts/test-brief.mjs.
+// Kept identical in brief-events and road-replies: the provider plan allows one webhook endpoint, so these events
+// reach whichever function that endpoint points to. Edit brief-events/events.mjs and copy it to road-replies.
 const clean = (value, max = 300) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const addresses = (to) => (Array.isArray(to) ? to : [to]).map((v) => String(v ?? '').trim().toLowerCase())
   // "Name <a@b.c>" or a bare address
@@ -19,4 +21,19 @@ export function classifyEvent(event) {
     return { status: 'bounced', reason: clean([data.bounce?.subType, data.bounce?.message].filter(Boolean).join(': ')) || 'Permanent bounce', emails, emailId };
   }
   return null;
+}
+
+/**
+ * Applies a change from classifyEvent. `table` returns a query builder for a hub table.
+ * A complaint is final. A bounce never overrides a complaint or an unsubscribe.
+ * @returns {Promise<{ updated: number, error?: string }>}
+ */
+export async function applyBriefChange(table, change, now = new Date().toISOString()) {
+  const from = change.status === 'complained' ? ['pending', 'active', 'unsubscribed', 'bounced'] : ['pending', 'active'];
+  const { data, error } = await table('brief_subscribers')
+    .update({ status: change.status, suppressed_at: now, suppressed_reason: change.reason, updated_at: now })
+    .in('email', change.emails).in('status', from).select('id');
+  if (error) return { updated: 0, error: error.message };
+  if (change.emailId) await table('brief_deliveries').update({ error: change.status }).eq('provider_id', change.emailId);
+  return { updated: data?.length ?? 0 };
 }

@@ -12,6 +12,15 @@ Before starting: `git fetch origin main && git merge --no-edit origin/main` on t
   murrayky.gov. Use Firecrawl only.
 - `https://www.murrayky.gov/agendaminutes` shows "No results found" until its search form is submitted. A plain scrape
   will not list documents. Use `firecrawl_agent` (below) to submit the form.
+- Since late 2026 the City's menus link "Meeting Agendas & Minutes" to a newer portal, https://documents.murrayky.gov/
+  (an OnBase Public Access app whose search service is `OBS-WEBSERVER.murrayky.gov/PublicAccessServer/api`). On
+  December 22, 2026 it showed "Loading..." with no results through Firecrawl. Each run, try it once with
+  `firecrawl_agent` ("open the portal, search City Council minutes from April 2024 to today, list every document with
+  its date and link"). If it starts returning documents, treat them as a second index: add them the same way and record
+  the portal's document links. Do not probe its API directly.
+- An open records request for the missing 2024 to 2026 minutes is drafted in
+  `docs/records-requests/2026-12-city-clerk-council-minutes.md`. Records received that way go through step 2 the same
+  way, with `minutes_url` set to where the hub publishes them and a note saying they came from a records request.
 - Document links look like `https://www.murrayky.gov//assets/AgendaMinutes/<HASH>.pdf`. Always store them with one slash:
   `https://www.murrayky.gov/assets/AgendaMinutes/<HASH>.pdf`.
 

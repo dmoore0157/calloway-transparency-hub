@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:ask": "node scripts/test-ask.mjs",
+    "test:brief": "node scripts/test-brief.mjs",
     "check:theme": "node scripts/check-theme.mjs",
     "roads": "node scripts/build-roads.mjs",
     "test:roads": "node scripts/test-roads.mjs",

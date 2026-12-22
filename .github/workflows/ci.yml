@@ -16,6 +16,8 @@ jobs:
         run: node scripts/check-data.mjs
       - name: Assistant tests (offline, no API key)
         run: node scripts/test-ask.mjs dist/data/ai-corpus.json
+      - name: Newsletter signup rules (offline)
+        run: node scripts/test-brief.mjs
       - name: Road search tests (offline)
         run: node scripts/test-roads.mjs
       - name: Theme contrast check

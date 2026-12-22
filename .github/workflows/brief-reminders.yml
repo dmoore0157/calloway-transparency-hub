@@ -1,0 +1,21 @@
+name: Remind unconfirmed Calloway Brief signups
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily, mid-morning Central. Each signup gets one reminder, two days after its confirmation email.
+    # The function decides who is due, so a late or repeated run sends nothing twice.
+    - cron: '20 15 * * *'
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send due reminders
+        env:
+          CRON_SECRET: ${{ secrets.BRIEF_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo 'BRIEF_CRON_SECRET is not configured'; exit 0; fi
+          curl --fail-with-body --retry 2 --max-time 120 -sS \
+            'https://ccvfdtgjwwjfrzcvocom.supabase.co/functions/v1/brief-subscribe' \
+            -H 'Content-Type: application/json' \
+            -H "x-brief-cron: ${CRON_SECRET}" \
+            -d '{"action":"remind_pending"}'

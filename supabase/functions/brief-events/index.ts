@@ -1,12 +1,13 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { Webhook } from 'npm:svix@1';
 import { service, hub } from './common.ts';
-import { classifyEvent } from './events.mjs';
+import { classifyEvent, applyBriefChange } from './events.mjs';
 
 const ok = (body: Record<string, unknown> = {}) => new Response(JSON.stringify({ ok: true, ...body }), { headers: { 'Content-Type': 'application/json' } });
 const fail = (code: number) => new Response('Invalid request', { status: code });
 
-// Signed Resend webhook for email.bounced, email.complained and email.suppressed.
+// Signed Resend webhook for email.bounced, email.complained and email.suppressed, for an account whose plan allows a
+// second webhook endpoint. On the one-endpoint plan these events arrive at road-replies, which applies the same rules.
 // A permanent bounce or a spam complaint stops further newsletter mail to that address.
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return fail(405);
@@ -23,14 +24,9 @@ Deno.serve(async (req) => {
   } catch { return fail(401); }
   const change = classifyEvent(event);
   if (!change) return ok({ ignored: true });
-  const sb = service(), now = new Date().toISOString();
-  // A complaint is final. A bounce never overrides a complaint or an unsubscribe.
-  const from = change.status === 'complained' ? ['pending', 'active', 'unsubscribed', 'bounced'] : ['pending', 'active'];
-  const { data, error } = await hub(sb).from('brief_subscribers')
-    .update({ status: change.status, suppressed_at: now, suppressed_reason: change.reason, updated_at: now })
-    .in('email', change.emails).in('status', from).select('id');
-  if (error) { console.error('brief-events update failed:', error.message); return fail(500); } // the provider retries
-  if (change.emailId) await hub(sb).from('brief_deliveries').update({ error: change.status }).eq('provider_id', change.emailId);
-  if (data?.length) console.log('brief-events:', change.status, data.length);
-  return ok({ updated: data?.length ?? 0 });
+  const sb = service();
+  const result = await applyBriefChange((name: string) => hub(sb).from(name), change);
+  if (result.error) { console.error('brief-events update failed:', result.error); return fail(500); } // the provider retries
+  if (result.updated) console.log('brief-events:', change.status, result.updated);
+  return ok({ updated: result.updated });
 });

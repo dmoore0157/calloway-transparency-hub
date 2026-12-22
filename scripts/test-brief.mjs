@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reminderWindow, signupPlan, REMIND_AFTER_HOURS, REMIND_WINDOW_DAYS, PURGE_AFTER_DAYS } from '../supabase/functions/brief-subscribe/hygiene.mjs';
-import { classifyEvent } from '../supabase/functions/brief-events/events.mjs';
+import { classifyEvent, applyBriefChange } from '../supabase/functions/brief-events/events.mjs';
 import { suggestEmail } from '../src/lib/emailHint.ts';
 
 let passed = 0;
@@ -58,5 +58,37 @@ test('the signup function keeps the earlier link and caps email per address', ()
   assert.match(src, /previous_confirmation_hash\.eq\.\$\{hash\}/, 'confirm accepts the previous link');
   assert.match(src, /brief:email:/, 'per-address cap');
   assert.match(src, /x-brief-cron/, 'reminder run is not public');
+});
+// A stand-in for the database client that records what a change would do.
+const fakeTable = (calls, rows = [{ id: 1 }], error = null) => (name) => {
+  const q = { name, filters: [] };
+  const chain = { update: (v) => { q.values = v; return chain; }, in: (c, v) => { q.filters.push([c, v]); return chain; }, eq: (c, v) => { q.filters.push([c, v]); return chain; },
+    select: async () => ({ data: error ? null : rows, error }), then: (resolve) => resolve({ data: null, error: null }) };
+  calls.push(q); return chain;
+};
+const run = async (name, fn) => { try { await fn(); passed++; } catch (e) { console.error(`FAIL ${name}\n  ${e.message}`); process.exitCode = 1; } };
+await run('a bounce updates only pending and active readers, and marks the delivery', async () => {
+  const calls = [], result = await applyBriefChange(fakeTable(calls), { status: 'bounced', reason: 'No such user', emails: ['a@b.co'], emailId: 'e1' }, '2026-01-01T00:00:00.000Z');
+  assert.deepEqual(result, { updated: 1 });
+  assert.equal(calls[0].name, 'brief_subscribers');
+  assert.deepEqual(calls[0].values, { status: 'bounced', suppressed_at: '2026-01-01T00:00:00.000Z', suppressed_reason: 'No such user', updated_at: '2026-01-01T00:00:00.000Z' });
+  assert.deepEqual(calls[0].filters, [['email', ['a@b.co']], ['status', ['pending', 'active']]]);
+  assert.equal(calls[1].name, 'brief_deliveries');
+  assert.deepEqual(calls[1].filters, [['provider_id', 'e1']]);
+});
+await run('a complaint also overrides unsubscribed and bounced', async () => {
+  const calls = []; await applyBriefChange(fakeTable(calls), { status: 'complained', reason: 'Marked as spam', emails: ['a@b.co'], emailId: null });
+  assert.deepEqual(calls[0].filters[1], ['status', ['pending', 'active', 'unsubscribed', 'bounced']]);
+  assert.equal(calls.length, 1, 'no delivery update without an email id');
+});
+await run('a database error is reported so the provider retries', async () => {
+  const result = await applyBriefChange(fakeTable([], [], { message: 'down' }), { status: 'bounced', reason: 'x', emails: ['a@b.co'], emailId: 'e1' });
+  assert.deepEqual(result, { updated: 0, error: 'down' });
+});
+test('the road replies webhook handles Brief events with the same rules', () => {
+  assert.equal(read('supabase/functions/road-replies/events.mjs'), read('supabase/functions/brief-events/events.mjs'), 'events.mjs copies differ');
+  const src = read('supabase/functions/road-replies/index.ts');
+  assert.ok(src.indexOf('.verify(raw') < src.indexOf('classifyEvent(event)'), 'signature is checked before any event is used');
+  assert.ok(src.indexOf('classifyEvent(event)') < src.indexOf("event.type !== 'email.received'"), 'Brief events are handled before the inbound-mail path');
 });
 console.log(`${passed} passed`);

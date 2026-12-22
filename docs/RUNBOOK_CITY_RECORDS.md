@@ -12,6 +12,10 @@ Before starting: `git fetch origin main && git merge --no-edit origin/main` on t
   murrayky.gov. Use Firecrawl only.
 - `https://www.murrayky.gov/agendaminutes` shows "No results found" until its search form is submitted. A plain scrape
   will not list documents. Use `firecrawl_agent` (below) to submit the form.
+- If `firecrawl_agent` is not available in the session (it was missing on December 22, 2026), the form cannot be
+  submitted. Skip step 1, change nothing in `index.json`, never treat documents as removed, do steps 3 and 4, and say
+  in the reply that the index step was skipped and why. A `firecrawl-gov-index` search with `domain: murrayky.gov`
+  finds City pages but not the AgendaMinutes PDFs, so it is no substitute.
 - Since late 2026 the City's menus link "Meeting Agendas & Minutes" to a newer portal, https://documents.murrayky.gov/
   (an OnBase Public Access app whose search service is `OBS-WEBSERVER.murrayky.gov/PublicAccessServer/api`). On
   December 22, 2026 it showed "Loading..." with no results through Firecrawl. Each run, try it once with

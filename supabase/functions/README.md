@@ -6,7 +6,8 @@ CORS, rate limits, captcha, admin check, audit, email). Edit `submit-ticket/comm
 | Function | Purpose |
 |---|---|
 | brief-weather | Ten-minute NWS proxy for Murray forecasts, hourly periods and alerts; stale cache on upstream failure |
-| brief-subscribe | Double opt-in newsletter signup, confirmation and unsubscribe |
+| brief-subscribe | Double opt-in newsletter signup, confirmation and unsubscribe. `remind_pending` (cron secret) sends each unconfirmed signup one reminder after two days |
+| brief-events | Signed Resend webhook (`verify_jwt: false`) for `email.bounced`, `email.complained` and `email.suppressed`: a permanent bounce or spam complaint stops newsletter mail to that address. Needs `RESEND_BRIEF_WEBHOOK_SECRET`; answers 503 until it is set |
 | brief-admin | Source-linked editorial queue, issue approval, and retryable email delivery |
 | submit-ticket | Create a public road ticket and private contact record, verify the mapped maintainer, optionally email the responsible agency with explicit resident consent, and return an honest hand-off status |
 | road-replies | Signed Resend `email.received` webhook: match the per-ticket reply address, privately retain the message, screen and summarize safe replies, and relay to an opted-in reporter; exceptions stay in Admin review |

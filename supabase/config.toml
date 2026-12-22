@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.brief-admin]
 verify_jwt = false
+
+[functions.brief-events]
+verify_jwt = false

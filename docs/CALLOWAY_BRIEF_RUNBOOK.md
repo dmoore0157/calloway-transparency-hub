@@ -17,6 +17,17 @@
 - A newsletter draft is assembled from published stories. Cubit checks the previous sent issue and the intervening records, verifies links and material updates, adjusts priority, adds meeting context, and approves only after review. Delivery is batched at up to 90 new messages per call for a low volume sender. Successes are recorded per recipient; the next scheduled run resumes partial delivery. Review sender limits before the audience exceeds 90/day or 1,000 recipients.
 - Subscriber emails, confirmation tokens, and deliveries are private server tables. Signup is double opt-in. Every issue includes an unsubscribe link and mailing address.
 
+## Unconfirmed signups, bounces and complaints
+
+Migration `0022_brief_subscriber_hygiene.sql`. Rules live in `supabase/functions/brief-subscribe/hygiene.mjs`; `npm run test:brief` checks them.
+
+- **Statuses.** `pending` (signed up, not confirmed), `active`, `unsubscribed`, `bounced` (the mailbox permanently rejected mail), `complained` (the reader marked a message as spam). Issues go only to `active`.
+- **One reminder.** `brief-reminders.yml` calls `brief-subscribe` with `{"action":"remind_pending"}` once a day, using the same `BRIEF_CRON_SECRET` as the Monday send. A signup still pending two days after its confirmation email gets a single reminder; none is sent for a signup older than 21 days. Run the workflow by hand to send due reminders now.
+- **Links keep working.** A reminder or a repeat signup issues a new link, and the link in the earlier email still confirms. Confirmation emails to one address are capped at three a day.
+- **Cleanup.** The nightly database job `brief-purge-unconfirmed` runs `hub.purge_stale_brief_signups()`: a signup never confirmed within 30 days of its last confirmation email is deleted, including one that bounced. A former reader who asked to rejoin and never confirmed is closed as unsubscribed instead, which keeps their delivery history. The signup page and the reminder state the 30 days, so change all three together.
+- **Bounces and complaints.** In Resend, add a webhook to `https://ccvfdtgjwwjfrzcvocom.supabase.co/functions/v1/brief-events` for `email.bounced`, `email.complained` and `email.suppressed`, and store its signing secret as the Edge Function secret `RESEND_BRIEF_WEBHOOK_SECRET` (a different secret from the road replies webhook). Until that is set the function answers 503 and nothing is marked. A temporary bounce is ignored. A reader marked `complained` is not emailed again, even after a new signup. A `bounced` reader can sign up again, and opening a confirmation link clears the flag.
+- **Checking the list.** `select status, count(*) from hub.brief_subscribers group by 1;` and, for a bounce, `suppressed_reason`. Confirmation still happens when the link is opened; a mail scanner that opens links can confirm on a reader's behalf, which a confirm button on the hub would prevent if it ever matters.
+
 ## Limits and follow-up
 
 - Local news intake is a human curated queue. There is no dependable licensed feed configured for local publishers, and no article is auto published. A source feed or publisher agreement can later populate drafts without relaxing editorial review.

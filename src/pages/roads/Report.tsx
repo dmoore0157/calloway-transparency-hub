@@ -135,7 +135,7 @@ export default function Report() {
       </div>
       <div className="row"><span className="small muted">Who maintains it?</span>{Object.entries(MAINTAINER_LABEL).map(([k, l]) => <button key={k} type="button" className={`chip ${maintainer === k ? 'active' : ''}`} onClick={() => setMaintainer(k)}>{l}</button>)}</div>
       {maintainer === 'state' && <div className="notice warn" style={{ marginTop: 8 }}>State routes (US and KY highways) are maintained by the Kentucky Transportation Cabinet, {COUNTY.kytc_label}: <a href={`tel:${COUNTY.kytc_phone.replace(/\D/g, '')}`}>{COUNTY.kytc_phone}</a>. You can still post it here so it is on the public record.</div>}
-      {maintainer === 'city_murray' && <div className="notice warn" style={{ marginTop: 8 }}>Streets inside Murray city limits are the {COUNTY.murray_label}: <a href={`tel:${COUNTY.murray_phone.replace(/\D/g, '')}`}>{COUNTY.murray_phone}</a>. You can still post it here.</div>}
+      {maintainer === 'city_murray' && <div className="notice warn" style={{ marginTop: 8 }}>Streets inside Murray city limits are the {COUNTY.murray_label}: <a href={`tel:${COUNTY.murray_phone.replace(/\D/g, '')}`}>{COUNTY.murray_phone}</a>, extension {COUNTY.murray_ext}. You can still post it here.</div>}
       {nearby.length > 0 && <div className="notice" style={{ marginTop: 8 }}><strong>Already reported nearby?</strong> {nearby.map((t) => <span key={t.id}><Link to={`/roads/tickets/${t.id}`}>{t.id} ({CATEGORY_LABEL[t.category]})</Link> </span>)}<label className="small" style={{ display: 'block', marginTop: 4 }}><input type="checkbox" checked={confirmNotDup} onChange={(e) => setConfirmNotDup(e.target.checked)} /> This is a different problem</label></div>}
     </div>
     {step === 1 && <>

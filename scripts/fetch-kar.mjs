@@ -23,7 +23,7 @@ const pad3 = (n) => String(Number(n)).padStart(3, '0');
 async function get(url, probe = false) {
   for (let attempt = 1; attempt <= (probe ? 1 : 4); attempt++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'CallowayTransparencyHub/1.0 (+https://dmoore0157.github.io/calloway-transparency-hub)' } });
+      const r = await fetch(url, { headers: { 'User-Agent': 'CallowayTransparencyHub/1.0 (+https://opencalloway.org)' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.text();
     } catch (e) { if (probe || attempt === 4) throw new Error(`${url}: ${e.message}`); await sleep(1500 * attempt); }

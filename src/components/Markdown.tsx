@@ -32,7 +32,8 @@ export function Markdown({ text, cite }: { text: string; cite: (n: number) => Re
   return <div className="md">{blocks}</div>;
 }
 
-const HUB = /^https:\/\/dmoore0157\.github\.io\/calloway-transparency-hub\//;
+// The hub's own pages: opencalloway.org, and the earlier GitHub Pages address older saved answers used (it redirects).
+const HUB = /^https?:\/\/(?:(?:www\.)?opencalloway\.org|dmoore0157\.github\.io\/calloway-transparency-hub)(?=[\/?#]|$)/i;
 function inline(s: string, cite: (n: number) => ReactNode): ReactNode[] {
   const out: ReactNode[] = []; let k = 0;
   const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;

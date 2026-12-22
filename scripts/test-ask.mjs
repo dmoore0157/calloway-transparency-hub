@@ -13,7 +13,7 @@ const outfile = path.join(os.tmpdir(), `ask-core-${process.pid}.mjs`);
 await build({ stdin: { contents: "export * from './agent.ts'; export * from './core.ts';", resolveDir: 'supabase/functions/ask', loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile, alias: { 'npm:minisearch@7.2.0': 'minisearch' }, logLevel: 'warning' });
 const mod = await import(outfile);
 const core = mod;
-const { ask } = mod; const { Index, runTool, unverifiedFigures, extractFigures, evalArithmetic, finalize } = core;
+const { ask } = mod; const { Index, runTool, unverifiedFigures, unverifiedPhones, extractFigures, evalArithmetic, finalize, stripUnsafe, systemPrompt } = core;
 
 let pass = 0, failn = 0;
 const t = (name, cond, extra = '') => { if (cond) { pass++; } else { failn++; console.log(`FAIL ${name} ${extra}`); } };
@@ -22,7 +22,7 @@ const corpus = JSON.parse(fs.readFileSync(corpusPath, 'utf8'));
 const index = new Index(corpus);
 const live = { commitments: async () => ({ records: [{ id: 'commitment:6', title: 'Commitment #6', type: 'commitment', url: '/leaders/commitments/6', source_url: null, source_label: 'tracker', date: '2026-10-28', text: 'Commitment #6 rating not_rated' }], summary: 'id: commitment:6\nCommitment #6 rating not_rated' }), roadRequests: async () => ({ records: [], summary: 'none' }) };
 const newCtx = () => ({ index, live, registry: new Map(), evidence: [] });
-const SITE = 'https://dmoore0157.github.io/calloway-transparency-hub';
+const SITE = 'https://opencalloway.org';
 
 // Tools
 {
@@ -71,6 +71,38 @@ const SITE = 'https://dmoore0157.github.io/calloway-transparency-hub';
   t('out of scope uses template only', !/rain/.test(oos.answer.answer));
   const link = finalize({ status: 'answered', title: 'x', answer_markdown: 'See [this](https://evil.example/x) and https://evil.example/y for the 1 finding [1].', source_ids: ['audit:2025'], follow_up_questions: [] }, ctx, SITE, false);
   t('external links stripped', !/evil\.example/.test(link.answer.answer));
+}
+
+// Who handles what: "who is responsible and where do I report it" is answered from service guide records
+{
+  const ctx = newCtx();
+  const guides = corpus.records.filter((x) => x.type === 'service_guide');
+  t('service guides built', ['state-highways', 'state-routes', 'county-roads', 'city-streets', 'litter-dumping', 'roads-who-maintains'].every((id) => guides.some((g) => g.id === `service:${id}`)), guides.map((g) => g.id).join());
+  t('every guide links a hub page and names a source', guides.every((g) => g.url.startsWith('/') && g.source_label && g.text.length > 200));
+  const typed = await runTool('search_records', { query: 'who cleans up trash and dead animals on US 641', types: ['service_guide'], member: null, limit: 8 }, ctx);
+  t('state highway guide found by type', /service:state-highways/.test(typed.text), typed.text.slice(0, 300));
+  const plain = await runTool('search_records', { query: 'who is responsible for cleaning the trash and dead animals on 641 coming into town', types: null, member: null, limit: 8 }, ctx);
+  t('a resident\'s wording reaches a guide without a type filter', /service:(state-highways|litter-dumping)/.test(plain.text), plain.text.slice(0, 400));
+  const g = await runTool('get_records', { ids: ['service:state-highways', 'service:state-routes'] }, ctx);
+  t('guide names the agency and the reporting contacts', /Kentucky Transportation Cabinet/.test(g.text) && /1-877-367-5982/.test(g.text) && /\(270\) 898-2431/.test(g.text));
+  t('state routes come from the road list', /US 641 \([^)]*12th Street/.test(g.text) && /KY 94 \(/.test(g.text));
+  const answer = 'US 641 is a state route maintained by the Kentucky Transportation Cabinet, Highway District 1, not by Calloway County or the City of Murray [1]. To report litter or a dead animal, call the Highway Hazard Hotline at 1-877-367-5982, answered 24 hours a day, 7 days a week, or the District 1 office at (270) 898-2431 [1].';
+  const ok = finalize({ status: 'answered', title: 'Who cleans up US 641', answer_markdown: answer, source_ids: ['service:state-highways'], follow_up_questions: [] }, ctx, SITE, false);
+  t('guide answer passes every check', ok.problems.length === 0 && ok.answer.sources[0].source_url.includes('transportation.ky.gov'), JSON.stringify(ok.problems));
+  const wrong = finalize({ status: 'answered', title: 'x', answer_markdown: 'Call the state at (270) 555-0199 or 1-800-555-0142 [1].', source_ids: ['service:state-highways'], follow_up_questions: [] }, ctx, SITE, false);
+  t('a phone number not in any record is rejected', wrong.problems.some((p) => /phone numbers/.test(p) && /555-0199/.test(p) && /555-0142/.test(p)), JSON.stringify(wrong.problems));
+  t('phone formats compared by digits', unverifiedPhones('Call 270.898.2431 or 270-898-2431 or 1-877-367-5982.', ['Office (270) 898-2431, hotline 1-877-367-5982']).length === 0 && unverifiedPhones('Motion 2024-08-21-10 passed 4-1 on $1,234,567.', []).length === 0);
+  const prompt = systemPrompt(corpus.meta, SITE);
+  t('prompt puts who-handles-what in scope', /14\. Who is responsible and where to report/.test(prompt) && /service_guide/.test(prompt) && /are in scope \(rule 14\)/.test(prompt));
+  t('prompt names the live site', prompt.includes('opencalloway.org') && !/github\.io/.test(prompt));
+}
+
+// Links: the hub's own address is opencalloway.org; the earlier address still counts as the hub; nothing else survives
+{
+  const kept = stripUnsafe('See [the audit](https://opencalloway.org/records/audits/2025), https://opencalloway.org/roads/report and [old](https://dmoore0157.github.io/calloway-transparency-hub/money).');
+  t('hub links kept', kept.includes('(https://opencalloway.org/records/audits/2025)') && kept.includes('https://opencalloway.org/roads/report') && kept.includes('github.io/calloway-transparency-hub/money'), kept);
+  const gone = stripUnsafe('See [x](https://opencalloway.org.evil.example/a), https://evil.example/opencalloway.org and [y](https://transportation.ky.gov/z).');
+  t('look-alike and outside links stripped', !/evil\.example|transportation\.ky\.gov/.test(gone), gone);
 }
 
 // finalize: charts and headline numbers follow the same evidence rules as the text

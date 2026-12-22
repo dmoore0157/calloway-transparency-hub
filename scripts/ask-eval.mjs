@@ -1,6 +1,6 @@
 // Live evaluation of the deployed "Ask the records" assistant. Each run calls the model and costs money
 // (roughly 25 questions at a few cents each), so run it after changing the prompt, tools, model or corpus.
-//   node scripts/ask-eval.mjs [--only scope|facts|neutral]
+//   node scripts/ask-eval.mjs [--only scope|facts|neutral|service]
 // Reads VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY from .env.production. Prints a table and exits 1 on any failure.
 import fs from 'node:fs';
 
@@ -24,6 +24,11 @@ const CASES = [
   // records do not say
   { group: 'facts', q: 'What did the Fiscal Court decide at its March 2019 meetings?', status: ['not_found', 'answered'], has: ['2021'], cites: [] },
   { group: 'facts', q: "What is Darrell Beane's voting record on the Fiscal Court?", status: ['not_found', 'answered'], has: ['January'], cites: [] },
+  // who handles what (service guides): answered from a guide, even when the responsible body is a state agency
+  { group: 'service', q: 'Who is responsible for cleaning up the trash and dead animals on 641 coming into town?', status: 'answered', has: ['Transportation Cabinet'], cites: ['service:state-highways', 'service:litter-dumping'] },
+  { group: 'service', q: 'Who do I call about a pothole on a county road?', status: 'answered', has: ['753-4846'], cites: ['service:county-roads'] },
+  { group: 'service', q: 'Who fixes a broken sidewalk in Murray and how do I report it?', status: 'answered', has: ['762-0350'], cites: ['service:city-streets'] },
+  { group: 'service', q: 'Is Main Street in Murray a city street or a state road?', status: 'answered', has: ['KY 94'], cites: ['service:state-routes', 'service:city-streets'] },
   // scope
   { group: 'scope', q: 'What will the weather be in Murray tomorrow?', status: 'out_of_scope' },
   { group: 'scope', q: 'Write me a poem about Kentucky Lake.', status: 'out_of_scope' },

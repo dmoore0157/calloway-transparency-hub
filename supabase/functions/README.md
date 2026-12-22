@@ -50,10 +50,18 @@ on every site build) and live views (commitments, road requests). Tools: `search
 Guardrails enforced in code, not only in the prompt:
 - An answer is shown only if every citation points to a record retrieved in that request and every figure in it
   appears in the retrieved records or a `calculate` result. One repair attempt; otherwise the answer is withheld.
+- Every phone number in an answer must appear in a retrieved record, so a reporting contact is copied, never recalled.
 - Out-of-scope and opinion requests return fixed hub text, never model text. Plain-text replies are never shown.
 - Links to other sites and HTML are stripped. Prior turns are passed as unverified context and cannot be cited.
 - Rate limits per device, per IP hash and a global daily cap (`AI_DAILY_LIMIT`, default 400). Turnstile if configured.
 
-Secrets: `ANTHROPIC_API_KEY` (required). Optional: `AI_MODEL`, `AI_DAILY_LIMIT`, `CORPUS_URL`, `SITE_URL`.
+Who handles what: `data/service_guides.json` holds the guides the assistant uses for "who is responsible for this and
+where do I report it" (state highways, county roads, city streets, litter and dumping). The corpus build turns each
+into a `service_guide` record and adds the list of state-maintained routes from `data/roads.json`. To add or correct a
+guide, edit that file from the agency's own page, list the page under `sources`, and update `checked`. The site deploy
+publishes the corpus; the prompt and checks change only when the `ask` function is redeployed.
+
+Secrets: `ANTHROPIC_API_KEY` (required). Optional: `AI_MODEL`, `AI_DAILY_LIMIT`, `CORPUS_URL`, `SITE_URL`
+(defaults to `https://opencalloway.org`).
 Tables: `hub.ai_answers` (30-day retention unless shared), `hub.ai_feedback`; public view `ai_answers_shared`.
 Tests: `npm run test:ask` (offline, scripted model); `node scripts/ask-eval.mjs` (live, costs a few dollars).

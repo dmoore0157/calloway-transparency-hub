@@ -16,7 +16,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const OUT = opt('--out', 'data/roads.json');
 const FROM = opt('--from', null);
 const SAVE = opt('--save', null);
-const UA = 'CallowayTransparencyHub/1.0 (+https://dmoore0157.github.io/calloway-transparency-hub)';
+const UA = 'CallowayTransparencyHub/1.0 (+https://opencalloway.org)';
 
 const KYTC = { url: 'https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KYTC_All_Roads/FeatureServer/0', where: "CO_NAME='Calloway' AND STATUS<>'NOT OPEN'", fields: 'RT_UNIQUE,RD_NAME,RT_PREFIX,RT_NUMBER,RT_SUFFIX,GOV_LEVEL,SURFTYPE,STATUS,DMI_LEN_MI,BEGIN_MP,EXTR_DATE', page: 2000 };
 const E911 = { url: 'https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_911_Road_Centerlines_WGS84WM/MapServer/0', where: "County_L='Calloway County' OR County_R='Calloway County'", fields: 'St_PreDir,St_Name,St_PosTyp,St_PosDir,FromAddr_L,ToAddr_L,FromAddr_R,ToAddr_R,IncMuni_L,IncMuni_R,UnincCom_L,UnincCom_R,RoadClass,DateUpdate', page: 1000 };

@@ -1,0 +1,64 @@
+{
+  "about": "Who-handles-what guides for the Ask the Records assistant (record type service_guide). Each guide says which government or agency is responsible for a common local problem and where to report it. Every statement must come from the listed sources; the first source is the one the assistant links. Re-check the sources and update `checked` when a contact changes. The list of state routes is not kept here: scripts/build-ai-corpus.mjs writes it from data/roads.json.",
+  "checked": "2026-12-21",
+  "guides": [
+    {
+      "id": "roads-who-maintains",
+      "title": "Who handles a road problem in Calloway County: state, county, city or private road",
+      "url": "/roads/report",
+      "tags": ["roads", "who to call", "report a problem", "potholes", "signs", "drainage"],
+      "text": "Who is responsible for a problem on a road or along its right-of-way depends on who maintains that road. A public road in Calloway County is maintained by one of three governments. State routes, which are every US and KY numbered highway, are maintained by the Kentucky Transportation Cabinet (KYTC), a state agency, even where they pass through Murray. County roads are maintained by the Calloway County Road Department. City streets inside Murray that are not state routes are maintained by the City of Murray Street Department. Private roads are maintained by their owners. The hub's road list is built from the Kentucky Transportation Cabinet's road data, which records the maintainer of each road, and the hub's road report page shows the maintainer for the spot you pick. Start with the agency that maintains the road. The hub has separate guides for state highways, county roads, City of Murray streets, and litter and illegal dumping, each with where to report.",
+      "sources": [
+        { "label": "Kentucky Transportation Cabinet road data (All Roads in Kentucky), as published in the hub's road list", "url": null }
+      ]
+    },
+    {
+      "id": "state-highways",
+      "title": "State highways in Calloway County (US 641 and other US and KY routes): who maintains them and where to report litter, dead animals, potholes or hazards",
+      "url": "/roads/report",
+      "tags": ["roads", "state highway", "US 641", "12th Street", "KYTC", "litter", "trash", "dead animals", "roadkill", "potholes", "who to call", "report a problem"],
+      "text": "US and KY numbered highways in Calloway County are state routes. They are maintained by the Kentucky Transportation Cabinet (KYTC), Highway District 1, based in Paducah. They are not maintained by Calloway County or the City of Murray, including the stretches inside Murray city limits. KYTC's State Primary Road System listing for Calloway County puts US 641 on the state-maintained system for its whole length in the county: from the Tennessee line at Hazel, by way of Midway and 12th Street in Murray, to the Marshall County line north of Dexter. Calloway County is one of the counties in KYTC Highway District 1. A University of Kentucky Transportation Center summary of KYTC district maintenance lists pothole patching, mowing, sign maintenance, litter cleanup and dead-animal pickup among the maintenance work the highway districts do. Where to report a problem on a state highway: KYTC's Highway Hazard Hotline, 1-877-FOR-KYTC (1-877-367-5982), is answered 24 hours a day, 7 days a week, and takes reports of maintenance concerns and other hazards along state highways. The hotline page also links an online Report a Pothole / Hazard form. The KYTC District 1 office in Paducah is at (270) 898-2431. For an immediate danger on any road, call 911. The hub's records do not show how often KYTC schedules litter pickup on a given route.",
+      "sources": [
+        { "label": "Kentucky Transportation Cabinet, Highway Hazard Hotline", "url": "https://transportation.ky.gov/IncidentManagement/Pages/Highway-Hazard-Hotline.aspx" },
+        { "label": "Kentucky Transportation Cabinet, State Primary Road System, Calloway County (July 29, 2024)", "url": "https://transportation.ky.gov/Planning/State%20Primary%20Road%20System%20Lists/Calloway.pdf" },
+        { "label": "Kentucky Transportation Cabinet, Highway District 1", "url": "https://transportation.ky.gov/DistrictOne" },
+        { "label": "Kentucky Transportation Center, Balancing District Roadway Maintenance Responsibilities", "url": "https://kp.uky.edu/knowledge-portal/articles/balancing-district-roadway-maintenance-responsibilities" }
+      ]
+    },
+    {
+      "id": "county-roads",
+      "title": "County roads in Calloway County: who maintains them and where to report a problem",
+      "url": "/roads/report",
+      "tags": ["roads", "county road", "Road Department", "potholes", "who to call", "report a problem"],
+      "text": "County roads in Calloway County are maintained by the Calloway County Road Department, 105 East Sycamore Street Extended, Murray. The county's Road Concerns page has an online form for reporting a road issue. For an issue that needs prompt attention during regular working hours, it says to call the Road Department at (270) 753-4846, Monday through Friday, 7:00 a.m. to 3:30 p.m. Outside those hours, for an issue that cannot wait until the next business day, it says to call the Calloway County Sheriff's Office at (270) 753-3151 so the concern can be relayed. For emergencies it says to call 911. A county road problem can also be posted on the hub's road report page, where its status is tracked in public. The county's pages name the Road Department as the place to report road damage and hazards. They do not say who removes litter or dead animals from county roads. This guide covers county roads only: a US or KY numbered highway is a state route, and a street inside Murray may be a city street.",
+      "sources": [
+        { "label": "Calloway County, Road Concerns page and form", "url": "https://callowaycountyky.gov/calloway-county-road-concern/" },
+        { "label": "Calloway County, contact page", "url": "https://callowaycountyky.gov/contact/" }
+      ]
+    },
+    {
+      "id": "city-streets",
+      "title": "City of Murray streets: who maintains them and where to report a problem",
+      "url": "/city/roads",
+      "tags": ["roads", "city", "Murray", "city street", "Street Department", "sidewalks", "drainage", "who to call", "report a problem"],
+      "text": "City of Murray (not county). Streets inside Murray that are not state routes are maintained by the City of Murray Street Department, 201 Andrus Drive. The city's Street Department page lists roadway maintenance, sidewalk maintenance, right-of-way and drainage maintenance, and traffic control signs and markings maintenance among its functions. To report a roadway, sidewalk or storm water drainage issue, the page gives (270) 762-0350, extension 4148, and a Street Department Record of Complaint form. Several main streets in Murray are state routes maintained by the Kentucky Transportation Cabinet and not by the city, for example 12th Street (US 641) and Main Street (KY 94); the hub's list of state-maintained routes names the others. The city's Street Department page does not mention litter or dead animal pickup. For city refuse collection, the Murray Sanitation Department is at (270) 762-0380.",
+      "sources": [
+        { "label": "City of Murray, Street Department", "url": "https://www.murrayky.gov/Blog/16/street-department" },
+        { "label": "City of Murray, City Departments Contact Information", "url": "https://www.murrayky.gov/Blog/139/contact-us" }
+      ]
+    },
+    {
+      "id": "litter-dumping",
+      "title": "Litter, trash and illegal dumping in Calloway County: who handles it and where to report it",
+      "url": "/roads/report",
+      "tags": ["litter", "trash", "illegal dumping", "dump site", "solid waste", "who to call", "report a problem"],
+      "text": "Who handles litter or dumped trash depends on where it is. Along a state highway (any US or KY numbered route, including US 641 and 12th Street in Murray), the road and its right-of-way are maintained by the Kentucky Transportation Cabinet; see the state highways guide for where to report. For illegal dumping and dump sites, Calloway County's illegal dumping page asks residents to report them to the Calloway County Solid Waste Coordinator or a county official, who can enforce local laws and ordinances that prohibit illegal dumping. The same page says littering along road rights-of-way is illegal. The county's contact page lists the Solid Waste Coordinator with the Courthouse Annex, 201 South 4th Street, Murray, (270) 753-2920, and the county's forms page has a Public Solid Waste Complaint form. Inside Murray, the Murray Sanitation Department, (270) 762-0380, handles city refuse collection, including missed pickups and complaints. The county's pages do not say who picks up litter along county roads.",
+      "sources": [
+        { "label": "Calloway County, Illegal Dumping in Calloway County", "url": "https://callowaycountyky.gov/2021/12/22/illegal-dumping-in-calloway-county/" },
+        { "label": "Calloway County, contact page", "url": "https://callowaycountyky.gov/contact/" },
+        { "label": "Calloway County, Public Solid Waste Complaint form", "url": "https://callowaycountyky.gov/wp-content/uploads/2021/12/abatement-of-nuisance.pdf" },
+        { "label": "City of Murray, Sanitation Department", "url": "https://www.murrayky.gov/Blog/13" }
+      ]
+    }
+  ]
+}

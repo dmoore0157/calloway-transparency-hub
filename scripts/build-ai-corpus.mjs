@@ -31,6 +31,10 @@ const cityCouncil = read('data/city/council_2027.json');
 const cityMoney = read('data/city/money.json');
 const cityLaw = read('data/city/law.json');
 const cityMin = read('data/city/minutes.json');
+// Who-handles-what guides (which government is responsible for a local problem and where to report it), and the
+// hub's road list, which carries the maintainer the state records for each road.
+const serviceGuides = read('data/service_guides.json');
+const roadList = read('data/roads.json');
 
 const byId = Object.fromEntries(members.map((m) => [m.id, m]));
 const name = (id) => (id ? byId[id]?.full_name ?? id : 'not named');
@@ -271,6 +275,34 @@ for (const o of officials.offices) add({ id: `office:${o.id}`, type: 'office', d
       add({ id: `city:person:${p.id}`, type: 'city_official', date: cc.compiled, title: `${p.name}, ${role} (from January 2027): campaign statements`, text: `${p.name}, ${role} (City of Murray, not county), term starting ${fmtDay(cc.term.starts)}. ${p.role === 'mayor' ? p.background : `${p.incumbent ? 'Returning member' : 'New member'}${p.occupation ? `, ${p.occupation}` : ''}; ${p.votes.toLocaleString('en-US')} votes in 2026, ${p.rank} of ${cc.election.council.length} candidates for 12 seats.`} ${p.statements.length ? `What ${p.name} said during the 2026 campaign: ${p.statements.map((st) => `${st.topic}: ${said(st)} (${where(st)})`).join(' ')}` : `${p.name} answered neither the Chamber of Commerce candidate survey nor the Murray State News questionnaire; the hub found no published campaign statement.`}${p.e911 ? ` On a 911 review: ${p.e911.stance}.` : ''} No record check yet: the hub has not added City Council minutes.`, url: `/city/people/${p.id}`, source_url: p.statements[0] ? srcUrl(p.statements[0]) : cs.wkms.url, source_label: p.statements[0] ? cs[p.statements[0].source].label : cs.wkms.label, tags: [...cityTag, p.name, p.name.replace(/ Jr\.$/, '').split(' ').at(-1), role, 'promises', 'campaign'] });
     }
   }
+}
+
+// Who handles what: one record per guide, plus the list of state-maintained routes taken from the road list, so
+// "who is responsible for X and where do I report it" is answered from a record like every other question.
+{
+  const fmtDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const checked = fmtDay(serviceGuides.checked);
+  for (const g of serviceGuides.guides) {
+    const [first, ...rest] = g.sources;
+    add({
+      id: `service:${g.id}`, type: 'service_guide', date: serviceGuides.checked, title: g.title,
+      text: `${g.text}${rest.length ? ` Also checked: ${rest.map((x) => x.label).join('; ')}.` : ''} Contacts checked against the agencies' own pages on ${checked}; the agency's page controls if a number has changed since.`,
+      url: g.url, source_url: first.url, source_label: first.label, tags: g.tags,
+    });
+  }
+  // A state route is listed under its route number ("US 641", "KY 94"); its aliases are the local names along it.
+  const isRoute = (n) => /^(US|KY) \d+[A-Z]?$/.test(n);
+  const routes = roadList.roads.filter((r) => r.maintainer === 'state' && isRoute(r.name))
+    .sort((x, y) => (x.name.startsWith('US') ? 0 : 1) - (y.name.startsWith('US') ? 0 : 1) || parseInt(x.name.slice(3), 10) - parseInt(y.name.slice(3), 10) || x.name.localeCompare(y.name));
+  if (routes.length < 10) { console.error(`service guides: only ${routes.length} state routes found in data/roads.json`); process.exit(1); }
+  const local = (r) => (r.aliases ?? []).filter((n) => /[a-z]/.test(n) && !/^(US|KY)?\s*\d/.test(n));
+  add({
+    id: 'service:state-routes', type: 'service_guide', date: roadList.kytc_extracted ?? roadList.built,
+    title: 'State-maintained routes in Calloway County (US and KY highways) and the local road names along them',
+    text: `Roads in Calloway County that the Kentucky Transportation Cabinet (KYTC) maintains, from the state's own road data (KYTC All Roads in Kentucky, extracted ${fmtDay(roadList.kytc_extracted ?? roadList.built)}). Calloway County and the City of Murray do not maintain these routes. Each route is followed by the local road names that run along at least part of it: ${routes.map((r) => `${r.name}${local(r).length ? ` (${local(r).join(', ')})` : ''}`).join('; ')}. A local road name can cover both a state-maintained stretch and a county or city stretch, so use the hub's road report page to see the maintainer at an exact spot. Problems on any of these routes go to KYTC; see the state highways guide for where to report.`,
+    url: '/roads/report', source_url: null, source_label: 'Kentucky Transportation Cabinet road data (All Roads in Kentucky), as published in the hub\'s road list',
+    tags: ['roads', 'state highway', 'KYTC', 'state route', 'who to call', ...routes.map((r) => r.name)],
+  });
 }
 
 // About the hub itself, so "how does this site work" questions are answerable from records too

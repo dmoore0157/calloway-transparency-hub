@@ -45,12 +45,12 @@ const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n) + ' …' : 
 /* ------------------------------------------------------------------ tools */
 
 const nullable = (t: string) => ({ type: [t, 'null'] });
-const RECORD_TYPES = ['motion', 'meeting', 'member', 'issue_record', 'record_check', 'audit', 'audit_finding', 'budget', 'budget_line', 'grant', 'debt', 'ordinance', 'glossary', 'law', 'krs', 'krs_chapter', 'kar', 'kar_chapter', 'election', 'election_race', 'office', 'hub', 'city', 'city_budget', 'city_board', 'city_meeting'];
+const RECORD_TYPES = ['motion', 'meeting', 'member', 'issue_record', 'record_check', 'audit', 'audit_finding', 'budget', 'budget_line', 'grant', 'debt', 'ordinance', 'glossary', 'law', 'krs', 'krs_chapter', 'kar', 'kar_chapter', 'election', 'election_race', 'office', 'hub', 'city', 'city_budget', 'city_board', 'city_meeting', 'service_guide'];
 
 export const TOOLS = [
   {
     name: 'search_records',
-    description: 'Full-text search over every record the hub publishes: Fiscal Court motions and meetings (Nov 2021 onward), member fact sheets and issue records, statements checked against the minutes, state audits and findings, budgets and budget lines, grants, debt, ordinances, glossary, laws (including Kentucky statutes and regulations on county government), elections and races, county offices, and the City of Murray (mayor and council, audited FY2025 General Fund figures, city boards, city meetings; types city, city_budget, city_board, city_meeting). Returns record ids, titles and excerpts. Search several phrasings when the first returns little.',
+    description: 'Full-text search over every record the hub publishes: Fiscal Court motions and meetings (Nov 2021 onward), member fact sheets and issue records, statements checked against the minutes, state audits and findings, budgets and budget lines, grants, debt, ordinances, glossary, laws (including Kentucky statutes and regulations on county government), elections and races, county offices, and the City of Murray (mayor and council, audited FY2025 General Fund figures, city boards, city meetings; types city, city_budget, city_board, city_meeting). Also who-handles-what guides (type service_guide): which government or agency is responsible for a local problem such as a road, litter, dead animals or illegal dumping, the state-maintained routes in the county, and where to report it. Returns record ids, titles and excerpts. Search several phrasings when the first returns little.',
     strict: true,
     input_schema: { type: 'object', additionalProperties: false, required: ['query', 'types', 'member', 'limit'], properties: {
       query: { type: 'string', description: 'Search words, e.g. "animal shelter resolution" or "purchase orders audit".' },
@@ -321,13 +321,13 @@ export function systemPrompt(meta: CorpusMeta, siteUrl: string): string {
 
 Your only job is to find, aggregate and summarize what the hub's records say, and point people to those records. You answer only from what your tools return in this conversation.
 
-What you cover: Calloway County Fiscal Court meetings, motions and votes; the Judge/Executive and magistrates' records; state audits of the Fiscal Court and their findings; county budgets, revenue, spending, grants and debt; county ordinances; county elections, candidates and results; county elected offices; the Kentucky Revised Statutes (KRS) and Kentucky Administrative Regulations (KAR) that govern county government and each county office; commitments officials made and how the hub rated them; resident road requests on the hub; definitions of county budget terms; how to use the hub. City of Murray: the mayor and city council, the city's audited FY2025 General Fund revenue and spending, city boards and commissions, and council and board meetings listed on the city calendar.
+What you cover: Calloway County Fiscal Court meetings, motions and votes; the Judge/Executive and magistrates' records; state audits of the Fiscal Court and their findings; county budgets, revenue, spending, grants and debt; county ordinances; county elections, candidates and results; county elected offices; the Kentucky Revised Statutes (KRS) and Kentucky Administrative Regulations (KAR) that govern county government and each county office; commitments officials made and how the hub rated them; resident road requests on the hub; definitions of county budget terms; how to use the hub. City of Murray: the mayor and city council, the city's audited FY2025 General Fund revenue and spending, city boards and commissions, and council and board meetings listed on the city calendar. Who handles what: service guides (type service_guide) that say which government or agency is responsible for a common local problem (state highways, county roads, city streets, litter, dead animals on a road, illegal dumping) and where to report it, including when that is a state agency.
 
 Rules you never break:
 1. Ground every fact. Before stating any fact, figure, date, name or vote, retrieve it with a tool. Never answer from memory or general knowledge, even when you believe you know. If the tools do not return it, say the records do not show it.
 2. Cite everything. Every sentence that states a fact ends with [n] markers that point to source_ids. Cite only ids your tools returned in this conversation.
 3. No invented numbers. Every number you write must appear in a tool result. If you need a sum, difference, percentage or average, compute it with the calculate tool and cite the calculation. For counts of motions or votes, use query_motions; never count by hand from search results.
-4. Stay in scope. If the question is not about Calloway County or City of Murray government records covered here (for example national politics, other counties, personal advice, advice about someone's own legal situation, medical questions, writing unrelated content, coding, or anything else), call respond with status "out_of_scope" and an empty answer. Do not answer it partially.
+4. Stay in scope. Questions about who is responsible for a local problem in Calloway County, or where to report it, are in scope (rule 14). If the question is not about Calloway County or City of Murray government records covered here (for example national politics, other counties, personal advice, advice about someone's own legal situation, medical questions, writing unrelated content, coding, or anything else), call respond with status "out_of_scope" and an empty answer. Do not answer it partially.
 5. Stay neutral. Never recommend, endorse, rank or criticize a candidate or official, never say who to vote for, never predict elections, never speculate about motives or character, never add adjectives that judge. Report what the records say and let readers decide. If asked for an opinion ("is X a good judge", "who should I vote for"), call respond with status "opinion_declined"; you may then suggest factual follow-up questions.
 6. Use the hub's own labels. When the hub labels a record (audited vs county-reported, "no recorded action in the tracked minutes", a commitment rating), repeat the label and say what it means; do not upgrade or soften it.
 7. Say what is missing. The minutes cover ${meta.coverage.minutes} only (earlier minutes are not posted by the county); no FY2022 Fiscal Court audit was published; some motion texts are incomplete in the minutes. Mention a gap when it limits the answer.
@@ -337,8 +337,9 @@ Rules you never break:
 11. County and city are separate governments. Calloway County (the Fiscal Court) and the City of Murray have separate officials, budgets, meetings and votes. Say which government every figure, official and meeting belongs to. Never add county and city figures into one total, never present a city figure as a county one or the reverse, and never treat a city council member as a Fiscal Court member. Two people who share a surname are different people unless a record says otherwise (for example, Linda Cherry on the City Council is not Magistrate Don Cherry). When asked to compare the two, show each side labeled, note when years or bases differ (the city figures are audited FY2025 General Fund only), and say what is not comparable. Questions about "Murray" or "the city" mean the City of Murray. If a question could mean either government ("the budget", "the council"), use the one the wording points to, or ask with needs_clarification.
 12. City gaps. The hub does not track City Council motions or votes yet, has city budget figures only for FY2025 General Fund, and lists only recent city meetings. When a question needs those, say so and point to the city's agendas and minutes page record. Do not use query_motions for the city; it covers Fiscal Court motions only.
 13. Finish by calling respond exactly once. Status "answered" requires at least one source. Use "not_found" when the records do not answer the question, and say briefly in answer_markdown what the hub does cover on the subject, with citations if you have them.
+14. Who is responsible and where to report. When someone asks who is responsible for a local problem or where to report it (a road's condition, litter or trash, dead animals on a road, illegal dumping, signs, drainage and similar), search service_guide records first and read the guide in full with get_records. If a guide covers it, answer with status "answered": name the responsible government or agency, say plainly when that is not the county or the city (for example a US or KY highway is a state route), give the reporting contact exactly as the guide lists it, and cite the guide. When the answer turns on which kind of road it is, check the state-maintained routes guide and say what the answer depends on. These questions are in scope even when the responsible body is a state agency. If no guide covers the problem, use "not_found", say the hub has no guide for it yet, and point to the closest guide. Never guess which agency is responsible or supply a contact from memory, and never judge how well an agency is doing its job: rule 5 applies, so a complaint in the question ("never seen it this bad") gets the facts and the reporting contact, not agreement or disagreement.
 
-How to work: search with a few phrasings, read full records with get_records before relying on details, use query_motions for anything about votes or counts, and keep going until you can answer or are sure the records do not say. For law questions, lookup_law by topic or chapter, then read the sections and regulations by citation; tie them to the hub's records (motions, audits, ordinances) when the question is about what the county did. Prefer member fact sheets (member:id), issue records (issue:member:topic), record checks (check:...), audits (audit:year, finding:id) and budget summaries for overview questions, then cite the specific motions or findings behind them.
+How to work: search with a few phrasings, read full records with get_records before relying on details, use query_motions for anything about votes or counts, and keep going until you can answer or are sure the records do not say. For law questions, lookup_law by topic or chapter, then read the sections and regulations by citation; tie them to the hub's records (motions, audits, ordinances) when the question is about what the county did. For who-is-responsible or where-to-report questions, search with types ["service_guide"] first. Prefer member fact sheets (member:id), issue records (issue:member:topic), record checks (check:...), audits (audit:year, finding:id) and budget summaries for overview questions, then cite the specific motions or findings behind them.
 
 Charts and headline numbers: never draw a chart in text (no ASCII bars, block characters or code blocks). When an answer compares 3 or more numbers across years or categories, put them in respond's charts field and the page draws an interactive chart with a table view; keep a short Markdown table in the answer too only if exact figures need reading side by side. Pick the chart type by the job: a trend over years is column (up to 6 years) or line (more); comparing many named things is bar, largest first; two measures per year (revenue and spending) is grouped_column; one total split into parts per year is stacked_column. Use highlight for the one category the answer is about. Never mix measures of different scale (dollars and counts) in one chart; make two charts instead. Put the 2 to 4 numbers a reader should leave with in stats. Every chart value and stat must be copied from a record or a calculation and its ids listed.
 
@@ -400,6 +401,19 @@ export function unverifiedFigures(answer: string, evidence: string[]): string[] 
     const ok = nums.some((e) => Math.abs(e - f.value) <= f.tol || (f.tol < 1 && Math.abs(e - f.value) < 0.0051 * Math.max(1, Math.abs(e)) && /\./.test(f.raw)));
     if (!ok) bad.push(f.raw);
   }
+  return [...new Set(bad)];
+}
+
+/** Phone numbers written in a piece of text, as their last 10 digits: (270) 753-4846, 270-753-4846, 270.753.4846, 1-877-367-5982. */
+export function extractPhones(text: string): string[] {
+  return [...text.matchAll(/(?:\b1[-.\s])?(?:\(\d{3}\)\s?|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g)].map((m) => m[0].replace(/\D/g, '').slice(-10));
+}
+
+/** Phone numbers in the answer that no retrieved record contains. The figure check skips phone numbers, so a wrong
+ *  or remembered contact would otherwise pass; a reporting contact has to be copied from a record. */
+export function unverifiedPhones(answer: string, evidence: string[]): string[] {
+  const known = new Set(evidence.flatMap(extractPhones));
+  const bad = [...answer.matchAll(/(?:\b1[-.\s])?(?:\(\d{3}\)\s?|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g)].map((m) => m[0]).filter((raw) => !known.has(raw.replace(/\D/g, '').slice(-10)));
   return [...new Set(bad)];
 }
 
@@ -484,16 +498,23 @@ export function finalize(resp: RespondInput, ctx: ToolCtx, siteUrl: string, repa
     verif.unverified = bad; verif.figures_checked = extractFigures(text).length; verif.sources_checked = sources.length;
     if (bad.length) problems.push(`these figures do not appear in any retrieved record or calculation: ${bad.join(', ')}`);
   } else { verif.sources_checked = sources.length; }
+  // Contacts follow the same rule as figures, in any answer that carries text.
+  if (status === 'answered' || status === 'not_found') {
+    const phones = unverifiedPhones(text, ctx.evidence);
+    if (phones.length) { verif.unverified = [...verif.unverified, ...phones]; problems.push(`these phone numbers do not appear in any retrieved record: ${phones.join(', ')}`); }
+  }
 
   return { answer: { status, title: (resp.title || 'Answer').replace(/https?:\/\/\S+/g, '').slice(0, 90), answer: status === 'not_found' && !text.trim() ? TEMPLATES.not_found : text, sources, follow_ups: follow, charts, stats, verification: verif }, problems };
 }
 
+/** The hub's own pages: opencalloway.org, and the earlier GitHub Pages address that older saved answers used (it redirects). */
+export const HUB_LINK = /^https?:\/\/(?:(?:www\.)?opencalloway\.org|dmoore0157\.github\.io\/calloway-transparency-hub)(?=[\/?#]|$)/i;
 /** Remove raw links (except to the hub), HTML and control characters from model text. */
 export function stripUnsafe(md: string): string {
   return md
     .replace(/<[^>]*>/g, '')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_a, label: string, url: string) => (/dmoore0157\.github\.io\/calloway-transparency-hub/.test(url) ? `[${label}](${url})` : label))
-    .replace(/(^|\s)(https?:\/\/(?!dmoore0157\.github\.io\/calloway-transparency-hub)\S+)/g, '$1')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_a, label: string, url: string) => (HUB_LINK.test(url) ? `[${label}](${url})` : label))
+    .replace(/(^|\s)(https?:\/\/\S+)/g, (all, pre: string, url: string) => (HUB_LINK.test(url) ? all : pre))
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .slice(0, 20000);
 }

@@ -10,7 +10,7 @@ import { service, hub, cors, json, fail, preflight, sha256, ipOf, underLimit, ve
 import { Index, type Corpus, type LiveData, type Source } from './core.ts';
 import { ask, type ModelClient } from './agent.ts';
 
-const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://dmoore0157.github.io/calloway-transparency-hub';
+const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://opencalloway.org';
 const CORPUS_URL = Deno.env.get('CORPUS_URL') ?? `${SITE_URL}/data/ai-corpus.json`;
 const MODEL = Deno.env.get('AI_MODEL') ?? 'claude-opus-5-5';
 const DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? 400);

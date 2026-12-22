@@ -54,7 +54,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(url, binary = false) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'CallowayTransparencyHub/1.0 (+https://dmoore0157.github.io/calloway-transparency-hub)' } });
+      const r = await fetch(url, { headers: { 'User-Agent': 'CallowayTransparencyHub/1.0 (+https://opencalloway.org)' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return binary ? Buffer.from(await r.arrayBuffer()) : await r.text();
     } catch (e) { if (attempt === 4) throw new Error(`${url}: ${e.message}`); await sleep(1500 * attempt); }

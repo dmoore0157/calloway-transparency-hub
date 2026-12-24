@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.brief-events]
 verify_jwt = false
+
+[functions.brief-special]
+verify_jwt = false

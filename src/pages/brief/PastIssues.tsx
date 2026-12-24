@@ -19,7 +19,38 @@ function Linked({ text }: { text: string }) {
     : <Fragment key={i}>{part}</Fragment>)}</>;
 }
 
+
+const specialPhotos: Record<string, { alt: string; caption: string }> = {
+  hero: { alt: 'An illuminated snowman and colorful float in the Murray Christmas parade.', caption: 'The Light Up Murray Christmas Parade' },
+  family: { alt: 'David Moore’s family gathered around a Christmas tree, including his grandfather, Papa Aubrey.', caption: 'A Christmas we’ll always treasure. With love, in memory of Papa Aubrey.' },
+  parade_start: { alt: 'Participants carrying the Rotary Light Up Murray Christmas Parade banner.', caption: 'The parade begins' },
+  firetruck: { alt: 'A decorated fire truck with a glowing green wreath and parade spectators.', caption: 'Christmas lights on Main Street' },
+  daughter: { alt: 'David’s daughter in a festive red outfit with a giant candy prop beside a decorated parade float.', caption: 'My daughter, ready for the Christmas parade a few years ago. A memory I will always cherish.' },
+};
+function SpecialBody({ issue }: { issue: Issue }) {
+  const blocks = issue.body.split(/\n{2,}/);
+  return <div className="brief-special">
+    <div className="brief-special-subtitle">FROM THE HEART OF OUR COMMUNITY</div>
+    <div className="brief-special-title">Merry Christmas,<br />Calloway County</div>
+    <div className="brief-special-byline">A personal letter from David Moore</div>
+    {blocks.map((block, i) => {
+      const m=block.match(/^\[photo:([a-z_]+)\]$/);
+      if(m) {
+        const photo=specialPhotos[m[1]], url=issue.images[m[1]];
+        return photo && typeof url==='string' && url.startsWith('https://') ? <figure className={m[1]==='family'?'brief-special-family':''} key={i}><img src={url} alt={photo.alt} loading="lazy" /><figcaption>{photo.caption}</figcaption>{m[1]==='family'&&<small>Family photo from a few years ago · gently retouched</small>}</figure> : null;
+      }
+      if (block === 'IN LOVING MEMORY' || block === 'CHRISTMAS PARADE MEMORIES, THEN AND NOW' || block === 'A SEASON OF GIVING') return <h3 className="brief-special-label" key={i}>{block}</h3>;
+      if(block==='Help keep the Hub free in 2027 and beyond') return <h3 className="brief-special-give" key={i}>{block}</h3>;
+      if(block.startsWith('Support the Hub: ')) return <p key={i}><a className="brief-special-button" href="/support/">Support the Hub →</a></p>;
+      if(block.startsWith('Gifts are received by Cited Digital LLC')) return <small key={i}>{block}</small>;
+      if(block==='Merry Christmas, from my family to yours.') return <p className="brief-special-sign" key={i}>{block}</p>;
+      return <p key={i}>{block.split('\n').map((line,j)=><Fragment key={j}>{j>0&&<br/>}<Linked text={line}/></Fragment>)}</p>;
+    })}
+  </div>;
+}
+
 function IssueBody({ issue }: { issue: Issue }) {
+  if (issue.frequency === 'special') return <SpecialBody issue={issue} />;
   const blocks = issue.body.split(/\n{2,}/);
   return <div className="brief-issue-body">
     {issue.images.hero && <img src={issue.images.hero} alt="" className="brief-issue-art" loading="lazy" />}
@@ -55,14 +86,14 @@ export default function PastIssuesPage() {
   }, [id]);
   const issue = id ? (selected?.id === id ? selected : null) : issues?.[0];
   return <>
-    <Meta title={issue?.subject ?? 'Past issues of the Calloway Brief'} description={issue ? `Read the ${sentLabel(issue.sent_at)} Calloway Brief: local news, decisions and road updates with original sources.` : 'Read recent issues of the Calloway Brief, the free weekly email about Calloway County government, roads and local news.'} />
-    <div className="brief-head"><div><span className="kicker">The Calloway Brief · email newsletter</span><h1>{id ? 'The Calloway Brief' : 'Past issues'}</h1><p>This is what lands in your inbox every Monday. Every item links to the original record or reporting.</p></div><Link to="/brief/newsletter">Signup options →</Link></div>
+    <Meta title={issue?.subject ?? 'Past issues of the Calloway Brief'} description={issue?.frequency === 'special' ? 'A personal Christmas letter from David Moore, remembering family and celebrating our neighbors.' : issue ? `Read the ${sentLabel(issue.sent_at)} Calloway Brief: local news, decisions and road updates with original sources.` : 'Read recent issues of the Calloway Brief, the free weekly email about Calloway County government, roads and local news.'} />
+    <div className="brief-head"><div><span className="kicker">The Calloway Brief · email newsletter</span><h1>{id ? 'The Calloway Brief' : 'Past issues'}</h1><p>{issue?.frequency==='special' ? 'A special edition of the Calloway Brief.' : 'This is what lands in your inbox every Monday. Every item links to the original record or reporting.'}</p></div><Link to="/brief/newsletter">Signup options →</Link></div>
     {id && <p><Link to="/brief/issues">← All recent issues</Link></p>}
     {!id && issues === null && <p className="card">Loading past issues…</p>}
     {!id && issues?.length === 0 && <p className="card">Past issues are not available right now. You can still <Link to="/brief/newsletter">sign up</Link>.</p>}
-    {!id && issues && issues.length > 1 && <nav className="brief-categories" aria-label="Choose an issue">{issues.map((x) => <Link key={x.id} className="chip" to={`/brief/issues/${x.id}`}>{sentLabel(x.sent_at)}</Link>)}</nav>}
+    {!id && issues && issues.length > 1 && <nav className="brief-categories" aria-label="Choose an issue">{issues.map((x) => <Link key={x.id} className="chip" to={`/brief/issues/${x.id}`}>{sentLabel(x.sent_at)}{x.frequency==='special' ? ' · Special edition' : ''}</Link>)}</nav>}
     {id && !issue && <p className="card">{loadedId !== id ? 'Loading issue…' : 'This sent issue is not available. Browse the recent issues instead.'}</p>}
-    {issue && <article className="card brief-issue"><div className="row between"><span className="kicker">Sent {sentLabel(issue.sent_at)}</span><ShareButton title={`${issue.subject} | Calloway County Transparency Hub`} text={`Read the ${sentLabel(issue.sent_at)} Calloway Brief, with links to the original sources.`} url={`/brief/issues/${issue.id}/`} /></div><h2>{issue.subject}</h2><IssueBody issue={issue} />{!id && <Link className="btn small" to={`/brief/issues/${issue.id}`}>Open this issue →</Link>}</article>}
+    {issue && <article className="card brief-issue"><div className="row between"><span className="kicker">Sent {sentLabel(issue.sent_at)}</span><ShareButton title={`${issue.subject} | Calloway County Transparency Hub`} text={issue.frequency==='special' ? 'A personal Christmas letter to Calloway County.' : `Read the ${sentLabel(issue.sent_at)} Calloway Brief, with links to the original sources.`} url={`/brief/issues/${issue.id}/`} /></div><h2>{issue.subject}</h2><IssueBody issue={issue} />{!id && <Link className="btn small" to={`/brief/issues/${issue.id}`}>Open this issue →</Link>}</article>}
     <BriefSignup onIssuesPage title="Like what you see? Get the next one">Every Monday: what the Fiscal Court did, road report updates and local news, with links to the sources.</BriefSignup>
   </>;
 }

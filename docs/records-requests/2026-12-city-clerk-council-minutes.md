@@ -1,6 +1,6 @@
 # Open records request: Murray City Council minutes, April 2024 to date
 
-Status: draft, not yet sent. Fill in the bracketed lines, then send by email to cityclerk@murrayky.gov.
+Status: sent by email to cityclerk@murrayky.gov on 2026-12-24 (UTC). The City owes a written answer within five business days, not counting weekends and legal holidays (KRS 61.880(1)). Requester details are left out of this public copy.
 
 ---
 

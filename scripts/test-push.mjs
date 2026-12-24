@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { calendarAlerts, storyAlert, DAY } from '../supabase/functions/push/alerts.ts';
+
+const now = Date.parse('2026-12-24T16:00:00Z');
+const story = { id: 'old-source / new-story', title: 'A public record', source: 'Local publisher', summary: 'Sourced summary' };
+const news = storyAlert(story);
+assert.equal(news.topic, 'news');
+assert.equal(news.url, '/brief/story/old-source%20%2F%20new-story/');
+assert.equal(news.key, storyAlert({ ...story, title: 'Corrected title' }).key);
+assert.equal(news.body, 'Local publisher: Sourced summary');
+
+const publicEvent = { id: 'city', kind: 'public_meeting', title: 'Council meeting', all_day: false, start: '2026-12-25T09:00:00-06:00', location: 'City Hall' };
+const future = { ...publicEvent, id: 'later', title: 'Library event', start: '2026-12-26T18:00:00-06:00' };
+const old = { ...publicEvent, id:'past', start:'2026-12-23T18:00:00-06:00' };
+const special = { ...publicEvent, id: 'special', title: 'Special meeting' };
+const county = {...publicEvent, uid:'county-old-uid', title:'County board'};
+const result = calendarAlerts([county], [publicEvent, future, old, special], now);
+assert.equal(result.scheduled.length, 3);
+assert.equal(result.reminders.length, 3);
+assert.ok(result.reminders.some(a => a.scheduleKey === 'special:special'));
+assert.ok(result.reminders.some(a => a.body.includes('9:00 AM CST') && a.body.includes('City Hall')));
+assert.ok(!result.reminders.some(a => a.title.includes('Library')));
+assert.equal(calendarAlerts([{ ...county, uid: 'changed-feed-uid' }], [], now).scheduled[0].key, result.scheduled[0].key);
+assert.notEqual(calendarAlerts([], [{ ...publicEvent, start: '2026-12-26T09:00:00-06:00' }], now).scheduled[0].key, result.scheduled[1].key);
+assert.equal(calendarAlerts([county], [{ ...publicEvent, title: county.title }], now).scheduled.length, 1);
+const summer = { id: 'summer', kind: 'community', title: 'Festival', start: '2027-07-04', all_day: true };
+assert.equal(calendarAlerts([], [summer], Date.parse('2027-07-03T17:00:00Z') - 1).reminders.length, 0);
+assert.equal(calendarAlerts([], [summer], Date.parse('2027-07-03T17:00:00Z')).reminders.length, 1);
+assert.equal(calendarAlerts([], [summer], Date.parse('2027-07-03T17:00:00Z') + DAY).reminders.length, 0);
+console.log('Push alert payload, stable keys, date/time, upcoming windows and deduplication tests passed.');

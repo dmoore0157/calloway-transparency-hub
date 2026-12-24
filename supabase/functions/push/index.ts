@@ -14,9 +14,10 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { service, hub, json, fail, preflight, sha256, ipOf, underLimit, str } from './common.ts';
+import { calendarAlerts, storyAlert, DAY, type Alert } from './alerts.ts';
 
 const SITE = (Deno.env.get('PUBLIC_SITE_URL') ?? 'https://opencalloway.org').replace(/\/$/, '');
-const TOPICS = ['meetings', 'minutes', 'brief'] as const;
+const TOPICS = ['meetings', 'minutes', 'brief', 'news', 'calendar', 'calendar_reminders'] as const;
 // Browser push services. An address anywhere else is refused, so the hub never posts to arbitrary hosts.
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|android\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const STATUS: Record<string, string> = {
@@ -25,7 +26,6 @@ const STATUS: Record<string, string> = {
 };
 
 type Sub = { endpoint: string; p256dh: string; auth: string };
-type Alert = { key: string; topic: string; title: string; body: string; url: string };
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
@@ -89,7 +89,7 @@ async function published(sb: SupabaseClient): Promise<Alert[]> {
   for (const e of added.events ?? []) {
     if (e.kind !== 'public_meeting' || !e.start || day(e.start).getTime() < now) continue;
     if (!/special/i.test(`${e.title} ${e.description ?? ''}`)) continue;
-    out.push({ key: `special:${e.id}`, topic: 'meetings', title: 'Special meeting called', body: `${e.title}: ${e.all_day ? fmtDate(e.start) : fmtWhen(e.start)}${e.location ? `, ${e.location}` : ''}.`, url: '/decisions/calendar' });
+    out.push({ key: `special:${e.id}`, topic: 'meetings', alsoTopics: ['calendar'], title: 'Special meeting called', body: `${e.title}: ${e.all_day ? fmtDate(e.start) : fmtWhen(e.start)}${e.location ? `, ${e.location}` : ''}.`, url: '/decisions/calendar' });
   }
   const { data: issues } = await hub(sb).from('brief_issues').select('id, subject, sent_at').eq('status', 'sent').gte('sent_at', new Date(now - 3 * 86400e3).toISOString());
   for (const i of issues ?? []) out.push({ key: `brief:${i.id}`, topic: 'brief', title: 'The Calloway Brief is out', body: String(i.subject ?? 'This week in Calloway County.').slice(0, 140), url: '/brief' });
@@ -99,9 +99,48 @@ async function published(sb: SupabaseClient): Promise<Alert[]> {
 async function state(sb: SupabaseClient, k: string) { const { data } = await hub(sb).from('push_state').select('v').eq('k', k).maybeSingle(); return data?.v ?? null; }
 async function setState(sb: SupabaseClient, k: string, v: string) { await hub(sb).from('push_state').upsert({ k, v }); }
 
+/** Mark existing entries in batches without alerting them. Fail closed if the baseline cannot be saved. */
+async function seedAlerts(sb: SupabaseClient, alerts: Alert[], flag: string) {
+  for (let i = 0; i < alerts.length; i += 200) {
+    const { error } = await hub(sb).from('push_seen').upsert(alerts.slice(i, i + 200).map((a) => ({ key: a.key })), { onConflict: 'key', ignoreDuplicates: true });
+    if (error) throw error;
+  }
+  const { error } = await hub(sb).from('push_state').upsert({ k: flag, v: new Date().toISOString() });
+  if (error) throw error;
+}
+
+async function newsAlerts(sb: SupabaseClient): Promise<Alert[]> {
+  const initialized = await state(sb, 'news_baseline');
+  const stories: Alert[] = [];
+  for (let offset = 0; ; offset += 200) {
+    let q = hub(sb).from('brief_stories').select('id,title,source,summary').eq('status', 'published').order('id');
+    if (initialized) q = q.gte('reviewed_at', new Date(Date.now() - 3 * DAY).toISOString());
+    const { data, error } = await q.range(offset, offset + 199);
+    if (error) throw error;
+    stories.push(...(data ?? []).map(storyAlert));
+    if (!data || data.length < 200) break;
+  }
+  if (!initialized) { await seedAlerts(sb, stories, 'news_baseline'); return []; }
+  return stories;
+}
+
+async function eventAlerts(sb: SupabaseClient): Promise<Alert[]> {
+  const [county, added] = await Promise.all([getJson(`${SITE}/data/calendar/county.json`), getJson(`${SITE}/data/calendar/added.json`)]);
+  if (!Array.isArray(county.events) || !county.events.length || !Array.isArray(added.events)) throw new Error('Calendar data unavailable');
+  const { scheduled, reminders } = calendarAlerts(county.events, added.events, Date.now());
+  // First run remembers existing schedule entries, but still allows upcoming reminders.
+  if (!(await state(sb, 'calendar_baseline'))) { await seedAlerts(sb, scheduled, 'calendar_baseline'); return reminders; }
+  return [...scheduled, ...reminders];
+}
+
 async function run(sb: SupabaseClient) {
   if (!(await underLimit(sb, 'push:run', 1, 60))) return { skipped: 'ran in the last minute' };
   const items = await published(sb);
+  // A news or calendar feed failure must not stop existing Brief, minute or ticket notifications.
+  for (const load of [newsAlerts, eventAlerts]) {
+    try { items.push(...await load(sb)); }
+    catch (e) { console.error('additional alerts unavailable', e instanceof Error ? e.message : String(e)); }
+  }
   const { data: maxEv } = await hub(sb).from('ticket_events').select('id').order('id', { ascending: false }).limit(1).maybeSingle();
   // First run: remember what already exists, send nothing.
   if (!(await state(sb, 'baseline'))) {
@@ -111,15 +150,26 @@ async function run(sb: SupabaseClient) {
     return { baseline: items.length };
   }
   const report: Record<string, unknown>[] = [];
-  const { data: seen } = await hub(sb).from('push_seen').select('key');
-  const known = new Set((seen ?? []).map((s) => s.key));
+  // Look up only candidate keys, in bounded batches; unique inserts still protect concurrent runs.
+  const known = new Set<string>();
+  for (let i = 0; i < items.length; i += 100) {
+    const { data, error } = await hub(sb).from('push_seen').select('key').in('key', items.slice(i, i + 100).map((a) => a.key));
+    if (error) throw error;
+    for (const row of data ?? []) known.add(row.key);
+  }
+  // Track topics of schedule notices sent this run to avoid a second immediate reminder to the same device.
+  const justScheduled = new Map<string, string[]>();
   for (const a of items.filter((x) => !known.has(x.key))) {
     const { error } = await hub(sb).from('push_seen').insert({ key: a.key });
     if (error) continue; // another run claimed it
-    const { data: subs } = await hub(sb).from('push_subscriptions').select('endpoint, p256dh, auth').contains('topics', [a.topic]);
-    const r = await deliver(sb, subs ?? [], { title: a.title, body: a.body, url: a.url, tag: a.key });
-    await hub(sb).from('push_log').insert({ topic: a.topic, ref: a.key, title: a.title, body: a.body, url: a.url, recipients: subs?.length ?? 0, ...r });
-    report.push({ key: a.key, recipients: subs?.length ?? 0, ...r });
+    const topics = [a.topic, ...(a.alsoTopics ?? [])];
+    const { data: subs } = await hub(sb).from('push_subscriptions').select('endpoint, p256dh, auth, topics').overlaps('topics', topics);
+    const previouslyNotified = a.scheduleKey ? justScheduled.get(a.scheduleKey) : undefined;
+    const targets = (subs ?? []).filter((sub) => !previouslyNotified || !sub.topics.some((t: string) => previouslyNotified.includes(t)));
+    const r = await deliver(sb, targets, { title: a.title, body: a.body, url: a.url, tag: a.key });
+    await hub(sb).from('push_log').insert({ topic: a.topic, ref: a.key, title: a.title, body: a.body, url: a.url, recipients: targets.length, ...r });
+    report.push({ key: a.key, recipients: targets.length, ...r });
+    if (a.topic === 'calendar' || a.key.startsWith('special:')) justScheduled.set(a.key, topics);
   }
 
   // Road reports: status changes and agency replies on tickets someone follows.

@@ -53,9 +53,13 @@ export function registerServiceWorker() {
 export const TOPICS = [
   { id: 'meetings', label: 'Agendas and special meetings', help: 'When an agenda is posted or a special meeting is called.' },
   { id: 'minutes', label: 'New Fiscal Court minutes', help: 'When the official minutes of a meeting are added to the hub.' },
+  { id: 'news', label: 'Local news', help: 'When a new story is published on the hub.' },
+  { id: 'calendar', label: 'New calendar events', help: 'When a public meeting, community event or closure is added or rescheduled.' },
+  { id: 'calendar_reminders', label: 'Upcoming events', help: 'A reminder about a day before a calendar event begins.' },
   { id: 'brief', label: 'The Calloway Brief', help: 'When a new issue of the weekly local news roundup is out.' },
 ] as const;
 export type Topic = (typeof TOPICS)[number]['id'];
+export const defaultAlertTopics = (): Topic[] => TOPICS.map((t) => t.id);
 export type AlertStatus = { subscribed: boolean; topics: Topic[]; following: string[] };
 
 /** What this browser can do: alerts need a service worker and the Push API, and on iPhone the hub must be installed. */

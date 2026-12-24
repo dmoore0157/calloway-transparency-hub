@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper, Smartphone, Radio, Heart, Info } from 'lucide-react';
+import { Landmark, Gavel, Construction, FolderOpen, MessageSquarePlus, Search, Menu, X, Users, Sparkles, ShieldCheck, Building2, Newspaper, Smartphone, Radio, Heart, ShoppingBag, Info } from 'lucide-react';
 import { SearchBox } from './Search';
 import { supabase, backendReady } from '../lib/supabase';
 import { recall, remember } from '../lib/device';
@@ -34,6 +34,7 @@ const primary = [
 ];
 
 const more = [
+  { to: '/shop', label: 'Shop Open Calloway', icon: ShoppingBag },
   { to: '/brief', label: 'News and the Calloway Brief', icon: Radio },
   { to: '/ask', label: 'Ask the records', icon: Sparkles },
   { to: '/app', label: 'Get the app and alerts', icon: Smartphone },
@@ -70,6 +71,7 @@ export function Shell() {
           <nav className="desktop-nav" aria-label="Primary">
             {primary.map((d) => <NavLink key={d.to} end={d.to === '/'} to={d.to} className={({ isActive }) => (isActive ? 'active' : '')}>{d.label}</NavLink>)}
             <NavLink to="/brief" className={({ isActive }) => (isActive ? 'active' : '')}>News</NavLink>
+            <NavLink to="/shop" className={({ isActive }) => (isActive ? 'active' : '')}>Shop</NavLink>
             <NavLink to="/feedback" className={({ isActive }) => (isActive ? 'active' : '')}>Feedback</NavLink>
             {signedIn && <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>Admin</NavLink>}
           </nav>
@@ -102,7 +104,7 @@ export function Shell() {
             <div className="dots" aria-hidden="true">{DOORS.map((d, i) => <i key={d.to} className={i === chapter ? 'on' : ''} />)}</div>
           </div>
           <div className="grid cols-3">
-            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link> · <Link to="/app">Get the app</Link> · <Link to="/support">Support the hub</Link></div>
+            <div><strong>Independent and nonpartisan.</strong><br />Not affiliated with Calloway County or City of Murray government or any candidate. Every figure links to a public record. <Link to="/records/about">About and methodology</Link> · <Link to="/app">Get the app</Link> · <Link to="/support">Support the hub</Link> · <Link to="/shop">Shop</Link></div>
             <div><strong>Found a mistake?</strong><br />Every page has a "Report an error" link. Corrections are logged publicly. <Link to="/records/corrections">Corrections log</Link></div>
             <div><strong>Use the data.</strong><br />Downloads are CC BY 4.0. Source documents are public records of Calloway County and the Commonwealth of Kentucky. <Link to="/records/data">Data downloads</Link></div>
           </div>

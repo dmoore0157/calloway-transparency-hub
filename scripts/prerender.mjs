@@ -28,6 +28,7 @@ const routes = [
   ['brief/newsletter', 'Get the Calloway Brief', 'Sign up for a sourced weekly email about Calloway County.'],
   ['brief/issues', 'Past issues of the Calloway Brief', 'Read recent issues of the free weekly email about Calloway County government, roads and local news.'],
   ['app', 'Get the app', 'Put the Calloway County Transparency Hub on your Home Screen and get alerts for agendas, minutes and your road reports. Free, no account.'],
+  ['shop', 'Open Calloway Shop', 'Explore local designs celebrating Murray, Calloway County and Kentucky Lake.'],
   ['support', 'Support the hub', 'The Calloway County Transparency Hub is free for everyone. Optional support pays for its running costs and buys no say over what it publishes.'],
   ['money', 'County Budget', 'Where Calloway County money comes from and where it goes, FY2018 to FY2027.'],
   ['money/sources', 'Where the money comes from', 'Calloway County General Fund revenue by source.'],

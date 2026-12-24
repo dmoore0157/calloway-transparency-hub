@@ -54,6 +54,7 @@ const AdminBrief = lazy(() => import('./pages/brief/AdminBrief'));
 const Loading = () => <p className="muted" style={{ padding: 24 }}>Loading…</p>;
 const County = lazy(() => import('./pages/County'));
 const GetApp = lazy(() => import('./pages/app/GetApp'));
+const Shop = lazy(() => import('./pages/shop/Shop'));
 const Support = lazy(() => import('./pages/support/Support'));
 
 export default function App() {
@@ -67,6 +68,7 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="county" element={<County />} />
               <Route path="app" element={<GetApp />} />
+              <Route path="shop" element={<Shop />} />
               <Route path="support" element={<Support />} />
               <Route path="city" element={<CityLayout />}>
                 <Route index element={<CityOverview />} /><Route path="money" element={<CityMoneyLayout />}><Route index element={<CityMoneyOverview />} /><Route path="sources" element={<CityMoneySources />} /><Route path="where-it-goes" element={<CityMoneyWhere />} /><Route path="budget-vs-actual" element={<CityMoneyBva />} /><Route path="lines" element={<CityMoneyLines />} /><Route path="grants" element={<CityMoneyGrants />} /><Route path="debt" element={<CityMoneyDebt />} /></Route><Route path="decisions" element={<CityDecisions />} />

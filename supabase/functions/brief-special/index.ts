@@ -55,8 +55,8 @@ Deno.serve(async req=>{
       if(delivered.has(p.id))continue;
       if(sent+failed>=60){remaining++;continue;}
       const unsubscribe=`${SITE}/brief/newsletter/?unsubscribe=${encodeURIComponent(p.unsubscribe_token)}`;
-      const footer=`<div style="max-width:600px;margin:0 auto;padding:16px 20px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#58635b">Calloway County Transparency Hub · Independent and nonpartisan<br>${escape(config.postal)}<br><a href="${SITE}/brief/issues/${id}/">Read this issue online</a> · <a href="${escape(unsubscribe)}">Unsubscribe</a></div>`;
-      const text=String(issue.body).replace(/\[photo:[a-z_]+\]\n?/g,'').trim()+`\n\nRead this issue online: ${SITE}/brief/issues/${id}/\n\nCalloway County Transparency Hub · Independent and nonpartisan\n${config.postal}\nUnsubscribe: ${unsubscribe}`;
+      const footer=`<div style="max-width:600px;margin:0 auto;padding:16px 20px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#58635b">Calloway County Transparency Hub · Independent and nonpartisan<br>${escape(config.postal)}<br><a href="${SITE}/brief/issues/?issue=${id}">Read this issue online</a> · <a href="${escape(unsubscribe)}">Unsubscribe</a></div>`;
+      const text=String(issue.body).replace(/\[photo:[a-z_]+\]\n?/g,'').trim()+`\n\nRead this issue online: ${SITE}/brief/issues/?issue=${id}\n\nCalloway County Transparency Hub · Independent and nonpartisan\n${config.postal}\nUnsubscribe: ${unsubscribe}`;
       const fullHtml=html.replace('</body>',footer+'</body>');
       try{
         const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${config.key}`,'Content-Type':'application/json','Idempotency-Key':`brief-special/${id}/${p.id}`},body:JSON.stringify({from:config.from,to:p.email,subject:issue.subject,text,html:fullHtml,headers:{'List-Unsubscribe':`<${unsubscribe}>`}}),signal:AbortSignal.timeout(15000)});

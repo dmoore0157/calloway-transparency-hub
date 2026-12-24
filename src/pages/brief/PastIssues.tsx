@@ -1,5 +1,5 @@
 import { useEffect, useState, Fragment } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Meta } from '../../components/Meta';
 import { BriefSignup } from '../../components/BriefSignup';
 import { ShareButton } from '../../components/ui';
@@ -66,7 +66,9 @@ function IssueBody({ issue }: { issue: Issue }) {
 }
 
 export default function PastIssuesPage() {
-  const { id } = useParams();
+  const { id: routeId } = useParams();
+  const [params] = useSearchParams();
+  const id = routeId ?? params.get('issue') ?? undefined;
   const [issues, setIssues] = useState<Issue[] | null>(null);
   const [selected, setSelected] = useState<Issue | null>(null);
   const [loadedId, setLoadedId] = useState<string | null>(null);

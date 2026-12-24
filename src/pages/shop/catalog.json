@@ -8,19 +8,51 @@
     "checkout": ""
   },
   {
-    "name": "Meet Me on the Square",
-    "kind": "Die-cut sticker",
-    "image": "Murray",
+    "name": "Murray Heritage Script",
+    "kind": "Embroidered trucker cap",
+    "image": "Murray-Heritage",
     "group": "Hometown",
-    "status": "Draft",
+    "status": "Concept",
     "checkout": ""
   },
   {
-    "name": "Calloway County",
-    "kind": "Acrylic keychain",
-    "image": "Calloway-County",
+    "name": "Open Calloway Heritage",
+    "kind": "Performance quarter-zip",
+    "image": "Open-Civic",
     "group": "Hometown",
-    "status": "Draft",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Square to the Lake",
+    "kind": "Hoodie",
+    "image": "Square-to-Lake",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Murray Heritage",
+    "kind": "Comfort Colors tee",
+    "image": "Murray-Raised-Arch",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Calloway County Roots",
+    "kind": "Embroidered trucker cap",
+    "image": "Calloway-Roots",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Murray Heritage Script",
+    "kind": "Washed dad cap",
+    "image": "Murray-Heritage",
+    "group": "Hometown",
+    "status": "Concept",
     "checkout": ""
   },
   {
@@ -32,6 +64,54 @@
     "checkout": ""
   },
   {
+    "name": "Kentucky Lake Sunset",
+    "kind": "Comfort Colors tee",
+    "image": "Lake",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Kentucky Lake Club",
+    "kind": "Rope cap",
+    "image": "Lake-Club",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Kentucky Lake Club",
+    "kind": "Embroidered trucker cap",
+    "image": "Lake-Club",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Kentucky Lake Sunset",
+    "kind": "Hoodie",
+    "image": "Lake",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Murray Heritage",
+    "kind": "Performance quarter-zip",
+    "image": "Murray-Heritage",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Open Calloway • Heritage Emblem",
+    "kind": "Embroidered trucker cap",
+    "image": "Open-Civic",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
     "name": "Small Town. Big Opinions.",
     "kind": "Soft tee",
     "image": "15-Small-Town",
@@ -40,9 +120,113 @@
     "checkout": ""
   },
   {
-    "name": "Open Calloway",
-    "kind": "Embroidered trucker cap",
-    "image": "Cap",
+    "name": "Kentucky Lake Club",
+    "kind": "Performance quarter-zip",
+    "image": "Lake-Club",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Meet Me on the Square",
+    "kind": "Soft tee",
+    "image": "Murray",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Calloway County Roots",
+    "kind": "Comfort Colors tee",
+    "image": "Calloway-County",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Democracy Requires Receipts",
+    "kind": "Soft tee",
+    "image": "Receipts-Club",
+    "group": "Civic humor",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Public Money. Public Business.",
+    "kind": "Soft tee",
+    "image": "Public-Money",
+    "group": "Civic humor",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "I Read the Meeting Minutes. You Should Be Worried.",
+    "kind": "Soft tee",
+    "image": "28-I-Read-the",
+    "group": "Civic humor",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "What District Am I In?",
+    "kind": "Soft tee",
+    "image": "07-What-District",
+    "group": "Civic humor",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Made in Murray",
+    "kind": "Hoodie",
+    "image": "31-Made-in",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Murray Heritage",
+    "kind": "Hoodie",
+    "image": "Murray-Raised-Arch",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Calloway County Roots",
+    "kind": "Hoodie",
+    "image": "Calloway-County",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Democracy Requires Receipts",
+    "kind": "Hoodie",
+    "image": "Receipts-Club",
+    "group": "Civic humor",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Small Town. Big Opinions.",
+    "kind": "Hoodie",
+    "image": "15-Small-Town",
+    "group": "Hometown",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Meet Me on the Square",
+    "kind": "Die-cut sticker",
+    "image": "Murray",
+    "group": "Hometown",
+    "status": "Draft",
+    "checkout": ""
+  },
+  {
+    "name": "Calloway County",
+    "kind": "Acrylic keychain",
+    "image": "Calloway-County",
     "group": "Hometown",
     "status": "Draft",
     "checkout": ""

@@ -28,3 +28,15 @@ assert.equal(calendarAlerts([], [summer], Date.parse('2027-07-03T17:00:00Z') - 1
 assert.equal(calendarAlerts([], [summer], Date.parse('2027-07-03T17:00:00Z')).reminders.length, 1);
 assert.equal(calendarAlerts([], [summer], Date.parse('2027-07-03T17:00:00Z') + DAY).reminders.length, 0);
 console.log('Push alert payload, stable keys, date/time, upcoming windows and deduplication tests passed.');
+
+import { customPayload, uuidValid } from '../supabase/functions/push/custom.ts';
+const payload = {audience:'announcements',title:'Test preview',body:'Public update',url:'https://opencalloway.org/decisions/calendar/'};
+assert.equal(customPayload(payload).url,'/decisions/calendar/');
+assert.equal(customPayload({...payload,url:''}).url,'/');
+for (const url of ['https://evil.example/','//evil.example/','/admin/notifications','/brief/admin','/brief/%61dmin','/admin%2fnotifications','/brief?token=secret','https://opencalloway.org.evil.example/']) assert.equal(customPayload({...payload,url}),null,url);
+assert.equal(customPayload({...payload,audience:'ticket'}),null);
+assert.equal(customPayload({...payload,title:'x'.repeat(81)}),null);
+assert.equal(customPayload({...payload,body:'send\nnow'}),null);
+assert.equal(uuidValid('12345678-1234-1234-1234-123456789abc'),true);
+assert.equal(uuidValid('not-id'),false);
+console.log('Custom alert validation tests passed (no sends).');

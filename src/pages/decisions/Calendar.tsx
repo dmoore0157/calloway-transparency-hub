@@ -1,3 +1,4 @@
+import { trackTool } from '../../lib/track';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarPlus, ChevronLeft, ChevronRight, FileText, MapPin, Copy, Check, ExternalLink, Gavel, List, CalendarDays } from 'lucide-react';
@@ -85,7 +86,7 @@ function NextMeeting({ e, today }: { e: CalEvent; today: string }) {
 function AddButtons({ e, small }: { e: CalEvent; small?: boolean }) {
   return <div className="row" style={{ gap: 6, marginTop: small ? 6 : 10 }}>
     <button type="button" className={`btn ${small ? 'small' : ''}`} onClick={() => downloadIcs([e], `${dayOf(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}.ics`)}><CalendarPlus size={15} /> Add to calendar</button>
-    <a className={`btn ${small ? 'small' : ''}`} href={googleLink(e)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
+    <a className={`btn ${small ? 'small' : ''}`} href={googleLink(e)} onClick={()=>trackTool('calendar_export')} target="_blank" rel="noopener noreferrer">Google Calendar</a>
   </div>;
 }
 
@@ -192,9 +193,9 @@ function Subscribe() {
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, letterSpacing: 0 }}>{f.label}</h3>
             <p className="small muted" style={{ margin: '4px 0 10px' }}>{f.note} Your calendar app checks for changes on its own.</p>
             <div className="row" style={{ gap: 6 }}>
-              <a className="btn small primary" href={`webcal://${base}${f.file}`}><CalendarPlus size={15} /> Subscribe</a>
-              <button type="button" className="btn small" onClick={() => copy(https)}>{copied === https ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy link</>}</button>
-              <a className="btn small" href={https} download>Download .ics</a>
+              <a className="btn small primary" href={`webcal://${base}${f.file}`} onClick={()=>trackTool('calendar_subscribe')}><CalendarPlus size={15} /> Subscribe</a>
+              <button type="button" className="btn small" onClick={() => { copy(https); trackTool('calendar_subscribe'); }}>{copied === https ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy link</>}</button>
+              <a className="btn small" href={https} download onClick={()=>trackTool('calendar_export')}>Download .ics</a>
             </div>
           </div>); })}
       </div>

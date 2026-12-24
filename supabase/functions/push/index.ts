@@ -13,11 +13,12 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { service, hub, json, fail, preflight, sha256, ipOf, underLimit, str } from './common.ts';
+import { service, hub, json, fail, preflight, sha256, ipOf, underLimit, str, requireAdmin } from './common.ts';
+import { AUDIENCES, customPayload, uuidValid } from './custom.ts';
 import { calendarAlerts, storyAlert, DAY, type Alert } from './alerts.ts';
 
 const SITE = (Deno.env.get('PUBLIC_SITE_URL') ?? 'https://opencalloway.org').replace(/\/$/, '');
-const TOPICS = ['meetings', 'minutes', 'brief', 'news', 'calendar', 'calendar_reminders'] as const;
+const TOPICS = AUDIENCES;
 // Browser push services. An address anywhere else is refused, so the hub never posts to arbitrary hosts.
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|android\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const STATUS: Record<string, string> = {
@@ -212,6 +213,59 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>; try { b = await req.json(); } catch { return fail('bad_json', 'Body must be JSON'); }
   const sb = service(); const action = str(b.action, 20);
   try {
+    // Public push actions remain unchanged. Only the allow-listed Hub owner can compose/send broadcasts.
+    if (action.startsWith('admin_')) {
+      const admin = await requireAdmin(req, sb);
+      if (!admin || admin.role !== 'owner') return fail('forbidden', 'Only the Hub owner can manage notifications.', 403);
+      if (action === 'admin_dashboard') {
+        const days = [7, 30, 90].includes(Number(b.days)) ? Number(b.days) : 30;
+        const [stats, history] = await Promise.all([
+          hub(sb).rpc('admin_push_dashboard', { p_days: days }),
+          hub(sb).from('push_custom').select('id,audience,title,body,url,recipients,delivered,removed,status,created_at,sent_at').neq('status','draft').order('created_at',{ascending:false}).limit(50),
+        ]);
+        if (stats.error || history.error) throw Error(stats.error?.message ?? history.error?.message);
+        return json({ ...stats.data, history: history.data ?? [] });
+      }
+      if (action === 'admin_preview') {
+        const payload = customPayload(b);
+        if (!payload) return fail('validation','Choose a topic, enter a title (80 characters), a message (200 characters), and an optional public Hub link.');
+        const { count, error } = await hub(sb).from('push_subscriptions').select('endpoint',{count:'exact',head:true}).contains('topics',[payload.audience]);
+        if (error || count === null) throw Error(error?.message ?? 'Audience count unavailable');
+        const { data, error: insertError } = await hub(sb).from('push_custom').insert({ ...payload, actor_email: admin.email, recipients: count }).select('id,audience,title,body,url,recipients').single();
+        if (insertError) throw Error(insertError.message);
+        return json(data);
+      }
+      if (action === 'admin_send') {
+        if (!uuidValid(b.id) || b.confirm !== true) return fail('validation','Preview and explicitly confirm the notification first.');
+        const { data: draft, error: readError } = await hub(sb).from('push_custom').select('*').eq('id',b.id).eq('actor_email',admin.email).maybeSingle();
+        if (readError) throw Error(readError.message);
+        if (!draft) return fail('not_found','Preview not found.',404);
+        if (draft.status !== 'draft') return json({ status:draft.status, recipients:draft.recipients, delivered:draft.delivered, removed:draft.removed });
+        if (Date.now()-Date.parse(draft.created_at)>15*60_000) return fail('expired','Preview expired. Create another preview.',409);
+        if (draft.recipients < 1 || draft.recipients > 500) return fail('audience','No opted-in devices, or the audience exceeds the current 500-device send limit.',409);
+        const { data: subs, count, error: subError } = await hub(sb).from('push_subscriptions').select('endpoint,p256dh,auth',{count:'exact'}).contains('topics',[draft.audience]).limit(501);
+        if (subError) throw Error(subError.message);
+        if (count !== draft.recipients || subs?.length !== count) return fail('audience_changed','Audience changed. Preview again before sending.',409);
+        if (!(await underLimit(sb,'push:custom:'+await sha256(admin.email),10))) return fail('rate_limited','Ten custom sends per day. Try tomorrow.',429);
+        // Claim atomically before contacting push providers. A repeat request cannot resend this preview.
+        const { data: claim, error: claimError } = await hub(sb).from('push_custom').update({status:'sending'}).eq('id',draft.id).eq('status','draft').select('id').maybeSingle();
+        if (claimError) throw Error(claimError.message);
+        if (!claim) return fail('already_claimed','This preview was already submitted. Check send history.',409);
+        try {
+          const result = await deliver(sb,subs ?? [],{title:draft.title,body:draft.body,url:draft.url,tag:`custom:${draft.id}`});
+          const { error: finishError } = await hub(sb).from('push_custom').update({...result,status:'sent',sent_at:new Date().toISOString()}).eq('id',draft.id);
+          if (finishError) throw Error(finishError.message);
+          await hub(sb).from('push_log').insert({topic:'custom',ref:`custom:${draft.id}`,title:draft.title,body:draft.body,url:draft.url,recipients:count,...result});
+          return json({status:'sent',recipients:count,...result});
+        } catch (e) {
+          await hub(sb).from('push_custom').update({status:'uncertain'}).eq('id',draft.id).eq('status','sending');
+          console.error('custom notification outcome uncertain',e instanceof Error?e.message:String(e));
+          return fail('uncertain','Delivery outcome could not be confirmed. Check history; do not resend blindly.',502);
+        }
+      }
+      return fail('action','Unknown administrator action');
+    }
+
     if (action === 'key') return json({ key: (await keys(sb)).public_key });
 
     if (action === 'subscribe') {
@@ -243,6 +297,7 @@ Deno.serve(async (req) => {
       if (action === 'status') { await hub(sb).from('push_subscriptions').update({ last_seen: new Date().toISOString() }).eq('endpoint', endpoint); return json({ subscribed: true, topics: row.topics, following: row.tickets }); }
       if (!(await underLimit(sb, `push:test:${await sha256(endpoint)}`, 5))) return fail('rate_limited', 'Five test alerts a day. Try again tomorrow.', 429);
       const r = await deliver(sb, [row], { title: 'Alerts are working', body: 'This is a test from the Calloway County Transparency Hub. You can change your alerts at any time.', url: '/app', tag: 'test' });
+      await hub(sb).from('push_log').insert({topic:'test',title:'Alerts are working',recipients:1,...r});
       if (!r.delivered) return fail('push', 'The alert could not be delivered. Turn alerts off and on again.', 502);
       return json({ ok: true });
     }

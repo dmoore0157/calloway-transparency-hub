@@ -76,3 +76,10 @@ export function trackSearch(term: string, results: number) {
   if (!enabled() || term.trim().length < 2) return;
   supabase().rpc('track_search', { p_term: term, p_results: results }).then(() => undefined, () => undefined);
 }
+
+/** Counts coarse feature use only, using the existing privacy and editor opt-outs.
+ * No destination, story identifier, file name, or other event details leave the browser. */
+export function trackTool(kind: 'share' | 'calendar_export' | 'calendar_subscribe' | 'data_download' | 'story_save') {
+  if (!enabled()) return;
+  supabase().rpc('track_tool', { p_kind: kind }).then(() => undefined, () => undefined);
+}

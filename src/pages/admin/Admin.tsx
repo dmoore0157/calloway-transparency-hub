@@ -30,7 +30,7 @@ export function AdminLayout() {
   return (<>
     <Meta title="Admin" />
     <div className="row between"><div><div className="eyebrow">Admin</div><h1 style={{ marginTop: 4 }}>Review queues</h1></div><div className="small muted">{session.user.email} · <button className="btn small" onClick={() => supabase().auth.signOut()}>Sign out</button></div></div>
-    <nav className="subnav wrap" aria-label="Admin sections">{[['/admin', 'Overview'], ['/admin/photos', 'Photos'], ['/admin/tickets', 'Tickets'], ['/admin/ideas', 'Ideas'], ['/admin/flags', 'Flags'], ['/admin/commitments', 'Commitments'], ['/admin/brief', 'News & Newsletter'], ['/admin/traffic', 'Traffic']].map(([to, l]) => <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => (isActive ? 'active' : '')}>{l}</NavLink>)}</nav>
+    <nav className="subnav wrap" aria-label="Admin sections">{[['/admin', 'Overview'], ['/admin/photos', 'Photos'], ['/admin/tickets', 'Tickets'], ['/admin/ideas', 'Ideas'], ['/admin/flags', 'Flags'], ['/admin/commitments', 'Commitments'], ['/admin/brief', 'News & Newsletter'], ['/admin/traffic', 'Traffic'], ['/admin/notifications', 'Notifications & Usage']].map(([to, l]) => <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => (isActive ? 'active' : '')}>{l}</NavLink>)}</nav>
     <Outlet />
   </>);
 }
@@ -50,6 +50,8 @@ export function AdminOverview() {
   return (<>
     <Section title="Waiting on you" />
     <div className="grid cols-4">{[['Photos awaiting review', data.photos, '/admin/photos'], ['Ideas held for review', data.ideas, '/admin/ideas'], ['Open flags', data.flags, '/admin/flags'], ['Open tickets', data.tickets, '/admin/tickets'], ['Proposed ratings', data.ratings, '/admin/commitments']].map(([l, n, to]) => <Link key={String(l)} to={String(to)} className="stat" style={{ textDecoration: 'none' }}><div className="label">{l}</div><div className="value">{n}</div></Link>)}</div>
+    <Section title="Notifications & tools" action={<Link to="/admin/notifications" className="small">Usage board ›</Link>} />
+    <Link className="card" to="/admin/notifications">View notification delivery, send custom alerts and track Hub tool adoption ›</Link>
     <Section title="Traffic" action={<Link to="/admin/traffic" className="small">Full report ›</Link>} />
     <div className="grid cols-4">
       <Link to="/admin/traffic" className="stat" style={{ textDecoration: 'none' }}><div className="label">Visitors today</div><div className="value">{traffic ? traffic.today.visitors.toLocaleString() : '…'}</div><div className="sub">{traffic ? `${traffic.today.views.toLocaleString()} page views` : ''}</div></Link>

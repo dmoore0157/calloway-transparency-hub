@@ -4,6 +4,7 @@
 import countyJson from '../../data/calendar/county.json';
 import addedJson from '../../data/calendar/added.json';
 import { meetings } from './data';
+import { trackTool } from './track';
 
 export type CalKind = 'fiscal_court' | 'special_meeting' | 'work_session' | 'committee' | 'county_other' | 'public_meeting' | 'community' | 'closure';
 export type CalGroup = 'court' | 'county' | 'public' | 'community' | 'closure';
@@ -124,7 +125,7 @@ export function toIcs(events: CalEvent[], name = 'Calloway County Transparency H
 
 export function downloadIcs(events: CalEvent[], filename: string) {
   const blob = new Blob([toIcs(events)], { type: 'text/calendar;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); trackTool('calendar_export'); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 export function googleLink(e: CalEvent): string {

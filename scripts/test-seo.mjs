@@ -36,7 +36,7 @@ for (const url of urls) {
   assert.ok(image?.startsWith('https://'), route);
   if (image.startsWith(origin + base)) assert.ok(fs.existsSync('dist/' + image.slice((origin + base).length)), image);
 }
-for (const page of ['admin/index.html', 'admin/brief/index.html', 'admin/photos/index.html', 'ask/index.html', 'roads/report/index.html', '404.html']) {
+for (const page of ['admin/index.html', 'admin/brief/index.html', 'admin/notifications/index.html', 'admin/photos/index.html', 'ask/index.html', 'roads/report/index.html', '404.html']) {
   const doc = read(page);
   assert.match(doc, /name="robots" content="noindex"/, page);
   assert.doesNotMatch(doc, /rel="canonical"/, page);

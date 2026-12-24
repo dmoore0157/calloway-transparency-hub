@@ -51,6 +51,7 @@ export function registerServiceWorker() {
 // ---- Alerts ----
 
 export const TOPICS = [
+  { id: 'announcements', label: 'Hub announcements', help: 'Occasional important updates sent by the Hub administrator.' },
   { id: 'meetings', label: 'Agendas and special meetings', help: 'When an agenda is posted or a special meeting is called.' },
   { id: 'minutes', label: 'New Fiscal Court minutes', help: 'When the official minutes of a meeting are added to the hub.' },
   { id: 'news', label: 'Local news', help: 'When a new story is published on the hub.' },

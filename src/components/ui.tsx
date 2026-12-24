@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Download, Table2, BarChart3, Share2, Check, ExternalLink } from 'lucide-react';
 import { downloadCsv } from '../lib/csv';
+import { trackTool } from '../lib/track';
 
 export const Section = ({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) => (
   <div className="section-title"><h2>{title}</h2>{action && <span style={{ marginLeft: 'auto' }}>{action}</span>}{children}</div>
@@ -53,8 +54,8 @@ export function ShareButton({ title, text, url }: { title?: string; text?: strin
   const share = async () => {
     const shareUrl = url ? new URL(url, window.location.origin).href : window.location.href;
     try {
-      if (navigator.share) { await navigator.share({ title: title ?? document.title, text, url: shareUrl }); return; }
-      await navigator.clipboard.writeText(shareUrl); setDone(true); setTimeout(() => setDone(false), 1500);
+      if (navigator.share) { await navigator.share({ title: title ?? document.title, text, url: shareUrl }); trackTool('share'); return; }
+      await navigator.clipboard.writeText(shareUrl); trackTool('share'); setDone(true); setTimeout(() => setDone(false), 1500);
     } catch { /* cancelled */ }
   };
   return <button className="btn small" onClick={share}>{done ? <Check size={14} /> : <Share2 size={14} />} {done ? 'Link copied' : 'Share'}</button>;

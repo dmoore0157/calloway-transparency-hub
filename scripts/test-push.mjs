@@ -33,7 +33,7 @@ import { customPayload, uuidValid } from '../supabase/functions/push/custom.ts';
 const payload = {audience:'announcements',title:'Test preview',body:'Public update',url:'https://opencalloway.org/decisions/calendar/'};
 assert.equal(customPayload(payload).url,'/decisions/calendar/');
 assert.equal(customPayload({...payload,url:''}).url,'/');
-for (const url of ['https://evil.example/','//evil.example/','/admin/notifications','/brief/admin','/brief/%61dmin','/admin%2fnotifications','/brief?token=secret','https://opencalloway.org.evil.example/']) assert.equal(customPayload({...payload,url}),null,url);
+for (const url of ['https://evil.example/','//evil.example/','https://opencalloway.org//evil.example','/admin/notifications','/brief/admin','/brief/%61dmin','/admin%2fnotifications','/brief?token=secret','https://opencalloway.org.evil.example/']) assert.equal(customPayload({...payload,url}),null,url);
 assert.equal(customPayload({...payload,audience:'ticket'}),null);
 assert.equal(customPayload({...payload,title:'x'.repeat(81)}),null);
 assert.equal(customPayload({...payload,body:'send\nnow'}),null);

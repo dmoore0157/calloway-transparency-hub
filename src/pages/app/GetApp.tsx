@@ -6,7 +6,7 @@ import { Section } from '../../components/ui';
 import { SupportNote } from '../../components/SupportNote';
 import { recall } from '../../lib/device';
 import {
-  TOPICS, type Topic, type AlertStatus, alertSupport, alertStatus, canPromptInstall, onInstallChange, platform, promptInstall,
+  TOPICS, type Topic, type AlertStatus, alertSupport, alertStatus, defaultAlertTopics, canPromptInstall, onInstallChange, platform, promptInstall,
   runningInstalled, saveAlerts, sendTestAlert, turnOffAlerts,
 } from '../../lib/pwa';
 
@@ -17,14 +17,14 @@ export default function GetApp() {
   const installed = runningInstalled();
   const os = platform();
   return <>
-    <Meta title="Get the app" description="Put the Calloway County Transparency Hub on your Home Screen and get alerts for agendas, minutes and your road reports. Free, no account." />
+    <Meta title="Get the app" description="Put the Calloway County Transparency Hub on your Home Screen and get alerts for local news, calendar events, agendas, minutes and your road reports. Free, no account." />
     <span className="kicker">Free · no account · no app store</span>
     <h1>The hub on your Home Screen.</h1>
-    <p className="lede">Add the hub to your phone like an app. It opens full screen from its own icon, keeps working with a weak or missing signal, and can alert you when an agenda or minutes are posted or your road report changes.</p>
+    <p className="lede">Add the hub to your phone like an app. It opens full screen from its own icon, keeps working with a weak or missing signal, and can alert you about new local news, public events, agendas, minutes and changes to your road reports.</p>
 
     <Section title={installed ? 'Installed' : 'Install'} />
     {installed
-      ? <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}><p style={{ margin: 0 }}><Check size={16} /> You're using the installed hub. Choose your alerts below.</p></div>
+      ? <div className="card ok" style={{ borderLeft: '4px solid var(--ok)' }}><p style={{ margin: 0 }}><Check size={16} /> You're using the installed hub. Turn on alerts below to stay up to date.</p></div>
       : <InstallSteps os={os} />}
 
     <Section title="Alerts" />
@@ -85,7 +85,7 @@ function InstallSteps({ os }: { os: ReturnType<typeof platform> }) {
 function Alerts({ os, installed }: { os: ReturnType<typeof platform>; installed: boolean }) {
   const support = alertSupport();
   const [status, setStatus] = useState<AlertStatus | null>(null);
-  const [topics, setTopics] = useState<Topic[]>([]);
+  const [topics, setTopics] = useState<Topic[]>(defaultAlertTopics);
   const [follow, setFollow] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -109,7 +109,7 @@ function Alerts({ os, installed }: { os: ReturnType<typeof platform>; installed:
     finally { setBusy(false); }
   };
   return <div className="card">
-    <p className="small muted" style={{ marginTop: 0 }}>Everything is off until you choose it. Each alert says what was posted and links to the record.</p>
+    <p className="small muted" style={{ marginTop: 0 }}>{on ? "Choose the alerts you want and save your changes. New topics can be added here." : "All general alert topics are selected by default. Uncheck any you don’t want, then turn on alerts and allow notifications."} Each alert links to the hub.</p>
     <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
       <legend className="sr-only">Alert topics</legend>
       {TOPICS.map((t) => <label key={t.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0' }}>
@@ -124,7 +124,7 @@ function Alerts({ os, installed }: { os: ReturnType<typeof platform>; installed:
     <div className="row" style={{ marginTop: 10 }}>
       <button className="btn primary" disabled={busy || status === null || (!on && nothingChosen)} onClick={save}><Bell size={16} /> {busy ? 'Saving…' : on ? 'Save changes' : 'Turn on alerts'}</button>
       {on && <button className="btn" disabled={busy} onClick={async () => { setBusy(true); setMsg(''); try { await sendTestAlert(); setMsg('Test alert sent. It should arrive within a minute.'); } catch (e) { setMsg(e instanceof Error ? e.message : 'The test could not be sent.'); } finally { setBusy(false); } }}>Send a test alert</button>}
-      {on && <button className="btn" disabled={busy} onClick={async () => { setBusy(true); await turnOffAlerts(); setStatus({ subscribed: false, topics: [], following: [] }); setTopics([]); setMsg('Alerts are off and this browser\'s address was deleted from the hub.'); setBusy(false); }}><BellOff size={16} /> Turn off all alerts</button>}
+      {on && <button className="btn" disabled={busy} onClick={async () => { setBusy(true); await turnOffAlerts(); setStatus({ subscribed: false, topics: [], following: [] }); setTopics(defaultAlertTopics()); setMsg('Alerts are off and this browser\'s address was deleted from the hub.'); setBusy(false); }}><BellOff size={16} /> Turn off all alerts</button>}
     </div>
     {msg && <p className="small" role="status" style={{ marginBottom: 0 }}>{msg}</p>}
   </div>;

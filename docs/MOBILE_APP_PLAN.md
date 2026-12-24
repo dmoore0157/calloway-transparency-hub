@@ -8,7 +8,7 @@ installable for free: a Home Screen icon (`scripts/brand/app-icon.svg`), offline
 (`scripts/build-sw.mjs`), and opt-in alerts through Web Push (`src/lib/pwa.ts`, `supabase/functions/push`, migration
 `0018_web_push.sql`), all explained at opencalloway.org/app. Visits from the Home Screen icon show up as
 "installed-app" in Admin → Traffic, and `hub.push_subscriptions` counts alert sign-ups. Use those numbers to decide
-whether the store apps below are worth building. If they are, the push backend here is reused: the store apps add
+whether the store apps below are worth building. Fresh alert setup preselects all general topics, while existing subscriptions retain their saved choices. New stories and calendar listings are alerted once, with a separate upcoming-event reminder about 24 hours before the event. The first backend scan seeds existing stories and calendar entries without sending old announcements. If they are, the push backend here is reused: the store apps add
 Expo push tokens next to the Web Push addresses.
 
 ## 1. The recommendation in one paragraph

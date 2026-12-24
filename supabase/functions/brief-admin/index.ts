@@ -90,6 +90,7 @@ async function generateIssueImage(id: string, actor: string) {
 async function sendIssue(id: string) {
   const { data: issue } = await table().from('brief_issues').select('*').eq('id', id).maybeSingle();
   if (!issue || !['approved', 'sending'].includes(issue.status)) return { error: 'Issue must be approved first' };
+  if (issue.frequency === 'special') return { error: 'This special issue uses its own scheduled delivery' };
   if (!Deno.env.get('RESEND_API_KEY') || !Deno.env.get('EMAIL_FROM') || !Deno.env.get('BRIEF_POSTAL_ADDRESS')) return { error: 'Email provider or mailing address is not configured' };
   const { error: statusError } = await table().from('brief_issues').update({ status: 'sending' }).eq('id', id);
   if (statusError) return { error: statusError.message };

@@ -144,7 +144,7 @@ for (const issue of await publicRows('rpc/brief_issue_share_index')) {
   if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(issue.id)) || !issue.subject || !issue.sent_at) continue;
   const route = `brief/issues/${issue.id}`;
   const date = new Date(issue.sent_at).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' });
-  const description = `Read the ${date} Calloway Brief: local decisions, road updates and news, with links to original sources.`;
+  const description = issue.subject === "Merry Christmas, Calloway County" ? "A personal Christmas letter from David Moore, remembering family and celebrating our neighbors." : `Read the ${date} Calloway Brief: local decisions, road updates and news, with links to original sources.`;
   issuePreviews.set(route, issue);
   routes.push([route, issue.subject, description, storyImage(issue.image_url)]);
 }

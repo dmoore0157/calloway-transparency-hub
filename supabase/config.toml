@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.brief-special]
 verify_jwt = false
+
+[functions.merch-catalog]
+verify_jwt = false

@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.merch-catalog]
 verify_jwt = false
+
+[functions.merch-draft-pilot]
+verify_jwt = false

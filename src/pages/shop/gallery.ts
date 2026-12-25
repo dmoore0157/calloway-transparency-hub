@@ -86,7 +86,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
       info.append(el('p',isLive(item)?'Live on Printify; ordering is disabled in this artwork-review preview.':item.status==='Concept'?'Concept only: supplier proof and options are pending.':'Unpublished Printify draft.'));
     }
     if(item.kind.includes('quarter-zip')&&isLive(item))info.append(el('p','DTF printed (not embroidery). Digital mockups only; physical sample has not been reviewed.','oc-note'));
-    if(item.kind==='Acrylic keychain'&&isLive(item))info.append(el('p','Illustrative artwork; see the supplier's product mockup on Printify.','oc-note'));
+    if(item.kind==='Acrylic keychain'&&isLive(item))info.append(el('p','Illustrative artwork; see the official product mockup on Printify.','oc-note'));
     if(!review){
       const link=el('a','Get the Calloway Brief');
       link.href=import.meta.env.BASE_URL+'brief/newsletter/';

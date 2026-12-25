@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { callFn, supabase } from '../../lib/supabase';
 import { Section } from '../../components/ui';
 
@@ -35,7 +35,7 @@ export default function AdminMerch(){
  const totals=useMemo(()=>entries.reduce((a,r)=>({revenue:a.revenue+revenue(r),expenses:a.expenses+costs(r),units:a.units+(r.event_type==='sale'?r.quantity:0)}),{revenue:0,expenses:0,units:0}),[entries]);
  const products=useMemo(()=>catalog?.products.filter(p=>[p.title,p.provider??''].join(' ').toLowerCase().includes(query.toLowerCase()))??[],[catalog,query]);
  function formSet(k:keyof typeof defaultForm,v:string){setForm(x=>({...x,[k]:v}));setSaved(false)}
- async function record(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setLedgerError('');setSaved(false);try{
+ async function record(e:FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setLedgerError('');setSaved(false);try{
  const quantity=Number(form.quantity);if(!Number.isSafeInteger(quantity)||quantity<0||quantity>10000)throw new Error('Quantity must be a whole number.');
  const amounts=Object.fromEntries(expenseFields.map(([key])=>[key,asCents(form[key])]));
  const entry={occurred_on:form.occurred_on,event_type:form.event_type,reference:form.reference.trim(),product:form.product.trim(),quantity,note:form.note.trim(),...amounts};

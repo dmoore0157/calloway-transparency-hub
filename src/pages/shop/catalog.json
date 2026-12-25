@@ -4,56 +4,143 @@
     "kind": "Comfort Colors tee",
     "image": "Official-Hub-Dark",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36801991",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/73207/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        2109,
+        2315,
+        2672,
+        3057
+      ],
+      "variantCount": 21,
+      "availableCount": 21,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Official Hub Logo Hoodie",
     "kind": "Hoodie",
     "image": "Official-Hub-Dark",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802162",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32912/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 24,
+      "availableCount": 24,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Official Hub Logo Quarter-Zip",
     "kind": "Performance quarter-zip",
     "image": "Official-Hub-Dark",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802161",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd9605226b500bf2d9/84685/108451/official-hub-logo-quarter-zip-performance-quarter-zip.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        4079,
+        4382,
+        4984,
+        5284
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Official Hub Mark Cap",
     "kind": "Embroidered trucker cap",
     "image": "Official-Hub-Mark",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802168",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd0c9626339f0268d3/105362/102226/official-hub-mark-cap-embroidered-trucker-cap.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3204
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Official Hub Logo Mug",
     "kind": "Ceramic mug",
     "image": "Official-Hub-Light",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802160",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd60dd406dc60a3745/94262/89287/official-hub-logo-mug-ceramic-mug.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        972
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Official Hub Mark Sticker",
     "kind": "Die-cut sticker",
     "image": "Official-Hub-Mark",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802167",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc39605226b500bf2dd/72006/13462/official-hub-mark-sticker-die-cut-sticker.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Official Hub Logo Tote",
     "kind": "Canvas tote",
     "image": "Official-Hub-Light",
     "group": "Official Hub",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802159",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc39605226b500bf2dc/101409/93895/official-hub-logo-tote-canvas-tote.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1612
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "From the Square to the Lake",
@@ -65,23 +152,37 @@
     "verified": {
       "priceCents": [
         2108,
+        2315,
+        2672,
         3057
       ],
       "variantCount": 7,
       "availableCount": 7,
       "provider": "Printify Choice",
       "productionDays": 2.5,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/73207/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front"
   },
   {
     "name": "Murray Heritage Script",
-    "kind": "Embroidered trucker cap",
+    "kind": "Trucker cap (DTF printed)",
     "image": "Murray-Heritage",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802169",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc3218e01187f07d280/250983/130730/murray-heritage-script-trucker-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3414
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Fulfill Engine",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Open Calloway Civic Badge",
@@ -93,51 +194,105 @@
     "verified": {
       "priceCents": [
         4099,
+        4399,
+        4899,
         5199
       ],
       "variantCount": 16,
       "availableCount": 16,
       "provider": "Printify Choice",
       "productionDays": 4,
-      "checkedOn": "2026-12-24",
+      "checkedOn": "2026-12-25",
       "buyerShippingCents": [
         399,
         495
       ]
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc908dd8f7f30202ee09/84685/108451/open-calloway-civic-badge-sport-tek-performance-quarter-zip.jpg?camera_label=front"
   },
   {
     "name": "Square to the Lake",
     "kind": "Hoodie",
     "image": "Square-to-Lake",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802186",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/32912/98424/square-to-the-lake-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Murray Heritage",
     "kind": "Comfort Colors tee",
     "image": "Murray-Raised-Arch",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802170",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/73207/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        2109,
+        2315,
+        2672,
+        3057
+      ],
+      "variantCount": 14,
+      "availableCount": 14,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Calloway County Roots",
-    "kind": "Embroidered trucker cap",
+    "kind": "Trucker cap (DTF printed)",
     "image": "Calloway-Roots",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802185",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc7cb49b8a5a80a9499/250983/130730/calloway-county-roots-trucker-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3414
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Fulfill Engine",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Murray Heritage Script",
-    "kind": "Washed dad cap",
+    "kind": "Washed dad cap (DTF printed)",
     "image": "Murray-Heritage",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802183",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebccba868bf61e500a634/244707/123928/murray-heritage-script-washed-dad-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        2565
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Murray Raised. Kentucky Proud.",
@@ -149,63 +304,143 @@
     "verified": {
       "priceCents": [
         3597,
+        3982,
+        4223,
+        4278,
         4285
       ],
       "variantCount": 8,
       "availableCount": 8,
       "provider": "Printify Choice",
       "productionDays": 2.6,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/32912/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front"
   },
   {
     "name": "Kentucky Lake Sunset",
     "kind": "Comfort Colors tee",
     "image": "Lake-Preview",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36801835",
+    "mockup": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/73207/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        2108,
+        2315,
+        2672,
+        3057
+      ],
+      "variantCount": 7,
+      "availableCount": 7,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Kentucky Lake Club",
-    "kind": "Rope cap",
+    "kind": "Rope cap (DTF printed)",
     "image": "Lake-Club",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802182",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebccb60dd406dc60a3749/251010/127233/kentucky-lake-club-rope-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3482
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Fulfill Engine",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Kentucky Lake Club",
-    "kind": "Embroidered trucker cap",
+    "kind": "Trucker cap (DTF printed)",
     "image": "Lake-Club",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802192",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebccbdeb5d2312d085a45/250983/130730/kentucky-lake-club-trucker-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3414
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Fulfill Engine",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Kentucky Lake Sunset",
     "kind": "Hoodie",
     "image": "Lake-Preview",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802193",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/32912/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Murray Heritage",
     "kind": "Performance quarter-zip",
     "image": "Murray-Heritage",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802191",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd30c9626339f0268dd/84685/108451/murray-heritage-performance-quarter-zip.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        4079,
+        4382,
+        4984,
+        5284
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Open Calloway • Heritage Emblem",
-    "kind": "Embroidered trucker cap",
+    "kind": "Trucker cap (DTF printed)",
     "image": "Open-Civic",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802196",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd3deb5d2312d085a4c/250983/130730/open-calloway-heritage-emblem-trucker-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3414
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Fulfill Engine",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Small Town. Big Opinions.",
@@ -217,111 +452,293 @@
     "verified": {
       "priceCents": [
         1882,
+        2308,
+        2702,
+        3108,
         3367
       ],
       "variantCount": 9,
       "availableCount": 9,
       "provider": "Printify Choice",
       "productionDays": 2.2,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/18542/102044/small-town-big-opinions-tee.jpg?camera_label=front-2"
   },
   {
     "name": "Kentucky Lake Club",
     "kind": "Performance quarter-zip",
     "image": "Lake-Club",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802190",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd34d6efae0ca04648e/84685/108451/kentucky-lake-club-performance-quarter-zip.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        4079,
+        4382,
+        4984,
+        5284
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Meet Me on the Square",
     "kind": "Soft tee",
     "image": "Murray",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802198",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/18542/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Calloway County Roots",
     "kind": "Comfort Colors tee",
     "image": "Calloway-County",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802197",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/73207/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        2109,
+        2315,
+        2672,
+        3057
+      ],
+      "variantCount": 14,
+      "availableCount": 14,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Democracy Requires Receipts",
     "kind": "Soft tee",
     "image": "Receipts-Club",
     "group": "Civic humor",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802200",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/18542/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Public Money. Public Business.",
     "kind": "Soft tee",
     "image": "Public-Money",
     "group": "Civic humor",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802207",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/18542/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "I Read the Meeting Minutes. You Should Be Worried.",
     "kind": "Soft tee",
     "image": "28-I-Read-the",
     "group": "Civic humor",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802222",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/18542/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "What District Am I In?",
     "kind": "Soft tee",
     "image": "07-What-District",
     "group": "Civic humor",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802208",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/18542/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Made in Murray",
     "kind": "Hoodie",
     "image": "31-Made-in",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802203",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/32912/98424/made-in-murray-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Murray Heritage",
     "kind": "Hoodie",
     "image": "Murray-Raised-Arch",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802204",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/32912/98424/murray-heritage-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Calloway County Roots",
     "kind": "Hoodie",
     "image": "Calloway-County",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802216",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/32912/98424/calloway-county-roots-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Democracy Requires Receipts",
     "kind": "Hoodie",
     "image": "Receipts-Club",
     "group": "Civic humor",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802213",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/32912/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Small Town. Big Opinions.",
     "kind": "Hoodie",
     "image": "15-Small-Town",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802214",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/32912/98424/small-town-big-opinions-hoodie.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4224,
+        4279,
+        4285
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Meet Me on the Square",
@@ -332,16 +749,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800242",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9312cb686a1800588e/72006/13462/meet-me-on-the-square-murray-ky-sticker.jpg?camera_label=front"
   },
   {
     "name": "Calloway County",
@@ -352,16 +769,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800264",
     "verified": {
       "priceCents": [
-        1482,
         1482
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 2.9,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://d123s6f1z9g2wk.cloudfront.net/files/2026/12/20261225183211-1f200917-fd18-68f0-b430-1ad908c5565d.jpg"
   },
   {
     "name": "I Read the Meeting Minutes. You Should Be Worried.",
@@ -372,16 +789,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800241",
     "verified": {
       "priceCents": [
-        972,
         972
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 4.2,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc97e78797a95402ec4e/94262/89287/i-read-the-meeting-minutes-you-should-be-worried-ceramic-mug.jpg?camera_label=front"
   },
   {
     "name": "City Limits. Unlimited Opinions.",
@@ -392,16 +809,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800265",
     "verified": {
       "priceCents": [
-        4162,
         4162
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "SPOKE Custom Products",
       "productionDays": 1.1,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc96e78797a95402ec49/44519/849/city-limits-unlimited-opinions-murray-ky-insulated-tumbler-20-oz.jpg?camera_label=front"
   },
   {
     "name": "I Survived 12th Street Traffic.",
@@ -412,16 +829,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800244",
     "verified": {
       "priceCents": [
-        782,
         782
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.9,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2e014912cb686a180058b5/71930/12828/i-survived-12th-street-traffic-bumper-sticker-murray-ky.jpg?camera_label=front"
   },
   {
     "name": "City or County, Show Me the Receipts.",
@@ -432,16 +849,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800251",
     "verified": {
       "priceCents": [
-        528,
         528
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 1,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b7/105489/102252/city-or-county-show-me-the-receipts-car-magnet.jpg?camera_label=front"
   },
   {
     "name": "Informed Locals Make Better Communities.",
@@ -452,16 +869,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800243",
     "verified": {
       "priceCents": [
-        1612,
         1612
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 2.5,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc98e78797a95402ec4f/101409/93895/informed-locals-make-better-communities-tote-bag.jpg?camera_label=front"
   },
   {
     "name": "Two Governments. One Community.",
@@ -472,16 +889,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800248",
     "verified": {
       "priceCents": [
-        2408,
         2408
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "ArtsAdd",
       "productionDays": 1.9,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2e014912cb686a180058b6/77943/38996/two-governments-one-community-garden-banner-murray-calloway-county.jpg?camera_label=front"
   },
   {
     "name": "Public Money. Public Business.",
@@ -492,16 +909,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800316",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc96e78797a95402ec4a/72006/13462/public-money-public-business-calloway-county-sticker.jpg?camera_label=front"
   },
   {
     "name": "Trust, But Verify.",
@@ -512,16 +929,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800237",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc97e78797a95402ec4c/72006/13462/trust-but-verify-open-calloway-county-sticker.jpg?camera_label=front"
   },
   {
     "name": "Democracy Requires Receipts.",
@@ -532,16 +949,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800236",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc97e78797a95402ec4b/72006/13462/democracy-requires-receipts-political-slogan-die-cut-sticker.jpg?camera_label=front"
   },
   {
     "name": "I Read the Meeting Minutes.",
@@ -552,16 +969,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800263",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc95e78797a95402ec48/72006/13462/i-read-the-meeting-minutes-sticker-open-calloway.jpg?camera_label=front"
   },
   {
     "name": "Accountability Isn't Partisan.",
@@ -572,16 +989,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800239",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc97e78797a95402ec4d/72006/13462/accountability-isnt-partisan-political-slogan-die-cut-stickers.jpg?camera_label=front"
   },
   {
     "name": "Transparency Looks Good on You.",
@@ -592,16 +1009,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800253",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9412cb686a18005892/72006/13462/transparency-looks-good-on-you-calloway-county-sticker.jpg?camera_label=front"
   },
   {
     "name": "What District Am I In?",
@@ -612,16 +1029,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800257",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc95e78797a95402ec47/72006/13462/what-district-am-i-in-calloway-county-sticker.jpg?camera_label=front"
   },
   {
     "name": "This Meeting Could Have Been an Email.",
@@ -632,16 +1049,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800255",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9412cb686a18005893/72006/13462/this-meeting-could-have-been-an-email-sticker.jpg?camera_label=front"
   },
   {
     "name": "Motion to Adjourn.",
@@ -652,16 +1069,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800250",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9412cb686a18005891/72006/13462/motion-to-adjourn-calloway-county-sticker.jpg?camera_label=front"
   },
   {
     "name": "Show Me the Minutes.",
@@ -672,16 +1089,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800249",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9312cb686a18005890/72006/13462/show-me-the-minutes-quote-die-cut-sticker.jpg?camera_label=front"
   },
   {
     "name": "I'm Here for the Public Comments.",
@@ -692,16 +1109,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800240",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9312cb686a1800588d/72006/13462/im-here-for-the-public-comments-sticker-murray-calloway-county.jpg?camera_label=front"
   },
   {
     "name": "Somebody's Gotta Read the Budget.",
@@ -712,16 +1129,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800238",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9212cb686a1800588c/72006/13462/somebodys-gotta-read-the-budget-sticker-murray-calloway-county.jpg?camera_label=front"
   },
   {
     "name": "Calloway County, Kentucky Est. 1822",
@@ -732,16 +1149,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800235",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9212cb686a1800588b/72006/13462/calloway-county-kentucky-established-1822-die-cut-sticker.jpg?camera_label=front"
   },
   {
     "name": "Motion to Be Mine",
@@ -754,16 +1171,16 @@
     "checkout": "https://shop.opencalloway.org/product/36800247",
     "verified": {
       "priceCents": [
-        625,
         625
       ],
       "variantCount": 1,
       "availableCount": 1,
       "provider": "Printify Choice",
       "productionDays": 0.8,
-      "checkedOn": "2026-12-24"
+      "checkedOn": "2026-12-25"
     },
-    "publicationCheckedOn": "2026-12-25"
+    "publicationCheckedOn": "2026-12-25",
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc9312cb686a1800588f/72006/13462/motion-to-be-mine-cowboy-hearts-die-cut-sticker.jpg?camera_label=front"
   },
   {
     "name": "Coffee Hearts on the Square",
@@ -772,8 +1189,19 @@
     "group": "Seasonal",
     "collection": "Valentine’s Day",
     "occasionDate": "2027-02-14",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802220",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce30c9626339f0268e3/94262/89287/coffee-hearts-on-the-square-ceramic-mug.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        972
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Lucky to Call Murray Home",
@@ -782,8 +1210,23 @@
     "group": "Seasonal",
     "collection": "St. Patrick’s Day",
     "occasionDate": "2027-03-17",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802221",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/18542/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Sunday Best on the Square",
@@ -792,8 +1235,19 @@
     "group": "Seasonal",
     "collection": "Easter",
     "occasionDate": "2027-03-28",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802212",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce3335006329d0751a0/77943/38996/sunday-best-on-the-square-garden-banner.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        2409
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "ArtsAdd",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Keep Kentucky Lake Clean",
@@ -802,8 +1256,19 @@
     "group": "Seasonal",
     "collection": "Earth Day",
     "occasionDate": "2027-04-22",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802219",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce70c9626339f0268e5/101409/93895/keep-kentucky-lake-clean-canvas-tote.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1612
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Mama Knows Everyone in Murray",
@@ -812,18 +1277,40 @@
     "group": "Seasonal",
     "collection": "Mother’s Day",
     "occasionDate": "2027-05-09",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802228",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce7a868bf61e500a63b/94262/89287/mama-knows-everyone-in-murray-ceramic-mug.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        972
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Dad’s Off Duty. Ask the Fish.",
-    "kind": "Embroidered trucker cap",
+    "kind": "Trucker cap (DTF printed)",
     "image": "2027-06-20",
     "group": "Seasonal",
     "collection": "Father’s Day",
     "occasionDate": "2027-06-20",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802227",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce7335006329d0751a4/250983/130730/dads-off-duty-ask-the-fish-trucker-cap-dtf-printed.jpg?camera_label=front",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3414
+      ],
+      "variantCount": 3,
+      "availableCount": 3,
+      "provider": "Fulfill Engine",
+      "checkedOn": "2026-12-25"
+    }
   },
   {
     "name": "Fireworks Over Kentucky Lake",
@@ -832,7 +1319,22 @@
     "group": "Seasonal",
     "collection": "Independence Day",
     "occasionDate": "2027-07-04",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36802231",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/18542/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        1882,
+        2309,
+        2702,
+        3109,
+        3367
+      ],
+      "variantCount": 17,
+      "availableCount": 17,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
   }
 ]

@@ -94,3 +94,6 @@ console.log('Merchandise: checked public and protected route shells, artwork, li
 
 assert.equal(merch.filter(p => p.group === 'Official Hub').length, 7, 'official logo collection incomplete');
 assert.ok(merch.filter(p=>p.name==='Kentucky Lake Sunset').every(p=>p.image==='Lake-Preview'), 'lake artwork preview incorrect');
+
+assert.equal(merch.filter(p=>p.group==='Official Hub').length,7,'official logo collection must have seven designs');
+for(const p of linked) assert.match(p.mockup, /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/, 'invalid merchant mockup');

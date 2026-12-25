@@ -1,5 +1,5 @@
-type VerifiedDraft = { priceCents:number[]; variantCount:number; availableCount:number; provider:string; productionDays:number; checkedOn:string; buyerShippingCents?:number[] };
-type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
+type VerifiedDraft = { priceCents:number[]; variantCount:number; availableCount:number; provider:string; productionDays?:number; checkedOn:string; buyerShippingCents?:number[] };
+type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; mockup?:string; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const displayRange=(a:number[])=>a.length===0?'Not verified':a[0]===a[a.length-1]?usd.format(a[0]/100):usd.format(a[0]/100)+'–'+usd.format(a[a.length-1]/100);
 const isLive=(item:Product)=>item.status==='Live'&&/^https:\/\/(?:shop\.opencalloway\.org|open-calloway\.printify\.me)\/product\/\d+$/.test(item.checkout);
@@ -30,7 +30,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
   for(const v of new Set(products.flatMap(x=>x.collection?[x.collection]:[])))collections.add(new Option(v,v));
   upcoming.type='checkbox';upcoming.checked=review;upcoming.id='oc-upcoming';
   const upcomingLabel=el('label','','oc-upcoming');upcomingLabel.append(upcoming,document.createTextNode(' Include upcoming designs'));
-  tools.append(search,collections,upcomingLabel);
+  tools.append(search,collections); if(review||products.some(p=>!isLive(p)))tools.append(upcomingLabel);
   const tally=el('span','','oc-count');tally.setAttribute('aria-live','polite');
   const filters=el('nav','','oc-filters');filters.setAttribute('aria-label','Shop categories');
   const grid=el('div','','oc-grid');
@@ -41,7 +41,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
   for(const name of ['All','Clothing','Hats','Drinkware','Stickers & decals','Accessories']) {
     const b=el('button',name); b.onclick=()=>{active=name;render()}; filters.append(b);
   }
-  browseLogo.onclick=()=>{active='All';collections.value='Official Hub';upcoming.checked=true;search.value='';render();filters.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  browseLogo.onclick=()=>{active='All';collections.value='Official Hub';upcoming.checked=review||products.some(p=>!isLive(p)&&p.group==='Official Hub');search.value='';render();filters.scrollIntoView({block:'nearest',behavior:'smooth'})};
   function artworkStage(item:Product){
     const stage=el('div','','oc-stage oc-artwork-stage');
     const img=el('img'); img.alt=item.name+' artwork'; img.src=asset(item.image);
@@ -49,7 +49,14 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
     img.onerror=()=>{img.remove();stage.append(el('span','Artwork preview unavailable','oc-note'))};
     stage.append(img);return stage;
   }
-  function productStage(item:Product){
+  function productStage(item:Product, supplier=true){
+      if(supplier && isLive(item) && /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/.test(item.mockup??'')){
+        const stage=el('div','','oc-stage oc-vendor-stage');
+        const img=el('img'); img.alt=item.name+' product preview'; img.src=item.mockup!;
+        img.loading='lazy';img.decoding='async';
+        img.onerror=()=>stage.replaceWith(productStage(item,false));
+        stage.append(img);return stage;
+      }
       const stage=el('div','','oc-stage'), img=el('img');
       const k=item.kind;
       const shape=k.includes('tee')?'tee':k==='Hoodie'?'hood':k.includes('quarter-zip')?'quarter':k.includes('cap')?'cap':k.includes('tote')?'bag':k.includes('keychain')?'key':k.includes('mug')?'cup':k.includes('tumbler')?'flask':/flag|banner/i.test(k)?'flag':'print';
@@ -82,7 +89,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
       const v=item.verified;
       info.append(el('strong',displayRange(v.priceCents),'oc-price'),el('p',isLive(item)?'Verified Printify retail range (USD) at last check.':'Verified Printify draft price (USD); not yet on sale.'),
         el('p',v.availableCount+' / '+v.variantCount+' variants available when checked '+displayDate(v.checkedOn)+'. '+v.provider+'.','oc-note'),
-        el('p','Typical US delivery planning: 4–12 business days after production submission with standard shipping; 6–15 with economy if offered. Supplier’s average production time at check: '+v.productionDays+' business days. Not a delivery guarantee.','oc-note'));
+        el('p','Typical US delivery planning: 4–12 business days after production submission with standard shipping; 6–15 with economy if offered. '+(v.productionDays?'Supplier’s previously observed average production time: '+v.productionDays+' business days. ':'')+'Final delivery estimate appears at checkout; not guaranteed.','oc-note'));
       if(v.buyerShippingCents)info.append(el('p','Observed US buyer shipping: '+displayRange(v.buyerShippingCents)+'; actual checkout quote may differ.','oc-note'));
       else info.append(el('p','Shipping cost, taxes, estimated delivery and final price are confirmed at checkout.','oc-note'));
     }else info.append(el('p','Concept only — price, supplier, availability and delivery not verified.','oc-note'));
@@ -95,16 +102,16 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
       info.append(el('p',isLive(item)?'Live on Printify; ordering is disabled in this artwork-review preview.':item.status==='Concept'?'Concept only: supplier proof and options are pending.':'Unpublished Printify draft.'));
     }
     if(item.kind.includes('quarter-zip')&&isLive(item))info.append(el('p','DTF printed (not embroidery). Digital mockups only; physical sample has not been reviewed.','oc-note'));
-    if(item.kind==='Acrylic keychain'&&isLive(item))info.append(el('p','Illustrative artwork; see the official product mockup on Printify.','oc-note'));
+    if(item.kind.includes('DTF printed')&&isLive(item))info.append(el('p','Printed graphic, not embroidery or a sewn patch. Digital mockups only.','oc-note'));
     if(!review){
       const link=el('a','Get the Calloway Brief');
       link.href=import.meta.env.BASE_URL+'brief/newsletter/';
       info.append(link);
     }
-    if(/tee|hoodie|cap|quarter-zip/i.test(item.kind)){
+    if(isLive(item)||/tee|hoodie|cap|quarter-zip/i.test(item.kind)){
       const stage=productStage(item);
       stage.classList.add('oc-detail-stage');
-      info.append(el('p','Illustrative garment preview; actual colors and placement depend on the selected product.', 'oc-note'));
+      info.append(el('p',item.mockup?'Digital product mockup from Printify (or illustrative artwork if unavailable); actual appearance depends on your selected options.':'Illustrative preview; actual availability, colors and placement are confirmed on Printify.', 'oc-note'));
       const toggle=el('details');
       toggle.append(el('summary','See artwork'),img);
       info.append(toggle);

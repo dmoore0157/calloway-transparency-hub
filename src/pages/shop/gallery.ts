@@ -2,7 +2,7 @@ type VerifiedDraft = { priceCents:number[]; variantCount:number; availableCount:
 type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const displayRange=(a:number[])=>a.length===0?'Not verified':a[0]===a[a.length-1]?usd.format(a[0]/100):usd.format(a[0]/100)+'–'+usd.format(a[a.length-1]/100);
-const isLive=(item:Product)=>item.status==='Live'&&/^https:\/\/open-calloway\.printify\.me\/product\/\d+$/.test(item.checkout);
+const isLive=(item:Product)=>item.status==='Live'&&/^https:\/\/(?:shop\.opencalloway\.org|open-calloway\.printify\.me)\/product\/\d+$/.test(item.checkout);
 const displayDate=(date:string)=>new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
 export function mountShop(root:HTMLElement, products:Product[], asset:(name:string)=>string, review:boolean) {
   const el = <T extends keyof HTMLElementTagNameMap>(tag:T, text='', cls='') => {
@@ -15,7 +15,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
   const copy=el('div');
   copy.append(el('span','MURRAY  •  CALLOWAY COUNTY  /  KY','oc-label'),el('h1','Open Calloway Shop'),
     el('p',review?'Collection review. Illustrations show approximate placement. Select a design to inspect the artwork.':'Local designs that help keep the Transparency Hub free. Shop published Printify merchandise or browse design concepts. Prices and availability are from the last verification; checkout confirms final details.'));
-  if(!review){const shop=el('a','View the live Printify shop','oc-buy');shop.href='https://open-calloway.printify.me/';copy.append(shop);}
+  if(!review){const shop=el('a','View the live Printify shop','oc-buy');shop.href='https://shop.opencalloway.org/';const backup=el('a','Alternate Printify store','oc-note');backup.href='https://open-calloway.printify.me/';copy.append(shop,backup);}
   const hero=el('img');
   hero.src=asset('Square-to-Lake');
   hero.alt='From the Square to the Lake';
@@ -35,7 +35,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
   const detail=el('dialog','','oc-detail');
   detail.setAttribute('aria-label','Product details');
   root.append(heading,filters,tools,grid,detail);
-  let active='All';
+  let active=review?'All':'Live';
   for(const name of ['All','Apparel',...new Set(products.map(x=>x.group)),'Live','Concept',...(review&&products.some(x=>x.status==='Draft')?['Draft']:[])]) {
     const b=el('button',name);
     b.onclick=()=>{active=name;if(name!=='Seasonal')collections.selectedIndex=0;render()};
@@ -80,7 +80,8 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
     if(!review && isLive(item)){
       const buy=el('a','Choose options on Printify','oc-buy');
       buy.href=item.checkout;
-      info.append(buy);
+      const backup=el('a','Alternate Printify product link','oc-note');backup.href=item.checkout.replace('https://shop.opencalloway.org/','https://open-calloway.printify.me/');
+      info.append(buy,backup);
     } else {
       info.append(el('p',isLive(item)?'Live on Printify; ordering is disabled in this artwork-review preview.':item.status==='Concept'?'Concept only: supplier proof and options are pending.':'Unpublished Printify draft.'));
     }

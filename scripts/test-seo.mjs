@@ -36,7 +36,7 @@ for (const url of urls) {
   assert.ok(image?.startsWith('https://'), route);
   if (image.startsWith(origin + base)) assert.ok(fs.existsSync('dist/' + image.slice((origin + base).length)), image);
 }
-for (const page of ['admin/index.html', 'admin/brief/index.html', 'admin/notifications/index.html', 'admin/photos/index.html', 'ask/index.html', 'roads/report/index.html', '404.html']) {
+for (const page of ['admin/index.html', 'admin/brief/index.html', 'admin/notifications/index.html', 'admin/merch/index.html', 'admin/photos/index.html', 'ask/index.html', 'roads/report/index.html', '404.html']) {
   const doc = read(page);
   assert.match(doc, /name="robots" content="noindex"/, page);
   assert.doesNotMatch(doc, /rel="canonical"/, page);
@@ -73,3 +73,21 @@ if (issueRoutes.length) {
   assert.match(latest, /property="og:image" content="https:\/\//);
 }
 console.log(`Verified robots, ${urls.length} site-generated canonical URLs, public HTML, social images, noindex and safe JSON-LD.`);
+
+// Merchandise: purchasable listings only use the verified merchant's HTTPS domain; concepts cannot order.
+assert.ok(read('shop/index.html').includes('Open Calloway Shop'), '/shop not prerendered');
+assert.ok(urls.includes(origin + base + 'shop/'), 'shop route not indexed');
+assert.ok(!urls.some(u => u.includes('/admin/merch/')), 'private merch admin route must not be indexed');
+const merch = JSON.parse(fs.readFileSync('src/pages/shop/catalog.json', 'utf8'));
+const linked = merch.filter(p => p.status === 'Live');
+assert.ok(linked.length > 0, 'shop has no live products');
+assert.equal(new Set(linked.map(p => p.checkout)).size, linked.length, 'duplicate live product URL');
+for (const p of merch) {
+  assert.ok(fs.existsSync('dist/shop-art/' + p.image + '.webp'), 'missing artwork: ' + p.image);
+  if (p.status === 'Live') {
+    assert.match(p.checkout, /^https:\/\/(?:shop\.opencalloway\.org|open-calloway\.printify\.me)\/product\/\d+$/);
+    assert.ok(p.verified && p.verified.priceCents.every(n => Number.isInteger(n) && n > 0), 'unverified retail price');
+    assert.ok(!/opossum|possum/i.test(p.name), 'excluded design published');
+  } else assert.equal(p.checkout, '', 'unreleased concept has live checkout');
+}
+console.log('Merchandise: checked public and protected route shells, artwork, live product URLs and concept gating.');

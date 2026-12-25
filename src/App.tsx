@@ -48,6 +48,7 @@ const AdminIdeas = lazy(() => import('./pages/admin/Admin').then((m) => ({ defau
 const AdminFlags = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.AdminFlags })));
 const AdminCommitments = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.AdminCommitments })));
 const AdminTraffic = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.AdminTraffic })));
+const AdminMerch = lazy(() => import('./pages/admin/AdminMerch'));
 const AdminNotifications = lazy(() => import('./pages/admin/AdminNotifications'));
 const AdminBrief = lazy(() => import('./pages/brief/AdminBrief'));
 
@@ -99,7 +100,7 @@ export default function App() {
               <Route path="ask" element={<AskPage />} /><Route path="ask/a/:id" element={<SharedAnswerPage />} />
               <Route path="feedback" element={<Feedback />} /><Route path="feedback/ideas/:id" element={<IdeaPage />} />
               <Route path="admin" element={<Admin />}>
-                <Route index element={<AdminOverview />} /><Route path="photos" element={<AdminPhotos />} /><Route path="tickets" element={<AdminTickets />} /><Route path="ideas" element={<AdminIdeas />} /><Route path="flags" element={<AdminFlags />} /><Route path="commitments" element={<AdminCommitments />} /><Route path="traffic" element={<AdminTraffic />} /><Route path="brief" element={<AdminBrief />} /><Route path="notifications" element={<AdminNotifications />} />
+                <Route index element={<AdminOverview />} /><Route path="photos" element={<AdminPhotos />} /><Route path="tickets" element={<AdminTickets />} /><Route path="ideas" element={<AdminIdeas />} /><Route path="flags" element={<AdminFlags />} /><Route path="commitments" element={<AdminCommitments />} /><Route path="traffic" element={<AdminTraffic />} /><Route path="brief" element={<AdminBrief />} /><Route path="notifications" element={<AdminNotifications />} /><Route path="merch" element={<AdminMerch />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

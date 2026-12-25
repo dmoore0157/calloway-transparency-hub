@@ -5,7 +5,18 @@
     "image": "Square-to-Lake",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        2108,
+        3057
+      ],
+      "variantCount": 7,
+      "availableCount": 7,
+      "provider": "Printify Choice",
+      "productionDays": 2.5,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Murray Heritage Script",
@@ -16,12 +27,27 @@
     "checkout": ""
   },
   {
-    "name": "Open Calloway Heritage",
+    "name": "Open Calloway Civic Badge",
     "kind": "Performance quarter-zip",
     "image": "Open-Civic",
     "group": "Hometown",
-    "status": "Concept",
-    "checkout": ""
+    "status": "Draft",
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        4099,
+        5199
+      ],
+      "variantCount": 16,
+      "availableCount": 16,
+      "provider": "Printify Choice",
+      "productionDays": 4,
+      "checkedOn": "2026-12-24",
+      "buyerShippingCents": [
+        399,
+        495
+      ]
+    }
   },
   {
     "name": "Square to the Lake",
@@ -61,7 +87,18 @@
     "image": "17-Murray-Raised",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        3597,
+        4285
+      ],
+      "variantCount": 8,
+      "availableCount": 8,
+      "provider": "Printify Choice",
+      "productionDays": 2.6,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Kentucky Lake Sunset",
@@ -117,7 +154,18 @@
     "image": "15-Small-Town",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        1882,
+        3367
+      ],
+      "variantCount": 9,
+      "availableCount": 9,
+      "provider": "Printify Choice",
+      "productionDays": 2.2,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Kentucky Lake Club",
@@ -221,7 +269,18 @@
     "image": "Murray",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Calloway County",
@@ -229,7 +288,18 @@
     "image": "Calloway-County",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        1482,
+        1482
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 2.9,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "I Read the Meeting Minutes. You Should Be Worried.",
@@ -237,7 +307,18 @@
     "image": "28-I-Read-the",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        972,
+        972
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 4.2,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "City Limits. Unlimited Opinions.",
@@ -245,7 +326,18 @@
     "image": "21-City-Limits",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        4162,
+        4162
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "SPOKE Custom Products",
+      "productionDays": 1.1,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "I Survived 12th Street Traffic.",
@@ -253,7 +345,18 @@
     "image": "Road",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        782,
+        782
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.9,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "City or County, Show Me the Receipts.",
@@ -261,7 +364,18 @@
     "image": "23-City-or-County",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        528,
+        528
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 1,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Informed Locals Make Better Communities.",
@@ -269,15 +383,37 @@
     "image": "27-Informed-Locals",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        1612,
+        1612
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 2.5,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Two Governments. One Community.",
-    "kind": "Garden flag",
+    "kind": "Garden banner",
     "image": "Garden",
     "group": "Hometown",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        2408,
+        2408
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "ArtsAdd",
+      "productionDays": 1.9,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Public Money. Public Business.",
@@ -285,7 +421,18 @@
     "image": "01-Public-Money",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Trust, But Verify.",
@@ -293,7 +440,18 @@
     "image": "02-Trust",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Democracy Requires Receipts.",
@@ -301,7 +459,18 @@
     "image": "03-Democracy",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "I Read the Meeting Minutes.",
@@ -309,7 +478,18 @@
     "image": "04-I-Read-the",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Accountability Isn't Partisan.",
@@ -317,7 +497,18 @@
     "image": "05-Accountability",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Transparency Looks Good on You.",
@@ -325,7 +516,18 @@
     "image": "06-Transparency",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "What District Am I In?",
@@ -333,7 +535,18 @@
     "image": "07-What-District",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "This Meeting Could Have Been an Email.",
@@ -341,7 +554,18 @@
     "image": "08-This-Meeting",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Motion to Adjourn.",
@@ -349,7 +573,18 @@
     "image": "09-Motion-to",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Show Me the Minutes.",
@@ -357,7 +592,18 @@
     "image": "10-Show-Me",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "I'm Here for the Public Comments.",
@@ -365,7 +611,18 @@
     "image": "11-Im-Here-for-the",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Somebody's Gotta Read the Budget.",
@@ -373,7 +630,18 @@
     "image": "12-Somebodys-Gotta",
     "group": "Civic humor",
     "status": "Draft",
-    "checkout": ""
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
   },
   {
     "name": "Calloway County, Kentucky Est. 1822",
@@ -381,6 +649,108 @@
     "image": "13-Calloway-County",
     "group": "Hometown",
     "status": "Draft",
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
+  },
+  {
+    "name": "Motion to Be Mine",
+    "kind": "Die-cut sticker",
+    "image": "Motion-Valentine",
+    "group": "Seasonal",
+    "collection": "Valentine’s Day",
+    "occasionDate": "2027-02-14",
+    "status": "Draft",
+    "checkout": "",
+    "verified": {
+      "priceCents": [
+        625,
+        625
+      ],
+      "variantCount": 1,
+      "availableCount": 1,
+      "provider": "Printify Choice",
+      "productionDays": 0.8,
+      "checkedOn": "2026-12-24"
+    }
+  },
+  {
+    "name": "Coffee Hearts on the Square",
+    "kind": "Ceramic mug",
+    "image": "Square-Valentine",
+    "group": "Seasonal",
+    "collection": "Valentine’s Day",
+    "occasionDate": "2027-02-14",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Lucky to Call Murray Home",
+    "kind": "Soft tee",
+    "image": "2027-03-17",
+    "group": "Seasonal",
+    "collection": "St. Patrick’s Day",
+    "occasionDate": "2027-03-17",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Sunday Best on the Square",
+    "kind": "Garden banner",
+    "image": "2027-03-28",
+    "group": "Seasonal",
+    "collection": "Easter",
+    "occasionDate": "2027-03-28",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Keep Kentucky Lake Clean",
+    "kind": "Canvas tote",
+    "image": "2027-04-22",
+    "group": "Seasonal",
+    "collection": "Earth Day",
+    "occasionDate": "2027-04-22",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Mama Knows Everyone in Murray",
+    "kind": "Ceramic mug",
+    "image": "2027-05-09",
+    "group": "Seasonal",
+    "collection": "Mother’s Day",
+    "occasionDate": "2027-05-09",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Dad’s Off Duty. Ask the Fish.",
+    "kind": "Embroidered trucker cap",
+    "image": "2027-06-20",
+    "group": "Seasonal",
+    "collection": "Father’s Day",
+    "occasionDate": "2027-06-20",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Fireworks Over Kentucky Lake",
+    "kind": "Soft tee",
+    "image": "2027-07-04",
+    "group": "Seasonal",
+    "collection": "Independence Day",
+    "occasionDate": "2027-07-04",
+    "status": "Concept",
     "checkout": ""
   }
 ]

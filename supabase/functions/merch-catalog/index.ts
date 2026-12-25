@@ -1,5 +1,6 @@
 // Open Calloway catalog-only integration. No order or payment permissions.
-const SHOP_ID=30243107;
+const POPUP_SHOP_ID=30246945;
+const LEGACY_SHOP_ID=30243107;
 const ORIGIN="https://opencalloway.org";
 const headers={"Content-Type":"application/json","Cache-Control":"no-store","Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
@@ -28,10 +29,10 @@ async function pf(path:string,token:string){
  if(!res.ok)throw new Error("Printify HTTP "+res.status);
  return await res.json();
 }
-async function getProducts(token:string){
+async function getProducts(token:string,shopId:number){
  const all:any[]=[];
  for(let page=1;page<=20;page++){
-   const r=await pf("shops/"+SHOP_ID+"/products.json?page="+page+"&limit=50",token);
+   const r=await pf("shops/"+shopId+"/products.json?page="+page+"&limit=50",token);
    if(!Array.isArray(r.data))throw new Error("Unexpected product response");
    all.push(...r.data);
    if(page>=Number(r.last_page??page)||r.data.length===0)return all;
@@ -46,8 +47,10 @@ Deno.serve(async (req:Request)=>{
  const token=Deno.env.get("PRINTIFY_CATALOG_TOKEN");
  if(!token)return reply({error:"Catalog token not configured"},503);
  const body=await req.json().catch(()=>({}));
- const raw=await getProducts(token);
- const kept=raw.filter(p=>typeof p.title==="string"&&!/opossum|possum/i.test(p.title));
+ const legacy=body.source==='legacy';
+ const shopId=legacy?LEGACY_SHOP_ID:POPUP_SHOP_ID;
+ const raw=await getProducts(token,shopId);
+ const kept=raw.filter(p=>typeof p.title==="string"&&!/opossum|possum|Open Calloway Text Snapback Trucker Cap/i.test(p.title));
  const pairs=[...new Set<string>(kept.map(p=>String(p.blueprint_id)+"/"+String(p.print_provider_id)).filter(s=>/^\d+\/\d+$/.test(s)))];
  const shipping=new Map<string,any>();
  if(body.shipping!==false){
@@ -72,7 +75,7 @@ Deno.serve(async (req:Request)=>{
  });
  const totalVariants=products.reduce((n,p)=>n+p.variants.length,0);
  const availableVariants=products.reduce((n,p)=>n+p.variants.filter((v:any)=>v.available).length,0);
- const summary={total_products:products.length,total_variants:totalVariants,available_variants:availableVariants,visible_products:products.filter(p=>p.visible).length,excluded_products:raw.length-kept.length,shipping_pairs_checked:shipping.size,shop_id:SHOP_ID,checked_at:new Date().toISOString(),checkout_enabled:false};
+ const summary={total_products:products.length,total_variants:totalVariants,available_variants:availableVariants,visible_products:products.filter(p=>p.visible).length,excluded_products:raw.length-kept.length,shipping_pairs_checked:shipping.size,shop_id:shopId,source:legacy?'legacy_api':'printify_popup',checked_at:new Date().toISOString(),checkout_enabled:false};
  if(body.summary===true)return reply({summary});
  return reply({summary,products});
  }catch(e){return reply({error:e instanceof Error&&/^Printify HTTP \d+$/.test(e.message)?e.message:"Catalog sync failed. Check function logs and permissions."},502);}

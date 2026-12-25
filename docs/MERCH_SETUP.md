@@ -1,32 +1,31 @@
-# Open Calloway merch integration (Dec 24, 2026 CT)
+# Open Calloway merchandise setup — Dec 24, 2026 CT
 
-## Active channel: Printify Pop-Up Store
-- Pop-Up store **30246945**, Open Calloway, https://open-calloway.printify.me/; created in Printify. The previous API store **30243107** remains intact as the legacy draft source. Its card/balance and standalone Stripe Checkout requirements are superseded, not carried forward.
-- Pop-Up buyer pays Printify at checkout. Printify deducts production, shipping, applicable supplier taxes and refunds and sends earnings via Stripe payout. US payout cycle generally 15th for prior month's eligible earnings, subject to verification/holds. David remains the merchant of record and must address applicable sales and income tax obligations; do not treat Pop-Up as a marketplace facilitator or promise tax collection.
-- No products published yet. 26 existing products submitted for copy (23 then 3); old text-only cap and duplicate-titled Meet Me on the Square sticker held in legacy. Verify destination count/titles after asynchronous copy and review any missing items, inventory, variants, descriptions and print placement before retrying. No opossum artwork.
-- Printify generated a local-heritage themed storefront; fabricated testimonial and generic social-icon block were removed. Verify any photo/location claims before launch.
-- Custom domain shop.opencalloway.org is intended; Printify requires Stripe payout verification first. Use exact provider DNS instructions only, never change the main hub records.
-- Stripe onboarding (identity/tax/business/bank) must be completed by David securely inside Printify. No bank data in chat, code, ledger or logs; no buyer payment integration or own Stripe Checkout required.
+## Active channel
+- Printify Pop-Up Store: https://open-calloway.printify.me/. Original API store remains intact as a legacy draft source.
+- Customers pay Printify; fulfillment, applicable deductions and refunds are handled through the Pop-Up transaction model. Earnings are paid via Stripe after verification. Printify's US payout cycle is generally the 15th of the following month for eligible earnings. David remains the merchant of record; confirm applicable sales and income tax obligations before launch.
+- 26 migrated drafts verified unpublished; 62 enabled variants, all available at verification. 12 supplier/blueprint shipping profiles returned. Old text-only cap and a duplicate-titled sticker remain in legacy; no opossum products. Printify-generated storefront was cleaned of an unverifiable testimonial and generic social links.
+- 25 draft prices reset to a roughly 40% **gross product margin**; future default margin set to 40%. Quarter-zip's existing 39–40% gross margin preserved. Gross margin is before shipping differences, taxes, refunds and other costs; not net earnings. The actual catalog and costs are admin-only, not embedded in storefront source.
+- Manual approval selected, but Printify may automatically submit a paid Pop-Up order after its documented deadline. This is not a substitute for keeping products unpublished during launch review.
+- Stripe identity and bank verification must be completed directly by David; no financial or identity information in chat, code, ledger or logs. Custom domain and live collections remain blocked by verification and first publication respectively. No DNS changes made.
 
 ## Integration
-- Encrypted secrets PRINTIFY_CATALOG_TOKEN (shops/catalog/products/providers read) and PRINTIFY_DRAFT_TOKEN (same reads plus products.write and uploads.read/write). No order, payment, webhook, shop-management or user-info scopes. Do not expose secrets.
-- merch-catalog v4 default source 30246945, explicit legacy source only for admin request; rejects opossum products and old cap. Admin-only, no checkout/order permissions. **Pop-Up API read access still needs end-to-end verification**. Never represent legacy inventory as actual live sales inventory. 
-- merch-draft-pilot remains read-only legacy quarter-zip verifier; no writes.
-- hub.merch_ledger protected by admin RLS, append-only, no fabricated transactions. Reconcile actual sales, costs, supplier taxes and refunds against Printify Wallet → Pop-Up Transactions and settlement statements. Avoid double-counting a payout as revenue. 
-- Admin dashboard/staged storefront are on merch/integration-staging only; changes not deployed or build-tested. Catalog estimates use configurable extra deduction and reserve, no assumed standalone Stripe fee. Reserve is illustrative and not a verified tax rate.
+- Encrypted catalog and draft tokens remain scoped; no order, payment, webhook, shop-management or user-info permissions. Do not expose secrets or rotate without a verified replacement.
+- merch-catalog v4 tested against the Pop-Up destination: unauthorized public-key request returned 403; authorized server-only request returned 200 with 26 products/62 available variants. Explicit legacy option only for administrator use. API visible flag is not proof of a public listing; Printify UI confirmed all 26 unpublished.
+- merch-draft-pilot is a read-only legacy verifier. No new orders, charges or samples placed.
+- Admin ledger is protected by admin RLS and append-only. Reconcile real sales, production, shipping, applicable taxes and refunds against Printify Wallet → Pop-Up Transactions and payout statements; do not count the payout as a second sale. No actual transactions fabricated. Price planning uses an editable illustrative reserve, zero unverified additional deduction, and the live supplier costs; not realized net profit.
+- Storefront on merch/integration-staging only; public-facing data shows verified draft retail ranges, point-in-time availability, supplier average production, estimates and seasonal concept labels. Artwork placements are illustrations until supplier proof is reviewed. Quarter-zip Sport-Tek ST357 in black and true navy (XS–4XL) is a DTF print, not embroidery. Typical US planning delivery is 4–12 business days standard, 6–15 economy if offered, after production submission; not guaranteed. Actual destination quote and tax pending; holiday delays may apply.
+- No public checkout URLs; no main branch update or frontend deployment.
 
-## Verified legacy pilot
-Original quarter-zip 6b2df38e27c5adb0f804f36b, Sport-Tek ST357, Printify Choice blueprint 1106 provider 99, DTF printed left chest (not embroidery), True Navy and Black XS–4XL (16 variants). Supplier prices $24.47 XS–XL, $26.29 2XL, $29.90 3XL, $31.70 4XL; original retail drafts $40.99/$43.99/$48.99/$51.99. First-item US shipping then $3.99; verify Pop-Up variant costs, shipping, customer price and actual deductions anew. Source mockup previously reviewed visually; physical proof recommended. No sample order placed.
-
-## Remaining launch work
-1. Complete David's Stripe identity and bank payout verification; ensure seller business/merchant and sales tax obligations are addressed with appropriate advice.
-2. Confirm copy completion; reconcile titles and destination product IDs, verify all details, prices and stock. More apparel and seasonal designs need verified print files and mockups. Exclude rejected cap, duplicate titles and opossum designs.
-3. Configure branded domain from exact Printify records after verification; preserve original API store.
-4. Confirm margin estimates and actual payout reporting; track real expenses and transactions separately. No standalone Stripe direct checkout or live API order permissions.
-5. Build/typecheck staging storefront, link to verified Pop-Up destination after verification and launch review. No main site deployment or live checkout while pending.
-6. Review publish readiness including taxes, refund policy, product shipping and quality; no promotional posts or paid orders until ready.
+## Launch checklist
+1. David completes Stripe human verification, required entity/identity/tax and bank details inside Printify. Confirm merchant tax obligations before selling.
+2. Confirm exact Printify instructions for shop.opencalloway.org; add only exact subdomain DNS once available, preserving main-site records.
+3. Review all print proofs, product descriptions, size/color options, customer total (especially low-priced items with shipping), refunds and true net economics. Concept-only additional shirts, hoodies, caps and seasonal designs need approved product-specific proofs; excluded designs stay excluded. 
+4. Review draft storefront and approve launch. Only then publish selected products, create live collections, verify buyer checkout and delivery quotes, link the branded destination, and deploy the hub integration.
+5. Reconcile first real transactions; record actual costs and refunds, compare to estimated margin, then adjust based on evidence. Merch automation remains review-only until authorized for live operations.
 
 Official references:
 - https://help.printify.com/hc/en-us/articles/12051908094993-How-will-my-Pop-Up-Store-earnings-be-paid-out
 - https://help.printify.com/hc/en-us/articles/12051129478417-What-is-Printify-Pop-Up-Store
 - https://help.printify.com/hc/en-us/articles/4483608076945-How-do-I-set-up-sales-tax-through-my-sales-channel
+
+Validation: targeted TypeScript check passed for the storefront and admin merchandise module. A full repository production build has not been verified; run the complete build before launch.

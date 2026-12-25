@@ -62,3 +62,6 @@
 .oc-detail .oc-close{z-index:3}
 .oc-detail summary{cursor:pointer;color:#106660;font-size:14px;font-weight:700}
 .oc-detail details .oc-full{margin-top:10px;height:190px}
+
+.oc-price{font-size:15px;font-weight:800;color:#123e50;font-variant-numeric:tabular-nums}.oc-detail .oc-price{font-size:22px}.oc-tools select[aria-label='Seasonal collection']{max-width:min(100%,250px)}
+@media(max-width:640px){.oc-tools input{flex-basis:100%}.oc-tools select{flex:1;max-width:calc(50% - 5px)}.oc-tools select[aria-label='Seasonal collection']{max-width:calc(50% - 5px)}}

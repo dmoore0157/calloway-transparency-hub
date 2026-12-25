@@ -2,6 +2,7 @@ type VerifiedDraft = { priceCents:number[]; variantCount:number; availableCount:
 type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const displayRange=(a:number[])=>a.length===0?'Not verified':a[0]===a[a.length-1]?usd.format(a[0]/100):usd.format(a[0]/100)+'–'+usd.format(a[a.length-1]/100);
+const isLive=(item:Product)=>item.status==='Live'&&/^https:\/\/open-calloway\.printify\.me\/product\/\d+$/.test(item.checkout);
 const displayDate=(date:string)=>new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
 export function mountShop(root:HTMLElement, products:Product[], asset:(name:string)=>string, review:boolean) {
   const el = <T extends keyof HTMLElementTagNameMap>(tag:T, text='', cls='') => {
@@ -13,7 +14,8 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
   const heading=el('header','','oc-intro');
   const copy=el('div');
   copy.append(el('span','MURRAY  •  CALLOWAY COUNTY  /  KY','oc-label'),el('h1','Open Calloway Shop'),
-    el('p',review?'Collection review. Illustrations show approximate placement. Select a design to inspect the artwork.':'Local designs that help keep the Transparency Hub free. Browse verified Printify drafts and original design concepts while checkout is being set up. Draft prices and availability are subject to change.'));
+    el('p',review?'Collection review. Illustrations show approximate placement. Select a design to inspect the artwork.':'Local designs that help keep the Transparency Hub free. Shop published Printify merchandise or browse design concepts. Prices and availability are from the last verification; checkout confirms final details.'));
+  if(!review){const shop=el('a','View the live Printify shop','oc-buy');shop.href='https://open-calloway.printify.me/';copy.append(shop);}
   const hero=el('img');
   hero.src=asset('Square-to-Lake');
   hero.alt='From the Square to the Lake';
@@ -34,7 +36,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
   detail.setAttribute('aria-label','Product details');
   root.append(heading,filters,tools,grid,detail);
   let active='All';
-  for(const name of ['All','Apparel',...new Set(products.map(x=>x.group)),...(review?['Draft','Concept']:[])]) {
+  for(const name of ['All','Apparel',...new Set(products.map(x=>x.group)),'Live','Concept',...(review&&products.some(x=>x.status==='Draft')?['Draft']:[])]) {
     const b=el('button',name);
     b.onclick=()=>{active=name;if(name!=='Seasonal')collections.selectedIndex=0;render()};
     filters.append(b);
@@ -69,19 +71,21 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
     if(item.collection)info.append(el('p',item.collection+(item.occasionDate?' · '+displayDate(item.occasionDate):''),'oc-note'));
     if(item.verified){
       const v=item.verified;
-      info.append(el('strong',displayRange(v.priceCents),'oc-price'),el('p','Verified Printify draft price (USD); not yet on sale.'),
+      info.append(el('strong',displayRange(v.priceCents),'oc-price'),el('p',isLive(item)?'Verified Printify retail range (USD) at last check.':'Verified Printify draft price (USD); not yet on sale.'),
         el('p',v.availableCount+' / '+v.variantCount+' variants available when checked '+displayDate(v.checkedOn)+'. '+v.provider+'.','oc-note'),
         el('p','Typical US delivery planning: 4–12 business days after production submission with standard shipping; 6–15 with economy if offered. Supplier’s average production time at check: '+v.productionDays+' business days. Not a delivery guarantee.','oc-note'));
       if(v.buyerShippingCents)info.append(el('p','Observed US buyer shipping: '+displayRange(v.buyerShippingCents)+'; actual checkout quote may differ.','oc-note'));
-      else info.append(el('p','Shipping cost and delivery date will be confirmed at checkout; taxes and final pricing are pending.','oc-note'));
+      else info.append(el('p','Shipping cost, taxes, estimated delivery and final price are confirmed at checkout.','oc-note'));
     }else info.append(el('p','Concept only — price, supplier, availability and delivery not verified.','oc-note'));
-    if(!review && /^https:\/\/shop\.opencalloway\.org\//.test(item.checkout)){
+    if(!review && isLive(item)){
       const buy=el('a','Choose options on Printify','oc-buy');
       buy.href=item.checkout;
       info.append(buy);
     } else {
-      info.append(el('p',review?(item.status==='Draft'?'Unpublished Printify draft. Check the supplier proof before release.':'Artwork concept. No confirmed product listing.'):(item.status==='Concept'?'Supplier proof and garment options are pending.':'Preview only. Ordering is not open yet.')));
+      info.append(el('p',isLive(item)?'Live on Printify; ordering is disabled in this artwork-review preview.':item.status==='Concept'?'Concept only: supplier proof and options are pending.':'Unpublished Printify draft.'));
     }
+    if(item.kind.includes('quarter-zip')&&isLive(item))info.append(el('p','DTF printed (not embroidery). Digital mockups only; physical sample has not been reviewed.','oc-note'));
+    if(item.kind==='Acrylic keychain'&&isLive(item))info.append(el('p','Illustrative artwork; the Printify product image may be temporarily unavailable.','oc-note'));
     if(!review){
       const link=el('a','Get the Calloway Brief');
       link.href=import.meta.env.BASE_URL+'brief/newsletter/';
@@ -118,7 +122,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
       const k=item.kind;
       body.append(el('span',k,'oc-label'),el('strong',item.name));
       if(item.collection)body.append(el('span',item.collection,'oc-note'));
-      if(item.verified)body.append(el('span',displayRange(item.verified.priceCents),'oc-price'),el('span','Verified draft · '+item.verified.variantCount+' variant'+(item.verified.variantCount===1?'':'s'),'oc-note'));
+      if(item.verified)body.append(el('span',displayRange(item.verified.priceCents),'oc-price'),el('span',(isLive(item)?'Live on Printify · ':'Verified draft · ')+item.verified.variantCount+' variant'+(item.verified.variantCount===1?'':'s'),'oc-note'));
       else body.append(el('span','Concept · price pending','oc-note'));
       card.append(stage,body);card.onclick=()=>show(item);grid.append(card);
     }

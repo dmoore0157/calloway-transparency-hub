@@ -91,3 +91,6 @@ for (const p of merch) {
   } else assert.equal(p.checkout, '', 'unreleased concept has live checkout');
 }
 console.log('Merchandise: checked public and protected route shells, artwork, live product URLs and concept gating.');
+
+assert.equal(merch.filter(p => p.group === 'Official Hub').length, 7, 'official logo collection incomplete');
+assert.ok(merch.filter(p=>p.name==='Kentucky Lake Sunset').every(p=>p.image==='Lake-Preview'), 'lake artwork preview incorrect');

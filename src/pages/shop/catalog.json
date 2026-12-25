@@ -1,5 +1,61 @@
 [
   {
+    "name": "Official Hub Logo Tee",
+    "kind": "Comfort Colors tee",
+    "image": "Official-Hub-Dark",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Official Hub Logo Hoodie",
+    "kind": "Hoodie",
+    "image": "Official-Hub-Dark",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Official Hub Logo Quarter-Zip",
+    "kind": "Performance quarter-zip",
+    "image": "Official-Hub-Dark",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Official Hub Mark Cap",
+    "kind": "Embroidered trucker cap",
+    "image": "Official-Hub-Mark",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Official Hub Logo Mug",
+    "kind": "Ceramic mug",
+    "image": "Official-Hub-Light",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Official Hub Mark Sticker",
+    "kind": "Die-cut sticker",
+    "image": "Official-Hub-Mark",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
+    "name": "Official Hub Logo Tote",
+    "kind": "Canvas tote",
+    "image": "Official-Hub-Light",
+    "group": "Official Hub",
+    "status": "Concept",
+    "checkout": ""
+  },
+  {
     "name": "From the Square to the Lake",
     "kind": "Comfort Colors tee",
     "image": "Square-to-Lake",
@@ -106,7 +162,7 @@
   {
     "name": "Kentucky Lake Sunset",
     "kind": "Comfort Colors tee",
-    "image": "Lake",
+    "image": "Lake-Preview",
     "group": "Hometown",
     "status": "Concept",
     "checkout": ""
@@ -130,7 +186,7 @@
   {
     "name": "Kentucky Lake Sunset",
     "kind": "Hoodie",
-    "image": "Lake",
+    "image": "Lake-Preview",
     "group": "Hometown",
     "status": "Concept",
     "checkout": ""

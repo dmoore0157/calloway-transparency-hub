@@ -65,3 +65,22 @@
 
 .oc-price{font-size:15px;font-weight:800;color:#123e50;font-variant-numeric:tabular-nums}.oc-detail .oc-price{font-size:22px}.oc-tools select[aria-label='Seasonal collection']{max-width:min(100%,250px)}
 @media(max-width:640px){.oc-tools input{flex-basis:100%}.oc-tools select{flex:1;max-width:calc(50% - 5px)}.oc-tools select[aria-label='Seasonal collection']{max-width:calc(50% - 5px)}}
+
+/* Store navigation: browse by product first; filter by collection separately. */
+.oc-intro{background:#13304e;gap:36px;padding:32px 40px;border-radius:18px}.oc-intro>div{flex:1.2}.oc-intro img{width:43%;max-width:440px;transform:none;object-fit:contain}
+.oc-shop .oc-intro h1{font-size:clamp(31px,4vw,51px);letter-spacing:-.045em;margin:0 0 12px}.oc-intro p{font-size:16px;line-height:1.5}
+.oc-shop-links,.oc-detail-links{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:20px}
+.oc-shop .oc-primary,.oc-shop .oc-detail .oc-buy{display:inline-flex;align-items:center;justify-content:center;background:#FCBA45;color:#13304e;font-size:14px;font-weight:800;border-radius:10px;padding:12px 16px;text-decoration:none;border:0}
+.oc-shop .oc-secondary{font-size:14px;font-weight:700;color:#c9f1eb;text-underline-offset:4px}
+.oc-shop .oc-detail-links .oc-note{font-weight:600;font-size:12px;text-decoration:underline}
+.oc-shop .oc-filters{display:flex;gap:4px;flex-wrap:nowrap;overflow:auto;border-bottom:1px solid #8d9da540;margin:20px 0 12px;padding:0 0 3px;scrollbar-width:thin}
+.oc-shop .oc-filters button{flex:0 0 auto;background:transparent;color:inherit;border:0;border-radius:0;padding:13px 16px;min-height:44px;border-bottom:3px solid transparent}
+.oc-shop .oc-filters button[aria-pressed=true]{background:transparent;color:inherit;border-bottom-color:#FCBA45;font-weight:850}
+.oc-shop .oc-tools{margin:6px 0 18px;gap:12px}.oc-shop .oc-tools input[type=search],.oc-shop .oc-tools select{border-radius:9px;font-weight:500;min-height:44px;padding:9px 13px}.oc-shop .oc-tools select{max-width:260px;flex:0 1 auto}
+.oc-upcoming{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}.oc-shop .oc-upcoming input{accent-color:#FCBA45;min-height:0;max-width:18px;width:18px;height:18px;margin:0;padding:0;flex:none}
+.oc-results{margin:0 0 12px}.oc-count{font-size:13px;opacity:.85}
+.oc-shop .oc-artwork-stage{padding:20px;display:flex;align-items:center;justify-content:center;background:#f3f5f2}.oc-shop .oc-artwork-stage img{width:100%;height:100%;object-fit:contain;max-height:100%;filter:drop-shadow(0 3px 5px #00182c16)}
+.oc-shop .oc-dark-art{background:#13304e}
+.oc-shop .oc-item{border:1px solid #9eb3bd55;box-shadow:none}.oc-shop .oc-item:hover{border-color:#106660}.oc-card-action{font-size:13px;color:#106660;font-weight:750}
+.oc-empty{grid-column:1/-1;text-align:center;padding:30px 12px}.oc-empty .oc-reset{margin:8px}
+@media(max-width:640px){.oc-intro{padding:20px;gap:18px;flex-direction:column}.oc-intro img{width:85%;max-width:340px;margin:0}.oc-intro>div{width:100%}.oc-shop-links{margin-top:14px;gap:12px}.oc-shop .oc-filters{margin-top:12px}.oc-shop .oc-filters button{padding:10px 13px}.oc-shop .oc-tools{gap:9px}.oc-shop .oc-tools input[type=search]{flex-basis:100%}.oc-shop .oc-tools select{flex:1;max-width:100%;min-width:0}.oc-upcoming{font-size:12px}.oc-shop .oc-artwork-stage{padding:13px}.oc-shop .oc-item .oc-body{gap:5px}}

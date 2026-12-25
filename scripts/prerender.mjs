@@ -105,7 +105,7 @@ function withCsp(doc) {
 }
 const seen = new Set();
 // Share cards must use absolute URLs. Keep canonical URLs at the actual Pages directory path.
-const OG_CARDS = new Set(['money', 'decisions', 'roads', 'leaders', 'records', 'ask']);
+const OG_CARDS = new Set(['money', 'decisions', 'roads', 'leaders', 'records', 'ask', 'shop']);
 const ORIGIN = new URL(process.env.SITE_ORIGIN ?? 'https://opencalloway.org').origin;
 const HOME_DESCRIPTION = "Calloway County, Kentucky's budget, spending, Fiscal Court votes, road requests, and public records in plain English. Independent and nonpartisan.";
 const DEFAULT_IMAGE = `${ORIGIN}${base}og/home.png`;
@@ -197,6 +197,16 @@ for (const [route, title, desc, image] of routes) {
   const seg = route.split('/')[0];
   const previewImage = image || (OG_CARDS.has(seg) ? `${ORIGIN}${base}og/${seg}.png` : DEFAULT_IMAGE);
   out = setMeta(out, 'property', 'og:image', previewImage).replace(/__ORIGIN__/g, ORIGIN).replace(/__BASE__/g, base);
+  // The merchandise storefront has its own social preview, not the Hub's home card.
+  if (route === 'shop') {
+    const alt = 'Open Calloway Shop — wear your hometown pride. Official Hub hoodie, Kentucky Lake Sunset tee, embroidered cap and mug.';
+    out = out.replace('</head>', () => [
+      `<meta property="og:image:alt" content="${esc(alt)}" />`,
+      `<meta name="twitter:image" content="${esc(previewImage)}" />`,
+      `<meta name="twitter:image:alt" content="${esc(alt)}" />`,
+      '</head>',
+    ].join('\n'));
+  }
   const story = published.get(route);
   const issue = issuePreviews.get(route);
   if (story || issue) {

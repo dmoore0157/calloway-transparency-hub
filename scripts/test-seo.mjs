@@ -99,3 +99,11 @@ assert.equal(merch.filter(p=>p.group==='Official Hub').length,7,'official logo c
 for(const p of linked) assert.match(p.mockup, /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/, 'invalid merchant mockup');
 
 assert.match(read('shop/index.html'), /img-src [^;]*https:\/\/images-api\.printify\.com\/mockup\/[^;]*https:\/\/d123s6f1z9g2wk\.cloudfront\.net\/files\//, 'merchant images must be allowed by CSP');
+
+// The Shop uses a dedicated share card; the homepage retains its existing one.
+assert.ok(read('shop/index.html').includes(`property="og:image" content="${origin}${base}og/shop.png"`));
+assert.ok(read('shop/index.html').includes(`name="twitter:image" content="${origin}${base}og/shop.png"`));
+assert.ok(read('index.html').includes(`property="og:image" content="${origin}${base}og/home.png"`));
+const shopImage = fs.readFileSync('dist/og/shop.png');
+assert.equal(shopImage.readUInt32BE(16),1200,'shop preview width');
+assert.equal(shopImage.readUInt32BE(20),630,'shop preview height');

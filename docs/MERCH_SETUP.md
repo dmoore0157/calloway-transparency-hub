@@ -19,7 +19,7 @@
 ## Dec 25 launch and follow-up
 - David explicitly authorized all 26 verified products at their configured prices. Printify confirmed publication; the quarter-zip was separately authorized without a physical sample. Its public description explicitly states DTF (not embroidery), digital mockups and no physical sample review. No sample or paid test order placed.
 - Live store: https://shop.opencalloway.org/ (verified again after intermittent error), with https://open-calloway.printify.me/ as fallback. Checkout reached the contact-information step with a $21.08 white/L tee, $4.39 estimated shipping and $25.47 before tax; test cart cleared. No payment, order or buyer details entered. Actual delivery and tax vary by checkout.
-- Valentine's Day collection is published, not yet featured on home/navigation. The acrylic keychain public image is missing despite supplier mockup sync; investigate. No opossum designs, rejected hat or duplicate sticker released.
+- Valentine's Day collection is published, not yet featured on home/navigation. The acrylic keychain public image initially failed to load; downloaded the official supplier mockup, reuploaded it as primary without changing design or price, published mockups only, and verified the public photo now renders. No opossum designs, rejected hat or duplicate sticker released.
 - Confirm seller tax responsibilities and monitor live orders, customer support, production and shipping. Reconcile real Pop-Up transactions and net earnings; no invented margins. Review additional design concepts and physical proof before any further launch, except where David expressly waives review. Merch's daily operating instructions updated; prior approval limits remain.
 - David expressly authorized publishing the Hub integration and admin dashboard on Dec 25. Preserve all unrelated civic features. Admin merchandise route /admin/merch/ uses existing sign-in and database admin checks; no public costs or transaction detail.
 
@@ -28,4 +28,4 @@ Official references:
 - https://help.printify.com/hc/en-us/articles/12051129478417-What-is-Printify-Pop-Up-Store
 - https://help.printify.com/hc/en-us/articles/4483608076945-How-do-I-set-up-sales-tax-through-my-sales-channel
 
-Validation: prior full GitHub CI for 7e1f274 succeeded. Added build assertions for shop/admin route shells, checkout URL allowlist, concept gating and artwork. Require the revised commit's full CI to pass before promoting to main.
+Validation: prior full GitHub CI for 7e1f274 succeeded. Added build assertions for shop/admin route shells, checkout URL allowlist, concept gating and artwork. The revised integration passed full CI (run 182); deployment also runs the full production build.

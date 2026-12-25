@@ -97,3 +97,5 @@ assert.ok(merch.filter(p=>p.name==='Kentucky Lake Sunset').every(p=>p.image==='L
 
 assert.equal(merch.filter(p=>p.group==='Official Hub').length,7,'official logo collection must have seven designs');
 for(const p of linked) assert.match(p.mockup, /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/, 'invalid merchant mockup');
+
+assert.match(read('shop/index.html'), /img-src [^;]*https:\/\/images-api\.printify\.com\/mockup\/[^;]*https:\/\/d123s6f1z9g2wk\.cloudfront\.net\/files\//, 'merchant images must be allowed by CSP');

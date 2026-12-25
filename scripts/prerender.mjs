@@ -89,7 +89,8 @@ function withCsp(doc) {
     `default-src 'self'`,
     `script-src 'self' ${hashes.join(' ')} ${TURNSTILE} ${CF_INSIGHTS_SCRIPT}`,
     `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: blob: ${SUPABASE_URL} ${TILES}`,
+    // Printify storefront product previews only; no new script or network permissions.
+    `img-src 'self' data: blob: ${SUPABASE_URL} ${TILES} https://images-api.printify.com/mockup/ https://d123s6f1z9g2wk.cloudfront.net/files/`,
     `font-src 'self' data:`,
     `connect-src 'self' ${SUPABASE_URL} ${TILES} ${PHOTON} ${CF_INSIGHTS}`,
     `worker-src 'self' blob:`,

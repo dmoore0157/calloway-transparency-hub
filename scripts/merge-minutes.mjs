@@ -23,7 +23,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
   j.motions.forEach((m, i) => {
     const votes = {}; for (const id of roster) votes[id] = present.includes(id) ? 'aye' : 'absent';
     let outcome = 'passed', method = 'voice_unanimous', result = 'Unanimous (voice)', note = m.note ?? null;
-    if (m.r === 'roll_call') { method = 'roll_call'; for (const id of m.ayes ?? []) votes[id] = 'aye'; for (const id of m.nays ?? []) votes[id] = 'nay'; const a = (m.ayes ?? []).length, n = (m.nays ?? []).length; outcome = a > n ? 'passed' : 'failed'; result = `Roll-call vote — ${outcome} ${a}–${n}`; }
+    if (m.r === 'roll_call') { method = 'roll_call'; for (const id of m.ayes ?? []) votes[id] = 'aye'; for (const id of m.nays ?? []) votes[id] = 'nay'; for (const id of m.abstains ?? []) votes[id] = 'abstain'; const a = (m.ayes ?? []).length, n = (m.nays ?? []).length, ab = (m.abstains ?? []).length; outcome = a > n ? 'passed' : 'failed'; result = `Roll-call vote — ${outcome} ${a}–${n}` + (ab ? `, ${ab} abstaining` : ''); }
     else if (m.r === 'nay') { method = 'voice_with_nays'; for (const id of m.nays ?? []) votes[id] = 'nay'; const n = (m.nays ?? []).length; const a = present.length - n; result = `Passed ${a}–${n}`; }
     else if (m.r === 'abstain') { method = 'voice_with_abstention'; for (const id of m.abstains ?? []) votes[id] = 'abstain'; result = `Passed ${present.length - (m.abstains ?? []).length}–0 — abstention`; }
     else if (m.r === 'not_recorded') { method = 'no_vote'; outcome = 'no_vote'; for (const id of roster) votes[id] = 'not_recorded'; result = 'No vote recorded in the minutes'; }

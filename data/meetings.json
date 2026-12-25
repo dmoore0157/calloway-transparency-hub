@@ -1,6 +1,30 @@
 {
  "meetings": [
   {
+   "id": "2026-11-18",
+   "date": "2026-11-18",
+   "kind": "regular",
+   "date_label": "November 18, 2026",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "absent": [],
+   "absent_other": [],
+   "summary": [
+    "Approved the minutes of the October 21 regular and October 28 special meetings, the financial statement and payment of bills.",
+    "Approved on first reading a budget amendment of $103,781.29 for donated money for the clock tower and state reimbursement funds for the road fund.",
+    "Authorized the County Treasurer to open a 5-month E-911 CD and a 5-month Jail Grant CD with The Murray Bank; Squire Rister asked about the 3.75% interest rate.",
+    "Approved the Murray-Calloway County Hospital's revised articles of incorporation and bylaws, presented by Board Chair Dr. Summer Cross, by a roll-call vote of 3 aye with 2 abstaining, and approved the MCCH Foundation bylaw changes 4 aye with 1 abstaining. The minutes say the City of Murray had already approved the changes.",
+    "Approved the Sheriff's 2027 proposed budget and the annual standing order of maximum salaries; appointed Paul Hendrix and Nick Wyatt to fill the terms of Brian Stedelin and John Rudolph (the minutes do not name the board); approved the personnel report.",
+    "Judge Imes reported the resignation of County Building Inspector Keith Miller, a $50,000 donation to the Animal Shelter building fund and a $10,000 Best Friends grant, and named a 9-member special committee, chaired by Bobby Martin, to review roof leaks and needed repairs at the Senior Citizens Center. Sealed bids for the two county-owned Western Shore lots are to be opened December 14."
+   ],
+   "vote_notes": [
+    "MCCH articles of incorporation and bylaws: roll call with Squires Stewart, Crutcher and Cherry voting aye. Squire Rister abstained, and Judge Imes abstained as a member of both the Court and the Hospital Board. The minutes record the result as a 3/2 vote, approved. Before the vote Squire Rister asked about the provision on a board member who is the spouse of an MCCH employee.",
+    "MCCH Foundation bylaws: roll call with Squires Stewart, Crutcher, Cherry and Rister voting aye; Judge Imes abstained as a member of both the Court and the Board. The minutes record the result as a 4/1 vote, approved.",
+    "The minutes record a motion to approve incentive pay to Squire Larry Crutcher, made by Squire Stewart and seconded by Squire Rister, with all voting aye."
+   ],
+   "source_doc_id": "minutes-2026-11-18",
+   "extraction": "hub-2026-11"
+  },
+  {
    "id": "2026-10-28-special",
    "date": "2026-10-28",
    "kind": "special",

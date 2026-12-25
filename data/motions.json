@@ -1,6 +1,492 @@
 {
  "motions": [
   {
+   "id": "2026-11-18-16",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 16,
+   "text": "to adjourn",
+   "mover": "rister",
+   "seconder": "imes",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": true,
+   "category": [
+    "Meetings & procedure"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-15",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 15,
+   "text": "to approve an additional check, overlooked earlier, for Tourism",
+   "mover": "imes",
+   "seconder": "stewart",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Budget & finance"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-14",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 14,
+   "text": "to approve the personnel report as presented",
+   "mover": "imes",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Personnel"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-13",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 13,
+   "text": "to appoint Paul Hendrix and Nick Wyatt to fill the terms of Brian Stedelin and John Rudolph",
+   "mover": "imes",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": "The minutes do not name the board.",
+   "is_routine": false,
+   "category": [
+    "Appointments & boards"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-12",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 12,
+   "text": "to approve the annual standing order of maximum salaries as presented",
+   "mover": "stewart",
+   "seconder": "crutcher",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Personnel"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-11",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 11,
+   "text": "to approve the Sheriff's 2027 proposed budget as a whole",
+   "mover": "crutcher",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Budget & finance",
+    "Public safety"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-10",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 10,
+   "text": "to approve the bylaw changes for the MCCH Foundation as presented",
+   "mover": "stewart",
+   "seconder": "crutcher",
+   "outcome": "passed",
+   "vote_method": "roll_call",
+   "result_label": "Roll-call vote — passed 4–0, 1 abstaining",
+   "note": "Imes abstained as a member of both the Court and the Board. Minutes: approved with a 4/1 vote.",
+   "is_routine": false,
+   "category": [
+    "Other"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "abstain",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-09",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 9,
+   "text": "to approve the changes to the Murray-Calloway County Hospital articles of incorporation and bylaws as presented",
+   "mover": "stewart",
+   "seconder": "crutcher",
+   "outcome": "passed",
+   "vote_method": "roll_call",
+   "result_label": "Roll-call vote — passed 3–0, 2 abstaining",
+   "note": "Rister abstained; Imes abstained as a member of both the Court and the Hospital Board. Minutes: approved with a 3/2 vote.",
+   "is_routine": false,
+   "category": [
+    "Other"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "abstain",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "abstain"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-08",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 8,
+   "text": "to authorize and approve the County Treasurer to open a 5-month Jail Grant CD with The Murray Bank",
+   "mover": "stewart",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Budget & finance",
+    "Public safety",
+    "Grants & outside funding"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-07",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 7,
+   "text": "to authorize and approve the County Treasurer to open a 5-month E911 CD with The Murray Bank",
+   "mover": "imes",
+   "seconder": "crutcher",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Budget & finance",
+    "Public safety"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-06",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 6,
+   "text": "to approve the first reading of a budget amendment for donated money for the clock tower and State reimbursement funds for the road fund, totaling $103,781.29",
+   "mover": "rister",
+   "seconder": "crutcher",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Roads & bridges",
+    "Budget & finance",
+    "Ordinances & resolutions"
+   ],
+   "dollar_amount": 103781.29,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-05",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 5,
+   "text": "to approve the request for incentive pay to Squire Larry Crutcher as presented",
+   "mover": "stewart",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": false,
+   "category": [
+    "Personnel"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-04",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 4,
+   "text": "to pay the bills",
+   "mover": "rister",
+   "seconder": "crutcher",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": true,
+   "category": [
+    "Budget & finance"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-03",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 3,
+   "text": "to approve the financial statement as presented",
+   "mover": "crutcher",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": true,
+   "category": [
+    "Budget & finance"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-02",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 2,
+   "text": "to waive the formal reading and approve the minutes of the October 28 special meeting",
+   "mover": "crutcher",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": true,
+   "category": [
+    "Meetings & procedure"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
+   "id": "2026-11-18-01",
+   "meeting_id": "2026-11-18",
+   "date": "2026-11-18",
+   "seq": 1,
+   "text": "to waive the formal reading and approve the minutes of the October 21 regular meeting as presented",
+   "mover": "stewart",
+   "seconder": "rister",
+   "outcome": "passed",
+   "vote_method": "voice_unanimous",
+   "result_label": "Unanimous (voice)",
+   "note": null,
+   "is_routine": true,
+   "category": [
+    "Meetings & procedure"
+   ],
+   "dollar_amount": null,
+   "votes": {
+    "imes": "aye",
+    "stewart": "aye",
+    "crutcher": "aye",
+    "cherry": "aye",
+    "rister": "aye"
+   },
+   "source_doc_id": "minutes-2026-11-18",
+   "minutes_url": "https://callowaycountyky.gov/wp-content/uploads/2026/12/minutes-26-11-18.pdf",
+   "fragment": false,
+   "text_note": null,
+   "extraction": "hub-2026-11"
+  },
+  {
    "id": "2026-10-28-special-02",
    "meeting_id": "2026-10-28-special",
    "date": "2026-10-28",

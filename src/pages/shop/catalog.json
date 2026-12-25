@@ -143,6 +143,32 @@
     }
   },
   {
+    "name": "Meet Me on the Square",
+    "kind": "Hoodie",
+    "image": "Square-Valentine",
+    "group": "Hometown",
+    "collection": "Valentine’s Day",
+    "status": "Live",
+    "checkout": "https://shop.opencalloway.org/product/36805499",
+    "mockup": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/42150/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front&revision=1798229953932",
+    "publicationCheckedOn": "2026-12-25",
+    "verified": {
+      "priceCents": [
+        3597,
+        3982,
+        4223,
+        4224,
+        4278,
+        4279,
+        4285
+      ],
+      "variantCount": 40,
+      "availableCount": 40,
+      "provider": "Printify Choice",
+      "checkedOn": "2026-12-25"
+    }
+  },
+  {
     "name": "From the Square to the Lake",
     "kind": "Comfort Colors tee",
     "image": "Square-to-Lake",

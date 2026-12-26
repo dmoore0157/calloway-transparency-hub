@@ -1,9 +1,9 @@
 type VerifiedDraft = { priceCents:number[]; variantCount:number; availableCount:number; provider:string; productionDays?:number; checkedOn:string; buyerShippingCents?:number[] };
-type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; mockup?:string; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
+type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; mockup?:string; colors?:string[]; colorMockups?:Record<string,string>; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const displayRange=(a:number[])=>a.length===0?'Not verified':a[0]===a[a.length-1]?usd.format(a[0]/100):usd.format(a[0]/100)+'–'+usd.format(a[a.length-1]/100);
 const isLive=(item:Product)=>item.status==='Live'&&/^https:\/\/(?:shop\.opencalloway\.org|open-calloway\.printify\.me)\/product\/\d+$/.test(item.checkout);
-const categoryOf=(p:Product)=>/cap/i.test(p.kind)?'Hats':/tee|hoodie|quarter-zip/i.test(p.kind)?'Clothing':/mug|tumbler/i.test(p.kind)?'Drinkware':/sticker|magnet/i.test(p.kind)?'Stickers & decals':'Accessories';
+const categoryOf=(p:Product)=>/cap/i.test(p.kind)?'Hats':/tee|hoodie|quarter-zip|polo/i.test(p.kind)?'Clothing':/mug|tumbler/i.test(p.kind)?'Drinkware':/sticker|magnet/i.test(p.kind)?'Stickers & decals':'Accessories';
 const themeOf=(p:Product)=>p.group==='Official Hub'?'Official Hub':p.group==='Seasonal'?'Seasonal':p.group==='Civic humor'?'Civic humor':/lake/i.test(p.name)?'Lake life':'Local pride';
 const displayDate=(date:string)=>new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
 export function mountShop(root:HTMLElement, products:Product[], asset:(name:string)=>string, review:boolean) {
@@ -49,17 +49,18 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
     img.onerror=()=>{img.remove();stage.append(el('span','Artwork preview unavailable','oc-note'))};
     stage.append(img);return stage;
   }
-  function productStage(item:Product, supplier=true){
-      if(supplier && isLive(item) && /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/.test(item.mockup??'')){
+  function productStage(item:Product, supplier=true, mockupOverride?:string){
+      if(supplier && isLive(item) && /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/.test(mockupOverride??item.mockup??'')){
         const stage=el('div','','oc-stage oc-vendor-stage');
-        const img=el('img'); img.alt=item.name+' product preview'; img.src=item.mockup!;
+        const img=el('img'); img.alt=item.name+' product preview'; img.src=mockupOverride??item.mockup!;
         img.loading='lazy';img.decoding='async';
         img.onerror=()=>stage.replaceWith(productStage(item,false));
         stage.append(img);return stage;
       }
+      if(/polo/i.test(item.kind))return artworkStage(item);
       const stage=el('div','','oc-stage'), img=el('img');
       const k=item.kind;
-      const shape=k.includes('tee')?'tee':k==='Hoodie'?'hood':k.includes('quarter-zip')?'quarter':k.includes('cap')?'cap':k.includes('tote')?'bag':k.includes('keychain')?'key':k.includes('mug')?'cup':k.includes('tumbler')?'flask':/flag|banner/i.test(k)?'flag':'print';
+      const shape=k.includes('tee')?'tee':/hoodie/i.test(k)?'hood':k.includes('quarter-zip')?'quarter':k.includes('cap')?'cap':k.includes('tote')?'bag':k.includes('keychain')?'key':k.includes('mug')?'cup':k.includes('tumbler')?'flask':/flag|banner/i.test(k)?'flag':'print';
       const object=el('div','','oc-object oc-'+shape);
       const garment = shape==='tee'?'Blank-Tee':shape==='hood'?'Blank-Hood':shape==='quarter'?'Blank-Quarter':shape==='cap'?(k.includes('dad')?'Blank-Dad':k.includes('Rope')?'Blank-Rope':'Blank-Cap'):null;
       const surface=el('div','','oc-surface');
@@ -101,16 +102,29 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
     } else {
       info.append(el('p',isLive(item)?'Live on Printify; ordering is disabled in this artwork-review preview.':item.status==='Concept'?'Concept only: supplier proof and options are pending.':'Unpublished Printify draft.'));
     }
-    if(item.kind.includes('quarter-zip')&&isLive(item))info.append(el('p','DTF printed (not embroidery). Digital mockups only; physical sample has not been reviewed.','oc-note'));
+    if(/embroidered/i.test(item.kind)&&isLive(item))info.append(el('p','Genuine thread embroidery. Digital supplier mockups only; physical sample has not been reviewed.','oc-note'));
+    if(item.kind.includes('quarter-zip')&&!/embroidered/i.test(item.kind)&&isLive(item))info.append(el('p','DTF printed (not embroidery). Digital mockups only; physical sample has not been reviewed.','oc-note'));
     if(item.kind.includes('DTF printed')&&isLive(item))info.append(el('p','Printed graphic, not embroidery or a sewn patch. Digital mockups only.','oc-note'));
     if(!review){
       const link=el('a','Get the Calloway Brief');
       link.href=import.meta.env.BASE_URL+'brief/newsletter/';
       info.append(link);
     }
-    if(isLive(item)||/tee|hoodie|cap|quarter-zip/i.test(item.kind)){
-      const stage=productStage(item);
+    if(isLive(item)||/tee|hoodie|cap|quarter-zip|polo/i.test(item.kind)){
+      let stage=productStage(item);
       stage.classList.add('oc-detail-stage');
+      if(item.colors?.length){
+        info.append(el('p','Available colors at last check: '+item.colors.join(', ')+'.','oc-note'));
+        if(item.colorMockups && Object.keys(item.colorMockups).length>1){
+          const label=el('label','Preview color: ','oc-note'), select=el('select');
+          select.setAttribute('aria-label','Preview color');
+          for(const color of item.colors){if(item.colorMockups[color])select.add(new Option(color,color))}
+          const defaultColor=item.colors.find(color=>item.colorMockups?.[color]===item.mockup);
+          if(defaultColor)select.value=defaultColor;
+          select.onchange=()=>{const next=productStage(item,true,item.colorMockups?.[select.value]);next.classList.add('oc-detail-stage');stage.replaceWith(next);stage=next};
+          label.append(select);info.append(label);
+        }
+      }
       info.append(el('p',item.mockup?'Digital product mockup from Printify (or illustrative artwork if unavailable); actual appearance depends on your selected options.':'Illustrative preview; actual availability, colors and placement are confirmed on Printify.', 'oc-note'));
       const toggle=el('details');
       toggle.append(el('summary','See artwork'),img);
@@ -143,7 +157,7 @@ export function mountShop(root:HTMLElement, products:Product[], asset:(name:stri
       const body=el('div','','oc-body'), k=item.kind;
       body.append(el('span',k,'oc-label'),el('strong',item.name));
       if(item.collection)body.append(el('span',item.collection,'oc-note'));
-      if(isLive(item)&&item.verified)body.append(el('span',displayRange(item.verified.priceCents),'oc-price'),el('span','Choose options','oc-card-action'));
+      if(isLive(item)&&item.verified){body.append(el('span',displayRange(item.verified.priceCents),'oc-price'));if(item.colors?.length)body.append(el('span',item.colors.length+' colors','oc-note'));body.append(el('span','Choose options','oc-card-action'));}
       else body.append(el('span','Coming soon · Design preview','oc-note'));
       card.append(stage,body);card.onclick=()=>show(item);grid.append(card);
     }

@@ -92,10 +92,21 @@ for (const p of merch) {
 }
 console.log('Merchandise: checked public and protected route shells, artwork, live product URLs and concept gating.');
 
-assert.equal(merch.filter(p => p.group === 'Official Hub').length, 7, 'official logo collection incomplete');
+const official = merch.filter(p => p.group === 'Official Hub');
+for (const name of ['Official Hub Logo Tee','Official Hub Logo Hoodie','Official Hub Logo Quarter-Zip','Official Hub Mark Cap','Official Hub Logo Mug','Official Hub Mark Sticker','Official Hub Logo Tote']) {
+  assert.ok(official.some(p => p.name === name && p.status === 'Live'), 'missing original official product: '+name);
+}
+const premium = official.filter(p => p.collection === 'Premium embroidery');
+for (const name of ['Port Authority Golf Polo','Under Armour Performance Golf Polo','adidas Performance Quarter-Zip','Eco Raglan Hoodie']) {
+  assert.ok(premium.some(p => p.name === name && p.status === 'Live' && /embroidered/i.test(p.kind)), 'missing premium embroidered product: '+name);
+}
 assert.ok(merch.filter(p=>p.name==='Kentucky Lake Sunset').every(p=>p.image==='Lake-Preview'), 'lake artwork preview incorrect');
 
-assert.equal(merch.filter(p=>p.group==='Official Hub').length,7,'official logo collection must have seven designs');
+for (const p of linked.filter(p=>p.colors)) {
+  assert.ok(p.colors.length >= 2, 'apparel color expansion missing: '+p.name);
+  assert.equal(new Set(p.colors).size, p.colors.length, 'duplicate displayed color: '+p.name);
+  for (const color of p.colors) assert.match(p.colorMockups[color], /^https:\/\/images-api\.printify\.com\/mockup\//, 'missing verified color preview: '+p.name+' '+color);
+}
 for(const p of linked) assert.match(p.mockup, /^https:\/\/(?:images-api\.printify\.com\/mockup\/|d123s6f1z9g2wk\.cloudfront\.net\/files\/)/, 'invalid merchant mockup');
 
 assert.match(read('shop/index.html'), /img-src [^;]*https:\/\/images-api\.printify\.com\/mockup\/[^;]*https:\/\/d123s6f1z9g2wk\.cloudfront\.net\/files\//, 'merchant images must be allowed by CSP');

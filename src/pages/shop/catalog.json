@@ -1,12 +1,141 @@
 [
   {
+    "checkout": "https://shop.opencalloway.org/product/36824112",
+    "colors": [
+      "Black",
+      "Forest Green",
+      "Grey",
+      "Navy"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2f470228a78c73e7016aea/119452/109845/open-calloway-under-armour-embroidered-performance-golf-polo.jpg?camera_label=front",
+      "Forest Green": "https://images-api.printify.com/mockup/6b2f470228a78c73e7016aea/119453/109845/open-calloway-under-armour-embroidered-performance-golf-polo.jpg?camera_label=front",
+      "Grey": "https://images-api.printify.com/mockup/6b2f470228a78c73e7016aea/119454/109845/open-calloway-under-armour-embroidered-performance-golf-polo.jpg?camera_label=front",
+      "Navy": "https://images-api.printify.com/mockup/6b2f470228a78c73e7016aea/119455/109845/open-calloway-under-armour-embroidered-performance-golf-polo.jpg?camera_label=front"
+    },
+    "mockup": "https://images-api.printify.com/mockup/6b2f470228a78c73e7016aea/119455/109845/open-calloway-under-armour-embroidered-performance-golf-polo.jpg?camera_label=front",
+    "verified": {
+      "priceCents": [
+        9099,
+        9499
+      ],
+      "variantCount": 20,
+      "availableCount": 20,
+      "checkedOn": "2026-12-25",
+      "provider": "Printful"
+    },
+    "publicationCheckedOn": "2026-12-25",
+    "name": "Under Armour Performance Golf Polo",
+    "kind": "Embroidered golf polo",
+    "status": "Live",
+    "image": "Official-Hub-Mark",
+    "group": "Official Hub",
+    "collection": "Premium embroidery"
+  },
+  {
+    "checkout": "https://shop.opencalloway.org/product/36824110",
+    "colors": [
+      "Black",
+      "Cool Grey",
+      "Navy",
+      "Stone"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e6/118284/109526/open-calloway-port-authority-embroidered-golf-polo.jpg?camera_label=front",
+      "Cool Grey": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e6/118322/109526/open-calloway-port-authority-embroidered-golf-polo.jpg?camera_label=front",
+      "Navy": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e6/118285/109526/open-calloway-port-authority-embroidered-golf-polo.jpg?camera_label=front",
+      "Stone": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e6/118288/109526/open-calloway-port-authority-embroidered-golf-polo.jpg?camera_label=front"
+    },
+    "mockup": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e6/118285/109526/open-calloway-port-authority-embroidered-golf-polo.jpg?camera_label=front",
+    "verified": {
+      "priceCents": [
+        5999
+      ],
+      "variantCount": 23,
+      "availableCount": 23,
+      "checkedOn": "2026-12-25",
+      "provider": "Printful"
+    },
+    "publicationCheckedOn": "2026-12-25",
+    "name": "Port Authority Golf Polo",
+    "kind": "Embroidered golf polo",
+    "status": "Live",
+    "image": "Official-Hub-Mark",
+    "group": "Official Hub",
+    "collection": "Premium embroidery"
+  },
+  {
+    "checkout": "https://shop.opencalloway.org/product/36824111",
+    "colors": [
+      "Black",
+      "Bottle Green",
+      "Burgundy",
+      "Charcoal Melange"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e5/118497/110257/open-calloway-embroidered-eco-raglan-hoodie.jpg?camera_label=person-1",
+      "Bottle Green": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e5/118499/110257/open-calloway-embroidered-eco-raglan-hoodie.jpg?camera_label=person-1",
+      "Burgundy": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e5/118500/110257/open-calloway-embroidered-eco-raglan-hoodie.jpg?camera_label=person-1",
+      "Charcoal Melange": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e5/118502/110257/open-calloway-embroidered-eco-raglan-hoodie.jpg?camera_label=person-1"
+    },
+    "mockup": "https://images-api.printify.com/mockup/6b2f4702e24d5193cc0fd0e5/118499/110257/open-calloway-embroidered-eco-raglan-hoodie.jpg?camera_label=person-1",
+    "verified": {
+      "priceCents": [
+        7499
+      ],
+      "variantCount": 24,
+      "availableCount": 24,
+      "checkedOn": "2026-12-25",
+      "provider": "Printful"
+    },
+    "publicationCheckedOn": "2026-12-25",
+    "name": "Eco Raglan Hoodie",
+    "kind": "Embroidered hoodie",
+    "status": "Live",
+    "image": "Official-Hub-Mark",
+    "group": "Official Hub",
+    "collection": "Premium embroidery"
+  },
+  {
+    "checkout": "https://shop.opencalloway.org/product/36824109",
+    "colors": [
+      "Black",
+      "Black Heather",
+      "Collegiate Navy"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2f4702aa1eb707420a91ed/118442/109474/open-calloway-adidas-embroidered-performance-quarter-zip.jpg?camera_label=front",
+      "Black Heather": "https://images-api.printify.com/mockup/6b2f4702aa1eb707420a91ed/118443/109474/open-calloway-adidas-embroidered-performance-quarter-zip.jpg?camera_label=front",
+      "Collegiate Navy": "https://images-api.printify.com/mockup/6b2f4702aa1eb707420a91ed/118444/109474/open-calloway-adidas-embroidered-performance-quarter-zip.jpg?camera_label=front"
+    },
+    "mockup": "https://images-api.printify.com/mockup/6b2f4702aa1eb707420a91ed/118444/109474/open-calloway-adidas-embroidered-performance-quarter-zip.jpg?camera_label=front",
+    "verified": {
+      "priceCents": [
+        10799,
+        11099,
+        11499
+      ],
+      "variantCount": 18,
+      "availableCount": 18,
+      "checkedOn": "2026-12-25",
+      "provider": "Printful"
+    },
+    "publicationCheckedOn": "2026-12-25",
+    "name": "adidas Performance Quarter-Zip",
+    "kind": "Embroidered quarter-zip",
+    "status": "Live",
+    "image": "Official-Hub-Mark",
+    "group": "Official Hub",
+    "collection": "Premium embroidery"
+  },
+  {
     "name": "Official Hub Logo Tee",
     "kind": "Comfort Colors tee",
     "image": "Official-Hub-Dark",
     "group": "Official Hub",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36801991",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/73207/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front&revision=1798224888161",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/78923/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -15,10 +144,26 @@
         2672,
         3057
       ],
-      "variantCount": 21,
-      "availableCount": 21,
+      "variantCount": 42,
+      "availableCount": 42,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Black",
+      "Butter",
+      "Chalky Mint",
+      "Chambray",
+      "True Navy",
+      "White"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/73204/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "Butter": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/78868/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "Chalky Mint": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/78918/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "Chambray": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/78923/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "True Navy": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/79083/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebbbab91f20367a061955/73207/98445/official-hub-logo-comfort-colors-graphic-tee.jpg?camera_label=front"
     }
   },
   {
@@ -28,7 +173,7 @@
     "group": "Official Hub",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802162",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32912/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front&revision=1798225138296",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/33419/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -38,10 +183,26 @@
         4279,
         4285
       ],
-      "variantCount": 24,
-      "availableCount": 24,
+      "variantCount": 48,
+      "availableCount": 48,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Black",
+      "Dark Heather",
+      "Forest Green",
+      "Maroon",
+      "Navy",
+      "White"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32920/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
+      "Dark Heather": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32880/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
+      "Forest Green": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/33419/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
+      "Maroon": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32888/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
+      "Navy": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32896/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcbd218e01187f07d27b/32912/98424/official-hub-logo-hoodie-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -51,7 +212,7 @@
     "group": "Official Hub",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802161",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd9605226b500bf2d9/84685/108451/official-hub-logo-quarter-zip-performance-quarter-zip.jpg?camera_label=front&revision=1798225137763",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcbd9605226b500bf2d9/84687/108451/official-hub-logo-quarter-zip-performance-quarter-zip.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -60,10 +221,20 @@
         4984,
         5284
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 24,
+      "availableCount": 24,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Black",
+      "Iron Grey",
+      "True Navy"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2ebcbd9605226b500bf2d9/84685/108451/official-hub-logo-quarter-zip-performance-quarter-zip.jpg?camera_label=front",
+      "Iron Grey": "https://images-api.printify.com/mockup/6b2ebcbd9605226b500bf2d9/84687/108451/official-hub-logo-quarter-zip-performance-quarter-zip.jpg?camera_label=front",
+      "True Navy": "https://images-api.printify.com/mockup/6b2ebcbd9605226b500bf2d9/84690/108451/official-hub-logo-quarter-zip-performance-quarter-zip.jpg?camera_label=front"
     }
   },
   {
@@ -150,7 +321,7 @@
     "collection": "Valentine’s Day",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36805499",
-    "mockup": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/42150/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front&revision=1798229953932",
+    "mockup": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/42237/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -162,10 +333,28 @@
         4279,
         4285
       ],
-      "variantCount": 40,
-      "availableCount": 40,
+      "variantCount": 56,
+      "availableCount": 56,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Black",
+      "Light Blue",
+      "Light Pink",
+      "Maroon",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/32920/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
+      "Light Blue": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/42237/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
+      "Light Pink": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/42150/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
+      "Maroon": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/32888/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/42166/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/32904/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2eced56c3f943bd3082adc/32912/98424/meet-me-on-the-square-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -178,18 +367,31 @@
     "verified": {
       "priceCents": [
         2108,
+        2109,
         2315,
         2672,
         3057
       ],
-      "variantCount": 7,
-      "availableCount": 7,
+      "variantCount": 28,
+      "availableCount": 28,
       "provider": "Printify Choice",
       "productionDays": 2.5,
       "checkedOn": "2026-12-25"
     },
     "publicationCheckedOn": "2026-12-25",
-    "mockup": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/73207/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front&revision=1798221717754"
+    "mockup": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/78923/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front",
+    "colors": [
+      "Butter",
+      "Chalky Mint",
+      "Chambray",
+      "White"
+    ],
+    "colorMockups": {
+      "Butter": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/78868/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front",
+      "Chalky Mint": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/78918/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front",
+      "Chambray": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/78923/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2e014b12cb686a180058bb/73207/98445/from-the-square-to-the-lake-graphic-t-shirt.jpg?camera_label=front"
+    }
   },
   {
     "name": "Murray Heritage Script",
@@ -222,10 +424,11 @@
         4099,
         4399,
         4899,
-        5199
+        5199,
+        5284
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 24,
+      "availableCount": 24,
       "provider": "Printify Choice",
       "productionDays": 4,
       "checkedOn": "2026-12-25",
@@ -235,7 +438,17 @@
       ]
     },
     "publicationCheckedOn": "2026-12-25",
-    "mockup": "https://images-api.printify.com/mockup/6b2dfc908dd8f7f30202ee09/84685/108451/open-calloway-civic-badge-sport-tek-performance-quarter-zip.jpg?camera_label=front&revision=1798222581169"
+    "mockup": "https://images-api.printify.com/mockup/6b2dfc908dd8f7f30202ee09/84687/108451/open-calloway-civic-badge-sport-tek-performance-quarter-zip.jpg?camera_label=front",
+    "colors": [
+      "Black",
+      "Iron Grey",
+      "True Navy"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2dfc908dd8f7f30202ee09/84685/108451/open-calloway-civic-badge-sport-tek-performance-quarter-zip.jpg?camera_label=front",
+      "Iron Grey": "https://images-api.printify.com/mockup/6b2dfc908dd8f7f30202ee09/84687/108451/open-calloway-civic-badge-sport-tek-performance-quarter-zip.jpg?camera_label=front",
+      "True Navy": "https://images-api.printify.com/mockup/6b2dfc908dd8f7f30202ee09/84690/108451/open-calloway-civic-badge-sport-tek-performance-quarter-zip.jpg?camera_label=front"
+    }
   },
   {
     "name": "Square to the Lake",
@@ -244,7 +457,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802186",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/32912/98424/square-to-the-lake-hoodie.jpg?camera_label=front&revision=1798225148470",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/42237/98424/square-to-the-lake-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -254,10 +467,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 38,
+      "availableCount": 38,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Light Blue",
+      "Mint Green",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/42237/98424/square-to-the-lake-hoodie.jpg?camera_label=front",
+      "Mint Green": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/81505/98424/square-to-the-lake-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/42166/98424/square-to-the-lake-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/32904/98424/square-to-the-lake-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcc760dd406dc60a3747/32912/98424/square-to-the-lake-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -267,7 +494,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802170",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/73207/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front&revision=1798225143241",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/78923/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -276,10 +503,24 @@
         2672,
         3057
       ],
-      "variantCount": 14,
-      "availableCount": 14,
+      "variantCount": 35,
+      "availableCount": 35,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Butter",
+      "Chambray",
+      "Ivory",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Butter": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/78868/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front",
+      "Chambray": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/78923/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front",
+      "Ivory": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/78993/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/79063/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcc7335006329d075191/73207/98445/murray-heritage-comfort-colors-tee.jpg?camera_label=front"
     }
   },
   {
@@ -332,17 +573,31 @@
         3597,
         3982,
         4223,
+        4224,
         4278,
+        4279,
         4285
       ],
-      "variantCount": 8,
-      "availableCount": 8,
+      "variantCount": 32,
+      "availableCount": 32,
       "provider": "Printify Choice",
       "productionDays": 2.6,
       "checkedOn": "2026-12-25"
     },
     "publicationCheckedOn": "2026-12-25",
-    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/32912/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front&revision=1798221710119"
+    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/42237/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front",
+    "colors": [
+      "Ash",
+      "Light Blue",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Ash": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/33347/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front",
+      "Light Blue": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/42237/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/32904/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b8/32912/98424/murray-raised-kentucky-proud-hoodie.jpg?camera_label=front"
+    }
   },
   {
     "name": "Kentucky Lake Sunset",
@@ -351,19 +606,32 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36801835",
-    "mockup": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/73207/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front&revision=1798224519913",
+    "mockup": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/78923/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
         2108,
+        2109,
         2315,
         2672,
         3057
       ],
-      "variantCount": 7,
-      "availableCount": 7,
+      "variantCount": 28,
+      "availableCount": 28,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Butter",
+      "Chalky Mint",
+      "Chambray",
+      "White"
+    ],
+    "colorMockups": {
+      "Butter": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/78868/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "Chalky Mint": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/78918/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "Chambray": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/78923/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2eb9cd60dd406dc60a35a8/73207/98445/kentucky-lake-sunset-comfort-colors-graphic-tee.jpg?camera_label=front"
     }
   },
   {
@@ -411,7 +679,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802193",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/32912/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front&revision=1798225152402",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/42237/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -421,10 +689,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 38,
+      "availableCount": 38,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Light Blue",
+      "Mint Green",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/42237/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front",
+      "Mint Green": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/81505/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/42166/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/32904/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebccfdeb5d2312d085a46/32912/98424/kentucky-lake-sunset-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -434,7 +716,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802191",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcd30c9626339f0268dd/84685/108451/murray-heritage-performance-quarter-zip.jpg?camera_label=front&revision=1798225151651",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd30c9626339f0268dd/84687/108451/murray-heritage-performance-quarter-zip.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -443,10 +725,20 @@
         4984,
         5284
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 24,
+      "availableCount": 24,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Black",
+      "Iron Grey",
+      "True Navy"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2ebcd30c9626339f0268dd/84685/108451/murray-heritage-performance-quarter-zip.jpg?camera_label=front",
+      "Iron Grey": "https://images-api.printify.com/mockup/6b2ebcd30c9626339f0268dd/84687/108451/murray-heritage-performance-quarter-zip.jpg?camera_label=front",
+      "True Navy": "https://images-api.printify.com/mockup/6b2ebcd30c9626339f0268dd/84690/108451/murray-heritage-performance-quarter-zip.jpg?camera_label=front"
     }
   },
   {
@@ -479,18 +771,32 @@
       "priceCents": [
         1882,
         2308,
+        2309,
         2702,
         3108,
+        3109,
         3367
       ],
-      "variantCount": 9,
-      "availableCount": 9,
+      "variantCount": 33,
+      "availableCount": 33,
       "provider": "Printify Choice",
       "productionDays": 2.2,
       "checkedOn": "2026-12-25"
     },
     "publicationCheckedOn": "2026-12-25",
-    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/18542/102044/small-town-big-opinions-tee.jpg?camera_label=front-2&revision=1798221711705"
+    "mockup": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/80515/102044/small-town-big-opinions-tee.jpg?camera_label=front-2",
+    "colors": [
+      "Athletic Heather",
+      "Heather Prism Dusty Blue",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Athletic Heather": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/18078/102044/small-town-big-opinions-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/80515/102044/small-town-big-opinions-tee.jpg?camera_label=front-2",
+      "Sage": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/99039/102044/small-town-big-opinions-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2e014a12cb686a180058b9/18542/102044/small-town-big-opinions-tee.jpg?camera_label=front-2"
+    }
   },
   {
     "name": "Kentucky Lake Club",
@@ -499,7 +805,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802190",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcd34d6efae0ca04648e/84685/108451/kentucky-lake-club-performance-quarter-zip.jpg?camera_label=front&revision=1798225151614",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd34d6efae0ca04648e/84687/108451/kentucky-lake-club-performance-quarter-zip.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -508,10 +814,20 @@
         4984,
         5284
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 24,
+      "availableCount": 24,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Black",
+      "Iron Grey",
+      "True Navy"
+    ],
+    "colorMockups": {
+      "Black": "https://images-api.printify.com/mockup/6b2ebcd34d6efae0ca04648e/84685/108451/kentucky-lake-club-performance-quarter-zip.jpg?camera_label=front",
+      "Iron Grey": "https://images-api.printify.com/mockup/6b2ebcd34d6efae0ca04648e/84687/108451/kentucky-lake-club-performance-quarter-zip.jpg?camera_label=front",
+      "True Navy": "https://images-api.printify.com/mockup/6b2ebcd34d6efae0ca04648e/84690/108451/kentucky-lake-club-performance-quarter-zip.jpg?camera_label=front"
     }
   },
   {
@@ -521,7 +837,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802198",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/18542/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2&revision=1798225157112",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/80515/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -531,10 +847,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Heather Peach",
+      "Heather Prism Dusty Blue",
+      "Natural",
+      "Soft Pink",
+      "White"
+    ],
+    "colorMockups": {
+      "Heather Peach": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/38662/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/80515/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/18390/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2",
+      "Soft Pink": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/18470/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebcd3218e01187f07d282/18542/102044/meet-me-on-the-square-soft-tee.jpg?camera_label=front-2"
     }
   },
   {
@@ -544,7 +874,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802197",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/73207/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front&revision=1798225155978",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/78923/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -553,10 +883,24 @@
         2672,
         3057
       ],
-      "variantCount": 14,
-      "availableCount": 14,
+      "variantCount": 35,
+      "availableCount": 35,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Butter",
+      "Chambray",
+      "Ivory",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Butter": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/78868/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front",
+      "Chambray": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/78923/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front",
+      "Ivory": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/78993/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/79063/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcd6218e01187f07d284/73207/98445/calloway-county-roots-comfort-colors-tee.jpg?camera_label=front"
     }
   },
   {
@@ -566,7 +910,7 @@
     "group": "Civic humor",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802200",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/18542/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2&revision=1798225157372",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/80515/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -576,10 +920,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Athletic Heather",
+      "Heather Prism Dusty Blue",
+      "Natural",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Athletic Heather": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/18078/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/80515/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/18390/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/99039/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebcd6b91f20367a0619d7/18542/102044/democracy-requires-receipts-soft-tee.jpg?camera_label=front-2"
     }
   },
   {
@@ -589,7 +947,7 @@
     "group": "Civic humor",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802207",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/18542/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2&revision=1798225161052",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/80515/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -599,10 +957,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Athletic Heather",
+      "Heather Prism Dusty Blue",
+      "Natural",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Athletic Heather": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/18078/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/80515/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/18390/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/99039/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebcd660dd406dc60a374e/18542/102044/public-money-public-business-soft-tee.jpg?camera_label=front-2"
     }
   },
   {
@@ -612,7 +984,7 @@
     "group": "Civic humor",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802222",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/18542/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2&revision=1798225171391",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/80515/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -622,10 +994,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Athletic Heather",
+      "Heather Prism Dusty Blue",
+      "Natural",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Athletic Heather": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/18078/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/80515/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/18390/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/99039/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebcda0c9626339f0268e1/18542/102044/i-read-the-meeting-minutes-you-should-be-worried-soft-tee.jpg?camera_label=front-2"
     }
   },
   {
@@ -635,7 +1021,7 @@
     "group": "Civic humor",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802208",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/18542/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2&revision=1798225161211",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/80515/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -645,10 +1031,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Athletic Heather",
+      "Heather Prism Dusty Blue",
+      "Natural",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Athletic Heather": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/18078/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/80515/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/18390/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/99039/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebcda4d6efae0ca046490/18542/102044/what-district-am-i-in-soft-tee.jpg?camera_label=front-2"
     }
   },
   {
@@ -658,7 +1058,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802203",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/32912/98424/made-in-murray-hoodie.jpg?camera_label=front&revision=1798225159854",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/42237/98424/made-in-murray-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -668,10 +1068,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 40,
+      "availableCount": 40,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Ash",
+      "Light Blue",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Ash": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/33347/98424/made-in-murray-hoodie.jpg?camera_label=front",
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/42237/98424/made-in-murray-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/42166/98424/made-in-murray-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/32904/98424/made-in-murray-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcdab91f20367a0619da/32912/98424/made-in-murray-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -681,7 +1095,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802204",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/32912/98424/murray-heritage-hoodie.jpg?camera_label=front&revision=1798225160045",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/42237/98424/murray-heritage-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -691,10 +1105,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 40,
+      "availableCount": 40,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Ash",
+      "Light Blue",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Ash": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/33347/98424/murray-heritage-hoodie.jpg?camera_label=front",
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/42237/98424/murray-heritage-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/42166/98424/murray-heritage-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/32904/98424/murray-heritage-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcdaa868bf61e500a637/32912/98424/murray-heritage-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -704,7 +1132,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802216",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/32912/98424/calloway-county-roots-hoodie.jpg?camera_label=front&revision=1798225166728",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/42237/98424/calloway-county-roots-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -714,10 +1142,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 38,
+      "availableCount": 38,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Light Blue",
+      "Mint Green",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/42237/98424/calloway-county-roots-hoodie.jpg?camera_label=front",
+      "Mint Green": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/81505/98424/calloway-county-roots-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/42166/98424/calloway-county-roots-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/32904/98424/calloway-county-roots-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dc/32912/98424/calloway-county-roots-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -727,7 +1169,7 @@
     "group": "Civic humor",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802213",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/32912/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front&revision=1798225166262",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/42237/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -737,10 +1179,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 38,
+      "availableCount": 38,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Light Blue",
+      "Mint Green",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/42237/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front",
+      "Mint Green": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/81505/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/42166/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/32904/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcdf0c9626339f0268e2/32912/98424/democracy-requires-receipts-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -750,7 +1206,7 @@
     "group": "Hometown",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802214",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/32912/98424/small-town-big-opinions-hoodie.jpg?camera_label=front&revision=1798225166382",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/42237/98424/small-town-big-opinions-hoodie.jpg?camera_label=front",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -760,10 +1216,24 @@
         4279,
         4285
       ],
-      "variantCount": 16,
-      "availableCount": 16,
+      "variantCount": 38,
+      "availableCount": 38,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Light Blue",
+      "Mint Green",
+      "Sand",
+      "Sport Grey",
+      "White"
+    ],
+    "colorMockups": {
+      "Light Blue": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/42237/98424/small-town-big-opinions-hoodie.jpg?camera_label=front",
+      "Mint Green": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/81505/98424/small-town-big-opinions-hoodie.jpg?camera_label=front",
+      "Sand": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/42166/98424/small-town-big-opinions-hoodie.jpg?camera_label=front",
+      "Sport Grey": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/32904/98424/small-town-big-opinions-hoodie.jpg?camera_label=front",
+      "White": "https://images-api.printify.com/mockup/6b2ebcdfb91f20367a0619dd/32912/98424/small-town-big-opinions-hoodie.jpg?camera_label=front"
     }
   },
   {
@@ -1238,7 +1708,7 @@
     "occasionDate": "2027-03-17",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802221",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/18542/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2&revision=1798225171296",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/80515/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -1248,10 +1718,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Heather Prism Dusty Blue",
+      "Mint",
+      "Natural",
+      "Sage",
+      "White"
+    ],
+    "colorMockups": {
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/80515/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2",
+      "Mint": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/18382/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/18390/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2",
+      "Sage": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/99039/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebce4b91f20367a0619de/18542/102044/lucky-to-call-murray-home-soft-tee.jpg?camera_label=front-2"
     }
   },
   {
@@ -1347,7 +1831,7 @@
     "occasionDate": "2027-07-04",
     "status": "Live",
     "checkout": "https://shop.opencalloway.org/product/36802231",
-    "mockup": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/18542/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2&revision=1798225178195",
+    "mockup": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/80515/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2",
     "publicationCheckedOn": "2026-12-25",
     "verified": {
       "priceCents": [
@@ -1357,10 +1841,24 @@
         3109,
         3367
       ],
-      "variantCount": 17,
-      "availableCount": 17,
+      "variantCount": 41,
+      "availableCount": 41,
       "provider": "Printify Choice",
       "checkedOn": "2026-12-25"
+    },
+    "colors": [
+      "Athletic Heather",
+      "Heather Prism Dusty Blue",
+      "Natural",
+      "Soft Pink",
+      "White"
+    ],
+    "colorMockups": {
+      "Athletic Heather": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/18078/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2",
+      "Heather Prism Dusty Blue": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/80515/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2",
+      "Natural": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/18390/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2",
+      "Soft Pink": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/18470/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2",
+      "White": "https://images-api.printify.com/mockup/6b2ebce7c9fa800dfd02882a/18542/102044/fireworks-over-kentucky-lake-soft-tee.jpg?camera_label=front-2"
     }
   }
 ]

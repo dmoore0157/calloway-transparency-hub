@@ -1,5 +1,5 @@
 type VerifiedDraft = { priceCents:number[]; variantCount:number; availableCount:number; provider:string; productionDays?:number; checkedOn:string; buyerShippingCents?:number[] };
-type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; mockup?:string; colors?:string[]; colorMockups?:Record<string,string>; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
+type Product = { name:string; kind:string; image:string; group:string; status:string; checkout:string; mockup?:string; colors?:string[]; colorMockups?:Partial<Record<string,string>>; collection?:string; occasionDate?:string; verified?:VerifiedDraft };
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const displayRange=(a:number[])=>a.length===0?'Not verified':a[0]===a[a.length-1]?usd.format(a[0]/100):usd.format(a[0]/100)+'–'+usd.format(a[a.length-1]/100);
 const isLive=(item:Product)=>item.status==='Live'&&/^https:\/\/(?:shop\.opencalloway\.org|open-calloway\.printify\.me)\/product\/\d+$/.test(item.checkout);

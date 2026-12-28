@@ -1,6 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtml, sha256 } from './common.ts';
 import { roadDigest, meetingDigest } from './digest.mjs';
+import { illustratedHtml, validateLayout, fundingSnapshot, fundingText, publicImage } from './layout.mjs';
 
 const sb = service(), table = () => hub(sb);
 const SITE = Deno.env.get('SITE_URL') ?? 'https://opencalloway.org';
@@ -9,7 +10,7 @@ const read = async (query: PromiseLike<{ data: any; error: { message: string } |
 async function buildDigest(frequency: string) {
   const last = await read(table().from('brief_issues').select('sent_at,auto_body_hash').eq('frequency', frequency).eq('status', 'sent').order('sent_at', { ascending: false }).limit(1));
   // The previous newsletter format did not carry hub tickets or minutes. Include its preceding week once during transition.
-  const since = last[0]?.auto_body_hash ? last[0].sent_at : new Date((last[0]?.sent_at ? Date.parse(last[0].sent_at) : Date.now()) - (frequency === 'monthly' ? 31 : 7) * 86400e3).toISOString();
+  const since = last[0]?.sent_at ?? new Date(Date.now() - (frequency === 'monthly' ? 31 : 7) * 86400e3).toISOString();
   const [fresh, updates, meetingRows, documentRows, members] = await Promise.all([
     read(table().from('tickets').select('id,road_name,location_text,description,status,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(100)),
     read(table().from('ticket_events').select('ticket_id,kind,note,to_status,created_at').gte('created_at', since).eq('published', true).in('kind', ['ai_agency_reply','status_change','submitted']).order('created_at', { ascending: false }).limit(300)),
@@ -26,12 +27,17 @@ async function buildDigest(frequency: string) {
   const motions = meetingIds.length ? await read(table().from('motions').select('id,meeting_id,sequence,text,summary,mover_id,seconder_id,outcome,vote_method,result_label,is_routine,verification').in('meeting_id', meetingIds).order('sequence').limit(1000)) : [];
   const motionIds = motions.map((m: { id: string }) => m.id);
   const votes = motionIds.length ? await read(table().from('votes').select('motion_id,member_id,value').in('motion_id', motionIds).limit(5000)) : [];
-  const recent = await read(table().from('brief_stories').select('title,source,source_url,summary,published_at').eq('status', 'published').gte('published_at', since.slice(0, 10)).order('published_at', { ascending: false }).limit(6));
+  const recent = await read(table().from('brief_stories').select('title,source,source_url,summary,published_at,image_url,image_credit').eq('status', 'published').gte('published_at', since.slice(0, 10)).order('published_at', { ascending: false }).limit(1000));
+  if (recent.length >= 1000) throw Error('Reporting exceeds draft query limit; editorial pagination required');
+  const giving = await fetch(SITE + '/data/giving.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+  if (!giving.ok) throw Error('Funding snapshot unavailable');
+  const funding = fundingSnapshot(await giving.json());
+  const figures = recent.map((r: any) => ({ anchor: r.title + ' (' + r.source + ', ' + r.published_at + ')', url: r.image_url && !r.image_url.startsWith('https://') ? SITE + '/brief/' + r.image_url : r.image_url, alt: r.title + ' illustration', caption: r.image_credit || 'Image credit requires review' }));
   const stories = recent.map((s: { title: string; source: string; source_url: string; summary: string; published_at: string }) => `${s.title} (${s.source}, ${s.published_at})\n${s.summary}\nOriginal source: ${s.source_url}`);
   const roads = roadDigest(tickets, updates, SITE);
   const court = meetingDigest(meetings, motions, votes, members, documentRows, SITE);
-  const body = `THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview dates and links before approval. Road reply summaries are AI generated and labeled on their tickets; official minutes are the authority for votes.\n\nRECENT REPORTING\n\n${stories.length ? stories.join('\n\n') : 'No newly published stories this period.'}\n\nROAD REPORTS & RESPONSES\n\n${roads}\n\nFISCAL COURT: MINUTES & VOTES\n\n${court}\n\nPLAN YOUR WEEK\nCheck meeting times and notices: ${SITE}/decisions/calendar/\n\nWEATHER\nOfficial National Weather Service forecast: https://forecast.weather.gov/MapClick.php?lat=36.6103&lon=-88.3148\n\nCalloway Transparency Hub: ${SITE}/brief/`;
-  return { body, hasRoads: tickets.length > 0 && (fresh.length > 0 || updates.length > 0), hasMeetings: meetings.length > 0, imageContext: [stories[0]?.split('\n')[0], tickets[0]?.road_name, meetings[0] ? `Fiscal Court meeting ${meetings[0].meeting_date}` : ''].filter(Boolean).join('; ').slice(0, 350) };
+  const body = `THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview dates and links before approval. Road reply summaries are AI generated and labeled on their tickets; official minutes are the authority for votes.\n\nRECENT REPORTING\n\n${stories.length ? stories.join('\n\n') : 'No newly published stories this period.'}\n\nROAD REPORTS & RESPONSES\n\n${roads}\n\nFISCAL COURT: MINUTES & VOTES\n\n${court}\n\nHUB FUNDING PROGRESS\n\n${fundingText(funding)}\n\nPLAN YOUR WEEK\nCheck meeting times and notices: ${SITE}/decisions/calendar/\n\nWEATHER\nOfficial National Weather Service forecast: https://forecast.weather.gov/MapClick.php?lat=36.6103&lon=-88.3148\n\nCalloway Transparency Hub: ${SITE}/brief/`;
+  return { body, funding, figures, hasRoads: tickets.length > 0 && (fresh.length > 0 || updates.length > 0), hasMeetings: meetings.length > 0, imageContext: [stories[0]?.split('\n')[0], tickets[0]?.road_name, meetings[0] ? `Fiscal Court meeting ${meetings[0].meeting_date}` : ''].filter(Boolean).join('; ').slice(0, 350) };
 }
 async function generateStoryImage(id: string, actor: string) {
   const key = Deno.env.get('OPENAI_API_KEY');
@@ -87,33 +93,104 @@ async function generateIssueImage(id: string, actor: string) {
     return { id, section, image_url: url };
   } catch { return { error: 'Illustration generation failed' }; }
 }
-async function sendIssue(id: string) {
-  const { data: issue } = await table().from('brief_issues').select('*').eq('id', id).maybeSingle();
-  if (!issue || !['approved', 'sending'].includes(issue.status)) return { error: 'Issue must be approved first' };
+async function rawHash(s: string) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function prepareFundingImage(issue: any) {
+  const images = { ...(issue.images ?? {}) };
+  if (!images.funding_png_base64) return images;
+  const b64 = images.funding_png_base64;
+  if (typeof b64 !== 'string' || b64.length > 700000) throw Error('Invalid funding asset size');
+  const bytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+  if (bytes.length < 8 || [137,80,78,71,13,10,26,10].some((v,i)=>bytes[i]!==v)) throw Error('Invalid funding PNG');
+  const hash = await rawHash(b64);
+  const path = `issues/${issue.id}/funding-${hash.slice(0,24)}.png`;
+  const { error } = await sb.storage.from('brief-images').upload(path, bytes, { contentType: 'image/png', upsert: true });
+  if (error) throw Error('Funding image upload failed');
+  images.funding_image = sb.storage.from('brief-images').getPublicUrl(path).data.publicUrl;
+  delete images.funding_png_base64;
+  return images;
+}
+async function sendIssue(id: string, expectedBodyHash = '') {
+  const { data: issue, error: lookupError } = await table().from('brief_issues').select('*').eq('id', id).maybeSingle();
+  if (lookupError) return { error: lookupError.message };
+  if (!issue || !['approved','sending'].includes(issue.status)) return { error: 'Issue must be approved first' };
   if (issue.frequency === 'special') return { error: 'This special issue uses its own scheduled delivery' };
-  if (!Deno.env.get('RESEND_API_KEY') || !Deno.env.get('EMAIL_FROM') || !Deno.env.get('BRIEF_POSTAL_ADDRESS')) return { error: 'Email provider or mailing address is not configured' };
-  const { error: statusError } = await table().from('brief_issues').update({ status: 'sending' }).eq('id', id);
-  if (statusError) return { error: statusError.message };
-  const { data: recipients, error: listError } = await table().from('brief_subscribers').select('id,email,unsubscribe_token').eq('status', 'active').eq('frequency', issue.frequency).order('created_at').limit(1000);
-  if (listError) return { error: listError.message };
+  if (expectedBodyHash && await rawHash(issue.body) !== expectedBodyHash) return { error: 'Approved body no longer matches release manifest' };
+  const config = { key:Deno.env.get('RESEND_API_KEY'), from:Deno.env.get('EMAIL_FROM'), postal:Deno.env.get('BRIEF_POSTAL_ADDRESS') };
+  if (!config.key || !config.from || !config.postal) return { error:'Email provider or mailing address is not configured' };
   const outgoingBody = issue.body.replace(/^THE CALLOWAY BRIEF — EDITORIAL DRAFT\n\nReview[^\n]*\n\n/, '');
-  let sent = 0, failed = 0, remaining = 0;
-  for (const person of recipients ?? []) {
-    const { data: prior } = await table().from('brief_deliveries').select('sent_at').eq('issue_id', id).eq('subscriber_id', person.id).maybeSingle();
-    if (prior?.sent_at) continue;
-    if (sent + failed >= 90) { remaining++; continue; }
-    const unsubscribe = `${SITE}/brief/newsletter/?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
-    const text = `${outgoingBody}\n\nKnow someone in Calloway County who'd want this? Forward this email. They can sign up free at ${SITE}/brief/newsletter/\n\nKeep the Brief and the hub free: there are no ads and no paywall, and readers cover the running costs. Gifts buy no say over what is published.\nSupport the hub: ${SITE}/support/\n\n—\nCalloway Transparency Hub · Independent and nonpartisan\n${Deno.env.get('BRIEF_POSTAL_ADDRESS')}\n${SITE}/brief/\nUnsubscribe: ${unsubscribe}`;
-    const html = issueHtml(issue.subject, outgoingBody, SITE, Deno.env.get('BRIEF_POSTAL_ADDRESS')!, unsubscribe, issue.images ?? {});
-    try {
-      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: person.email, subject: issue.subject, text, html }) });
-      const result = await r.json().catch(() => ({}));
-      if (r.ok) { sent++; await table().from('brief_deliveries').upsert({ issue_id: id, subscriber_id: person.id, sent_at: new Date().toISOString(), provider_id: result.id ?? null, error: null }); }
-      else { failed++; await table().from('brief_deliveries').upsert({ issue_id: id, subscriber_id: person.id, error: String(r.status) }); }
-    } catch { failed++; await table().from('brief_deliveries').upsert({ issue_id: id, subscriber_id: person.id, error: 'Network failure' }); }
-  }
-  if (!failed && !remaining && (recipients?.length ?? 0) < 1000) await table().from('brief_issues').update({ status: 'sent', sent_at: new Date().toISOString() }).eq('id', id);
-  return { sent, failed, remaining: (recipients?.length ?? 0) >= 1000 ? 'Recipient list exceeded 1000; review pagination' : remaining };
+  if (issue.images?.layout_version === 2) {
+    const problem=validateLayout(outgoingBody,issue.images);
+    if(problem)return {error:problem};
+  } else if (issue.status !== 'sending') return {error:'The illustrated layout must be prepared before delivery'};
+  const lease=crypto.randomUUID(), now=new Date().toISOString();
+  const {data:claimed,error:claimError}=await table().from('brief_issues').update({status:'sending',send_lease_token:lease,send_lease_until:new Date(Date.now()+20*60*1000).toISOString()}).eq('id',id).eq('status',issue.status).or(`send_lease_until.is.null,send_lease_until.lt.${now}`).select('id').maybeSingle();
+  if(claimError||!claimed)return {error:claimError?.message??'Another delivery owns this issue lease'};
+  try {
+    const images=await prepareFundingImage(issue);
+    if (images.layout_version === 2) {
+      const problem=validateLayout(outgoingBody,images); if(problem)throw Error(problem);
+      if(images.approved_html&&!publicImage(images.funding_image))throw Error('Approved funding image missing');
+      const urls=[...new Set([...(images.required??[]).map((k:string)=>images[k]),...(images.figures??[]).map((f:any)=>f.url),images.funding_image].filter(Boolean))];
+      // Ensure all illustrations are reachable before any recipient is contacted.
+      await Promise.all(urls.map(async (url:any)=>{if(!publicImage(url))throw Error('Unapproved image URL');const r=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(10000)});if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw Error('Newsletter image unavailable');}));
+      const {error:saveError}=await table().from('brief_issues').update({images}).eq('id',id).eq('send_lease_token',lease);
+      if(saveError)throw Error(saveError.message);
+    }
+    const recipients=await read(table().from('brief_subscribers').select('id,email,unsubscribe_token').eq('status','active').eq('frequency',issue.frequency).not('confirmed_at','is',null).order('created_at').limit(1000));
+    if(recipients.length>=1000)throw Error('Recipient pagination requires review');
+    const prior=await read(table().from('brief_deliveries').select('subscriber_id,sent_at,error').eq('issue_id',id));
+    const history=new Map(prior.map((r:any)=>[r.subscriber_id,r]));
+    let sent=0,failed=0,remaining=0,alreadyDelivered=0;
+    const archive=SITE+'/brief/issues/'+id+'/';
+    for(const person of recipients){
+      const previous:any=history.get(person.id);
+      if(previous?.sent_at){alreadyDelivered++;continue;}
+      // Never retry an uncertain send after a crash or provider response loss without reconciliation.
+      if(previous?.error==='attempting'){failed++;continue;}
+      if(sent+failed>=90){remaining++;continue;}
+      const unsubscribe=`${SITE}/brief/newsletter/?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
+      const text=`${outgoingBody}\n\nRead this issue online: ${archive}\nShare the Hub: ${SITE}/\nSupport: ${SITE}/support/\nShop: ${SITE}/shop/\n\nCalloway County Transparency Hub · Independent and nonpartisan\n${config.postal}\nUnsubscribe: ${unsubscribe}`;
+      const html=images.layout_version===2?illustratedHtml(issue.subject,outgoingBody,SITE,config.postal,unsubscribe,images,archive):issueHtml(issue.subject,outgoingBody,SITE,config.postal,unsubscribe,images);
+      const mark=await table().from('brief_deliveries').upsert({issue_id:id,subscriber_id:person.id,error:'attempting'});
+      if(mark.error)throw Error('Cannot record delivery attempt');
+      try {
+        const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${config.key}`,'Content-Type':'application/json','Idempotency-Key':`brief-regular/${id}/${person.id}`},body:JSON.stringify({from:config.from,to:person.email,subject:issue.subject,text,html,headers:{'List-Unsubscribe':`<${unsubscribe}>`}}),signal:AbortSignal.timeout(15000)});
+        const result=await r.json().catch(()=>({}));
+        if(r.ok&&typeof result.id==='string'){
+          const saved=await table().from('brief_deliveries').upsert({issue_id:id,subscriber_id:person.id,sent_at:new Date().toISOString(),provider_id:result.id,error:null});
+          if(saved.error)throw Error('Provider accepted but delivery ledger failed');
+          sent++;
+        }else{
+          failed++;
+          // 5xx and a success without an id are ambiguous; keep the attempt marker.
+          if(r.status>=400&&r.status<500&&r.status!==408&&r.status!==409){const rejected=await table().from('brief_deliveries').update({error:String(r.status)}).eq('issue_id',id).eq('subscriber_id',person.id);if(rejected.error)throw Error('Cannot record provider rejection');}
+        }
+      }catch{failed++;}
+    }
+    if(!failed&&!remaining){
+      const saved=await table().from('brief_issues').update({status:'sent',sent_at:new Date().toISOString()}).eq('id',id).eq('send_lease_token',lease);
+      if(saved.error)throw Error('Could not mark issue sent');
+    }
+    return {sent,failed,remaining,alreadyDelivered,eligible:recipients.length};
+  } catch(e){return {error:(e as Error).message};}
+  finally {await table().from('brief_issues').update({send_lease_token:null,send_lease_until:null}).eq('id',id).eq('send_lease_token',lease);}
+}
+async function makeDraft(frequency: 'weekly'|'monthly',date: string) {
+  const subject=`The Calloway Brief · ${date} · ${frequency}`;
+  const {data:existing,error:lookupError}=await table().from('brief_issues').select('id,status,body,auto_body_hash,images').eq('subject',subject).maybeSingle();
+  if(lookupError)throw Error(lookupError.message);
+  if(existing&&(existing.status!=='draft'||!existing.auto_body_hash||await sha256(existing.body)!==existing.auto_body_hash))return {note:'Editorial issue left unchanged',frequency};
+  const digest=await buildDigest(frequency);
+  const images:Record<string,unknown>={...(existing?.images??{}),layout_version:2,required:['hero',...(digest.hasRoads?['roads']:[]),...(digest.hasMeetings?['meetings']:[])],context:digest.imageContext,funding:digest.funding,figures:digest.figures};
+  if(existing?.images?.context!==digest.imageContext)for(const key of ['hero','roads','meetings'])delete images[key];
+  // Never retain an old chart or an edition-specific approved template after regenerated copy.
+  for(const key of ['funding_image','funding_png_base64','approved_html'])delete images[key];
+  const row={body:digest.body,auto_body_hash:await sha256(digest.body),images};
+  const {error}=existing?await table().from('brief_issues').update(row).eq('id',existing.id).eq('status','draft'):await table().from('brief_issues').insert({subject,frequency,status:'draft',...row});
+  if(error)throw Error(error.message);
+  return {ok:true,frequency,note:'Illustrated editorial draft updated'};
 }
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
@@ -123,35 +200,32 @@ Deno.serve(async (req) => {
   if (!admin && !cron) return fail('auth', 'Editor access required', 403);
   const b = await req.json().catch(() => ({})), action = str(b.action, 40);
   if (action === 'send') {
-    const id = str(b.id, 80);
-    if (!admin && !cron) return fail('auth', 'Editor access required', 403);
-    return json(await sendIssue(id));
+    const id=str(b.id,80), expected=str(b.body_sha256,64);
+    if(expected&&!/^[0-9a-f]{64}$/.test(expected))return fail('validation','Invalid body hash');
+    const result=await sendIssue(id,expected);
+    return 'error' in result?fail('delivery',String(result.error),409):json(result);
+  }
+  if (action === 'generate_draft') {
+    const frequency=b.frequency==='monthly'?'monthly':'weekly';
+    const date=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+    try{return json(await makeDraft(frequency,date));}catch(e){return fail('draft',(e as Error).message,500);}
   }
   if (action === 'send_due' && cron) {
-    const local = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
-    const part = (type: string) => local.find((x) => x.type === type)?.value ?? '';
-    const hour = Number(part('hour'));
-    if (part('weekday') !== 'Mon') return json({ sent: 0, note: 'Monday only' });
-    const week = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-    if (hour === 7) {
-      const subject = `The Calloway Brief · ${week} · weekly`;
-      const { data: existing } = await table().from('brief_issues').select('id,status,body,auto_body_hash,images').eq('subject', subject).maybeSingle();
-      // An editor's changes take precedence over the automatic draft.
-      if (existing && (existing.status !== 'draft' || !existing.auto_body_hash || await sha256(existing.body) !== existing.auto_body_hash)) return json({ ok: true, note: 'Editorial issue left unchanged' });
-      const digest = await buildDigest('weekly');
-      const images: Record<string, unknown> = { ...(existing?.images ?? {}), required: ['hero', ...(digest.hasRoads ? ['roads'] : []), ...(digest.hasMeetings ? ['meetings'] : [])], context: digest.imageContext };
-      if (existing?.images?.context !== digest.imageContext) for (const key of ['hero','roads','meetings']) delete images[key];
-      const row = { body: digest.body, auto_body_hash: await sha256(digest.body), images };
-      const { error } = existing ? await table().from('brief_issues').update(row).eq('id', existing.id).eq('status', 'draft') : await table().from('brief_issues').insert({ subject, frequency: 'weekly', status: 'draft', ...row });
-      if (error) return fail('database', error.message, 500);
-      return json({ ok: true, note: 'Weekly editorial draft updated' });
+    const local=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date());
+    const part=(type:string)=>local.find(x=>x.type===type)?.value??'';
+    const hour=Number(part('hour'));
+    if(part('weekday')!=='Mon')return json({sent:0,note:'Monday only'});
+    const date=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}), frequencies:('weekly'|'monthly')[]=Number(part('day'))<=7?['weekly','monthly']:['weekly'];
+    if(hour===7){
+      try{const results=[];for(const f of frequencies)results.push(await makeDraft(f,date));return json({results});}catch(e){return fail('draft',(e as Error).message,500);}
     }
-    if (hour !== 12) return json({ sent: 0, note: 'Outside Monday draft and send hours' });
-    const { data: inProgress } = await table().from('brief_issues').select('id').eq('status', 'sending').eq('frequency', 'weekly').order('approved_at', { ascending: false }).limit(1);
-    if (inProgress?.length) return json(await sendIssue(inProgress[0].id));
-    // Never send an old approved issue when this week's review did not approve one.
-    const { data } = await table().from('brief_issues').select('id').eq('subject', `The Calloway Brief · ${week} · weekly`).eq('status', 'approved').eq('frequency', 'weekly').limit(1);
-    return json(data?.length ? await sendIssue(data[0].id) : { sent: 0, note: 'No approved weekly issue for this Monday' });
+    if(hour!==12)return json({sent:0,note:'Outside Monday draft and send hours'});
+    const results=[];
+    for(const f of frequencies){
+      const {data}=await table().from('brief_issues').select('id').eq('frequency',f).eq('subject',`The Calloway Brief · ${date} · ${f}`).in('status',['approved','sending']).limit(1);
+      if(data?.length)results.push({frequency:f,...await sendIssue(data[0].id)});else results.push({frequency:f,note:'No approved issue for this edition'});
+    }
+    return json({results});
   }
   if (action === 'image_backfill' && cron) {
     if (!Deno.env.get('OPENAI_API_KEY')) return json({ configured: false, note: 'OPENAI_API_KEY is not configured' });
@@ -201,8 +275,10 @@ Deno.serve(async (req) => {
   }
   if (action === 'approve') {
     const id = str(b.id, 80);
-    const { data: issue } = await table().from('brief_issues').select('images').eq('id', id).eq('status', 'draft').maybeSingle();
-    if (Array.isArray(issue?.images?.required) && issue.images.required.some((section: string) => !issue.images[section])) return fail('images', 'The weekly illustrations are still generating; approve after they appear');
+    const { data: issue } = await table().from('brief_issues').select('images,body').eq('id', id).eq('status', 'draft').maybeSingle();
+    if (!issue) return fail('validation','Draft issue not found');
+    const problem=validateLayout(issue.body,issue.images);
+    if(problem)return fail('images',problem);
     const { data, error } = await table().from('brief_issues').update({ status: 'approved', approved_by: admin.email, approved_at: new Date().toISOString() }).eq('id', id).eq('status', 'draft').select('id').maybeSingle();
     if (error || !data) return fail('validation', 'Draft issue not found', 400);
     await audit(sb, admin.email, 'brief_issue_approved', id);
@@ -210,3 +286,4 @@ Deno.serve(async (req) => {
   }
   return fail('validation', 'Unknown action');
 });
+

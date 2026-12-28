@@ -4,9 +4,15 @@ import { Meta } from '../../components/Meta';
 import { Section } from '../../components/ui';
 import giving from '../../../data/giving.json';
 
-type Report = { year: number; received: number; fees: number; givers?: number; spent: { item: string; amount: number }[]; note?: string };
-const reports = (giving.reports as Report[]).slice().sort((a, b) => b.year - a.year);
+type Report = { year: number; quarter?: number; received: number; fees: number; givers?: number; spent: { item: string; amount: number }[]; note?: string };
+const reports = (giving.reports as Report[]).slice().sort((a, b) => b.year - a.year || (b.quarter ?? 5) - (a.quarter ?? 5));
+const reportName = (r: Report) => r.quarter ? `${['January to March', 'April to June', 'July to September', 'October to December'][r.quarter - 1]} ${r.year}` : String(r.year);
 const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const usdShort = (n: number) => Number.isInteger(n) ? usd(n).slice(0, -3) : usd(n);
+const longDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const { budget, progress } = giving;
+const [firstGoal, ...nextGoals] = giving.goals as { item: string; amount: number; note?: string }[];
+const goalPct = Math.min(100, Math.floor((progress.amount / firstGoal.amount) * 100));
 
 /**
  * Stripe-hosted Payment Links and the customer-portal login page (live mode, "Calloway County Transparency Hub"
@@ -47,6 +53,17 @@ export default function Support() {
         : <p style={{ margin: 0 }}><Heart size={16} /> Online giving isn't open yet. This page will have a button when it is.</p>}
     </div>
 
+    <Section title={`The ${budget.year} goal`} />
+    <div className="card" id="goal">
+      <p>Running Open Calloway in {budget.year} is estimated to cost <strong>{usdShort(budget.total)}</strong>. That's about 46 people giving $10 a month, after Stripe's fees. Every line is <a href="#budget">listed below</a>, including what's still an estimate.</p>
+      <p style={{ marginBottom: 6 }}><strong>First goal: {firstGoal.item}, {usdShort(firstGoal.amount)}.</strong> {firstGoal.note}</p>
+      <div role="progressbar" aria-label={`Progress toward the first goal, ${firstGoal.item}`} aria-valuemin={0} aria-valuemax={firstGoal.amount} aria-valuenow={Math.min(progress.amount, firstGoal.amount)} aria-valuetext={`${usd(progress.amount)} of ${usdShort(firstGoal.amount)}`} style={{ height: 14, borderRadius: 999, background: 'var(--surface-2)', border: '1px solid var(--line)', overflow: 'hidden' }}>
+        <div style={{ width: `${goalPct}%`, height: '100%', background: 'var(--amber)' }} />
+      </div>
+      <p className="small" style={{ marginTop: 6 }}><strong>{usd(progress.amount)} of {usdShort(firstGoal.amount)}</strong> ({goalPct}%) as of {longDate(progress.as_of)}. Counts gifts since giving opened on {longDate(giving.opened)}, after Stripe's fees. Updated by hand.</p>
+      <p className="small" style={{ margin: 0 }}>Next: {nextGoals.map((g) => `${g.item} (${usdShort(g.amount)})`).join(', then ')}. Everything on the hub stays free either way.</p>
+    </div>
+
     <Section title="Other ways to help" />
     <div className="card small">
       <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
@@ -58,29 +75,30 @@ export default function Support() {
     </div>
 
     <Section title="What it pays for" />
-    <div className="card small">
-      <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
-        <li>The opencalloway.org and opencalloway.com web addresses.</li>
-        <li>The database that holds road reports, meetings, the Brief and alerts.</li>
-        <li>The AI that answers questions in Ask the records and drafts summaries for editors to check.</li>
-        <li>Sending the Calloway Brief by email.</li>
-        <li>Copies of public records, and phone apps if the hub is put in the app stores.</li>
-      </ul>
+    <div className="card small" id="budget">
+      <p>This is the estimated budget for {budget.year}. These are plans, not bills. What was actually received and spent is reported every quarter in <a href="#report">Money in and money out</a>.</p>
+      <table className="data" style={{ width: '100%' }}>
+        <thead><tr><th>Cost and how it was figured</th><th className="num">{budget.year}</th></tr></thead>
+        <tbody>
+          {budget.lines.map((l) => <tr key={l.item}><td style={{ whiteSpace: 'normal' }}><strong>{l.item}</strong><br /><span className="muted">{l.basis}</span></td><td className="num">{usd(l.amount)}</td></tr>)}
+          <tr><td><strong>Estimated total</strong></td><td className="num"><strong>{usd(budget.total)}</strong></td></tr>
+        </tbody>
+      </table>
     </div>
 
     <Section title="Money in and money out" />
     <div className="card small" id="report">
       {reports.length === 0
-        ? <p style={{ margin: 0 }}>Online giving opened on {new Date(giving.opened + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}. The first yearly report, with the total received, Stripe's fees and what the money paid for, will be posted here in {giving.next_report}. Individual givers are never named.</p>
+        ? <p style={{ margin: 0 }}>Online giving opened on {longDate(giving.opened)}. The first report, with the total received, Stripe's fees and what the money paid for, will be posted here in {giving.next_report}, then after each quarter. Individual givers are never named.</p>
         : reports.map((r) => {
           const spent = r.spent.reduce((t, x) => t + x.amount, 0);
-          return <div key={r.year} style={{ marginBottom: 14 }}>
-            <strong>{r.year}</strong>
+          return <div key={reportName(r)} style={{ marginBottom: 14 }}>
+            <strong>{reportName(r)}</strong>
             <table className="data" style={{ marginTop: 6, width: "100%" }}><tbody>
               <tr><td>Received from readers{r.givers ? ` (${r.givers} givers)` : ''}</td><td style={{ textAlign: 'right' }}>{usd(r.received)}</td></tr>
               <tr><td>Stripe's payment fees</td><td style={{ textAlign: 'right' }}>−{usd(r.fees)}</td></tr>
               {r.spent.map((x) => <tr key={x.item}><td>{x.item}</td><td style={{ textAlign: 'right' }}>−{usd(x.amount)}</td></tr>)}
-              <tr><td><strong>{r.received - r.fees - spent >= 0 ? 'Left over, carried to next year' : 'Paid by the publisher'}</strong></td><td style={{ textAlign: 'right' }}><strong>{usd(Math.abs(r.received - r.fees - spent))}</strong></td></tr>
+              <tr><td><strong>{r.received - r.fees - spent >= 0 ? 'Left over, carried forward' : 'Paid by the publisher'}</strong></td><td style={{ textAlign: 'right' }}><strong>{usd(Math.abs(r.received - r.fees - spent))}</strong></td></tr>
             </tbody></table>
             {r.note && <p style={{ margin: '6px 0 0' }}>{r.note}</p>}
           </div>;
@@ -96,9 +114,9 @@ export default function Support() {
 
     <Section title="The fine print" />
     <div className="card small">
-      <p>Gifts are received by Cited Digital LLC, the publisher's single-member company, which also does marketing work for local businesses and organizations. The hub is not a nonprofit, so gifts are <strong>not tax-deductible</strong>.</p>
+      <p>Gifts are received by Cited Digital LLC, the publisher's single-member company, which also does marketing work for local businesses and organizations. The hub is not a nonprofit, so gifts are <strong>not tax-deductible</strong>. The {budget.year} budget sets money aside to apply for nonprofit status. Until that is approved, nothing about how gifts are treated changes.</p>
       <p>Stripe handles the payment. The publisher sees your name, email and amount, never your full card number, and never names givers on the hub. See <Link to="/records/about#giving">how giver information is handled</Link>.</p>
-      <p>Once a year the hub publishes the total it received and what that money was spent on, in <a href="#report">Money in and money out</a> above. It won't name individual givers.</p>
+      <p>Every quarter the hub publishes the total it received and what that money was spent on, in <a href="#report">Money in and money out</a> above. It won't name individual givers.</p>
       <p style={{ margin: 0 }}>Questions? Use the <Link to="/feedback">Feedback</Link> page. See also <Link to="/records/about">who runs the hub and how it works</Link>.</p>
     </div>
   </>;

@@ -65,6 +65,9 @@ for (const u of JSON.parse(sw.match(/const PRECACHE = (\[[^\n]*\]);/)[1])) asser
 assert.ok(/admin/.test(sw) && sw.includes("'/version.json'"), 'sw.js must bypass /admin and version.json');
 assert.ok(read('app/index.html').includes('Get the app'), '/app page not prerendered');
 assert.ok(read('support/index.html').includes('Support the hub'), '/support page not prerendered');
+const givingData = JSON.parse(fs.readFileSync('data/giving.json', 'utf8'));
+const cents = (n) => Math.round(n * 100);
+assert.equal(givingData.budget.lines.reduce((t, l) => t + cents(l.amount), 0), cents(givingData.budget.total), 'support budget lines must add up to the total');
 const issueRoutes = urls.filter((url) => /\/brief\/issues\/[0-9a-f-]{36}\/$/.test(url));
 if (issueRoutes.length) {
   const latest = read(issueRoutes[0].slice((origin + base).length) + 'index.html');

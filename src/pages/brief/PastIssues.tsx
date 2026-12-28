@@ -6,7 +6,7 @@ import { ShareButton } from '../../components/ui';
 import { supabase, backendReady } from '../../lib/supabase';
 import './brief.css';
 
-type Issue = { id: string; subject: string; frequency: string; sent_at: string; body: string; images: Record<string, string> };
+type Issue = { id: string; subject: string; frequency: string; sent_at: string; body: string; images: Record<string, any> };
 
 const sentLabel = (iso: string) => new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' });
 // Section labels in the email are lines written in capitals, like "ROAD REPORTS & RESPONSES".
@@ -49,19 +49,23 @@ function SpecialBody({ issue }: { issue: Issue }) {
   </div>;
 }
 
+function ArchiveFigure({url,alt,caption}: {url:unknown;alt:string;caption:string}) {
+  if(typeof url!=='string'||!url.startsWith('https://'))return null;
+  return <figure style={{margin:'18px 0'}}><img src={url} alt={alt} loading="lazy" className="brief-issue-art" /><figcaption className="small muted">{caption}</figcaption></figure>;
+}
 function IssueBody({ issue }: { issue: Issue }) {
   if (issue.frequency === 'special') return <SpecialBody issue={issue} />;
   const blocks = issue.body.split(/\n{2,}/);
   return <div className="brief-issue-body">
-    {issue.images.hero && <img src={issue.images.hero} alt="" className="brief-issue-art" loading="lazy" />}
+    {issue.images.hero && <ArchiveFigure url={issue.images.hero} alt={issue.images.hero_alt||"Editorial illustration"} caption={issue.images.hero_caption||"AI editorial illustration · symbolic"} />}
     {blocks.map((block, i) => {
       const lines = block.split('\n');
-      if (lines.length === 1 && isHeading(lines[0])) return <h3 key={i}>{titleCase(lines[0])}</h3>;
+      if (lines.length === 1 && isHeading(lines[0])) return <Fragment key={i}><h3>{titleCase(lines[0])}</h3>{/FUNDING/.test(lines[0])&&<ArchiveFigure url={issue.images.funding_image} alt="Hub funding thermometer" caption="Reconciled earned funding: net direct contributions and merchandise proceeds" />}{/^ROAD REPORT/.test(lines[0])&&<ArchiveFigure url={issue.images.roads} alt={issue.images.roads_alt||"Road records illustration"} caption={issue.images.roads_caption||"AI editorial illustration · symbolic"} />}{/^FISCAL COURT/.test(lines[0])&&<ArchiveFigure url={issue.images.meetings} alt="Meeting records illustration" caption="AI editorial illustration · symbolic" />}</Fragment>;
       const [first, ...rest] = lines;
       if (isHeading(first)) return <Fragment key={i}><h3>{titleCase(first)}</h3><p>{rest.map((l, j) => <Fragment key={j}>{j > 0 && <br />}<Linked text={l} /></Fragment>)}</p></Fragment>;
-      return <p key={i}>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}<Linked text={l} /></Fragment>)}</p>;
+      return <Fragment key={i}>{(Array.isArray(issue.images.figures)?issue.images.figures:[]).filter((f:any)=>typeof f.anchor==='string'&&block.startsWith(f.anchor)).map((f:any,j:number)=><ArchiveFigure key={j} url={f.url} alt={f.alt} caption={f.caption} />)}<p>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}<Linked text={l} /></Fragment>)}</p></Fragment>;
     })}
-    <p className="small muted">Images in the email are labeled AI illustrations. Road reply summaries are AI generated and labeled on each ticket. Official minutes are the authority for votes.</p>
+    <p className="small muted">Editorial illustrations are labeled; resident-submitted and official artwork have separate captions. Road reply summaries are AI generated and labeled on each ticket. Official minutes are the authority for votes.</p>
   </div>;
 }
 
@@ -99,3 +103,4 @@ export default function PastIssuesPage() {
     <BriefSignup onIssuesPage title="Like what you see? Get the next one">Every Monday: what the Fiscal Court did, road report updates and local news, with links to the sources.</BriefSignup>
   </>;
 }
+

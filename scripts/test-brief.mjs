@@ -1,4 +1,5 @@
 // Offline checks for the Brief's signup follow-up rules: node scripts/test-brief.mjs
+import './test-brief-layout.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reminderWindow, signupPlan, REMIND_AFTER_HOURS, REMIND_WINDOW_DAYS, PURGE_AFTER_DAYS } from '../supabase/functions/brief-subscribe/hygiene.mjs';
@@ -92,3 +93,4 @@ test('the road replies webhook handles Brief events with the same rules', () => 
   assert.ok(src.indexOf('classifyEvent(event)') < src.indexOf("event.type !== 'email.received'"), 'Brief events are handled before the inbound-mail path');
 });
 console.log(`${passed} passed`);
+

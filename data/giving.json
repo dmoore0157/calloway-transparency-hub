@@ -1,5 +1,5 @@
 {
-  "_about": "Shown on /support. budget: the yearly estimate, line by line (dollars; must add up to budget.total, checked by scripts/test-seo.mjs). goals: funding goals in order; the first one gets the progress bar. progress: gifts received after Stripe's fees and refunds, leaving out the publisher's own test payments; update amount and as_of together. reports: one entry per quarter (year + quarter), or per year (year only), with gifts received before Stripe fees, Stripe fees, and what the money paid for. Never name givers.",
+  "_about": "Shown on /support. Budget: yearly estimate (dollars; lines must add up to budget.total). Progress: public aggregate reconciled snapshot of net non-test direct contributions, net merchandise order proceeds after recorded costs/refunds, pending payout and publisher merchandise contribution subsets, and prior-goal allocations. Derive the combined earned total; never add payout transfers or name customers/givers. Report and adjust known costs and unresolved overhead separately. Update the components and as_of together; never treat pending proceeds as cash received.",
   "opened": "2026-12-20",
   "next_report": "January 2027",
   "budget": {
@@ -64,7 +64,11 @@
     }
   ],
   "progress": {
-    "amount": 48.25,
+    "net_direct_contributions": 48.25,
+    "net_merchandise_proceeds": 8.13,
+    "merchandise_pending_payout": 8.13,
+    "publisher_merchandise_proceeds": 8.13,
+    "allocated_to_prior_goals": 0,
     "as_of": "2026-12-28"
   },
   "reports": []

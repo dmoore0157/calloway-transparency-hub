@@ -49,9 +49,9 @@ function SpecialBody({ issue }: { issue: Issue }) {
   </div>;
 }
 
-function ArchiveFigure({url,alt,caption}: {url:unknown;alt:string;caption:string}) {
+function ArchiveFigure({url,alt,caption,compact=false}: {url:unknown;alt:string;caption:string;compact?:boolean}) {
   if(typeof url!=='string'||!url.startsWith('https://'))return null;
-  return <figure style={{margin:'18px 0'}}><img src={url} alt={alt} loading="lazy" className="brief-issue-art" /><figcaption className="small muted">{caption}</figcaption></figure>;
+  return <figure style={{margin:'18px 0'}}><img src={url} alt={alt} loading="lazy" className="brief-issue-art" style={compact?{maxWidth:160}:undefined} /><figcaption className="small muted">{caption}</figcaption></figure>;
 }
 function IssueBody({ issue }: { issue: Issue }) {
   if (issue.frequency === 'special') return <SpecialBody issue={issue} />;
@@ -60,7 +60,7 @@ function IssueBody({ issue }: { issue: Issue }) {
     {issue.images.hero && <ArchiveFigure url={issue.images.hero} alt={issue.images.hero_alt||"Editorial illustration"} caption={issue.images.hero_caption||"AI editorial illustration · symbolic"} />}
     {blocks.map((block, i) => {
       const lines = block.split('\n');
-      if (lines.length === 1 && isHeading(lines[0])) return <Fragment key={i}><h3>{titleCase(lines[0])}</h3>{/FUNDING/.test(lines[0])&&<ArchiveFigure url={issue.images.funding_image} alt="Hub funding thermometer" caption="Reconciled earned funding: net direct contributions and merchandise proceeds" />}{/^ROAD REPORT/.test(lines[0])&&<ArchiveFigure url={issue.images.roads} alt={issue.images.roads_alt||"Road records illustration"} caption={issue.images.roads_caption||"AI editorial illustration · symbolic"} />}{/^FISCAL COURT/.test(lines[0])&&<ArchiveFigure url={issue.images.meetings} alt="Meeting records illustration" caption="AI editorial illustration · symbolic" />}</Fragment>;
+      if (lines.length === 1 && isHeading(lines[0])) return <Fragment key={i}><h3>{titleCase(lines[0])}</h3>{/FUNDING/.test(lines[0])&&<ArchiveFigure url={issue.images.funding_image} compact={issue.images.funding_image_kind==='thermometer'} alt="Hub funding thermometer" caption="Reconciled earned funding: net direct contributions and merchandise proceeds" />}{/^ROAD REPORT/.test(lines[0])&&<ArchiveFigure url={issue.images.roads} alt={issue.images.roads_alt||"Road records illustration"} caption={issue.images.roads_caption||"AI editorial illustration · symbolic"} />}{/^FISCAL COURT/.test(lines[0])&&<ArchiveFigure url={issue.images.meetings} alt="Meeting records illustration" caption="AI editorial illustration · symbolic" />}</Fragment>;
       const [first, ...rest] = lines;
       if (isHeading(first)) return <Fragment key={i}><h3>{titleCase(first)}</h3><p>{rest.map((l, j) => <Fragment key={j}>{j > 0 && <br />}<Linked text={l} /></Fragment>)}</p></Fragment>;
       return <Fragment key={i}>{(Array.isArray(issue.images.figures)?issue.images.figures:[]).filter((f:any)=>typeof f.anchor==='string'&&block.startsWith(f.anchor)).map((f:any,j:number)=><ArchiveFigure key={j} url={f.url} alt={f.alt} caption={f.caption} />)}<p>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}<Linked text={l} /></Fragment>)}</p></Fragment>;

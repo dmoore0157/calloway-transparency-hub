@@ -16,3 +16,16 @@ const template='<!doctype html><html><body><img src="{{FUNDING_IMAGE}}"><p>{{POS
 const html=renderApprovedTemplate(template,'123 <Street>','https://opencalloway.org/unsubscribe?token=sample',url,'https://opencalloway.org/brief/issues/abc/');
 assert.ok(html.includes('123 &lt;Street&gt;'));assert.ok(!html.includes('{{'));assert.ok(html.includes(url));assert.throws(()=>renderApprovedTemplate(template,'X','Y',undefined,'A'));
 console.log('Illustrated weekly and monthly layout, funding, escaping, image allowlist and approved-template tests passed.');
+import { editorialSince } from '../supabase/functions/brief-admin/layout.mjs';
+import { fundingThermometer } from '../supabase/functions/brief-admin/thermometer.mjs';
+assert.equal(editorialSince(null,'monthly',new Date('2027-01-04T16:00:00Z')),'2026-12-01T06:00:00.000Z');
+assert.equal(editorialSince(null,'monthly',new Date('2027-07-05T15:00:00Z')),'2027-06-01T05:00:00.000Z');
+assert.equal(editorialSince('2026-12-28T16:00:00Z','monthly',new Date('2027-01-04T16:00:00Z')),'2026-12-28T16:00:00Z');
+const png=await fundingThermometer(funding);
+assert.deepEqual([...png.slice(0,8)],[137,80,78,71,13,10,26,10]);
+assert.equal(new DataView(png.buffer).getUint32(16),180);
+assert.equal(new DataView(png.buffer).getUint32(20),350);
+assert.notDeepEqual(png,await fundingThermometer({...funding,total:funding.annual/2}));
+const illustrated=illustratedHtml('The Calloway Brief · 2026-12-28 · monthly',body,'https://opencalloway.org','123 Test Street','https://opencalloway.org/brief/newsletter/?unsubscribe=test', {...images,funding_image:url,funding_image_kind:'thermometer'});
+assert.ok(illustrated.includes('Thermometer showing 1.1%'));assert.ok(illustrated.includes('$56.38'));
+console.log('Monthly cutoff and generated funding thermometer checks passed.');

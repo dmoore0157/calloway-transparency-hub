@@ -68,6 +68,13 @@ assert.ok(read('support/index.html').includes('Support the hub'), '/support page
 const givingData = JSON.parse(fs.readFileSync('data/giving.json', 'utf8'));
 const cents = (n) => Math.round(n * 100);
 assert.equal(givingData.budget.lines.reduce((t, l) => t + cents(l.amount), 0), cents(givingData.budget.total), 'support budget lines must add up to the total');
+const funding = givingData.progress;
+for (const k of ['net_direct_contributions','net_merchandise_proceeds','merchandise_pending_payout','publisher_merchandise_proceeds','allocated_to_prior_goals']) {
+  assert.ok(Number.isFinite(funding[k]) && Math.abs(funding[k] * 100 - cents(funding[k])) < 1e-7, `funding ${k} must be a numeric cent-precise amount`);
+}
+assert.ok(funding.net_direct_contributions >= 0 && funding.merchandise_pending_payout >= 0 && funding.allocated_to_prior_goals >= 0, 'funding received, pending payout and allocations must not be negative');
+assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(funding.as_of), 'reconciled funding snapshot needs an as-of date');
+assert.ok(!('amount' in funding), 'do not maintain a duplicate manually entered total');
 const issueRoutes = urls.filter((url) => /\/brief\/issues\/[0-9a-f-]{36}\/$/.test(url));
 if (issueRoutes.length) {
   const latest = read(issueRoutes[0].slice((origin + base).length) + 'index.html');

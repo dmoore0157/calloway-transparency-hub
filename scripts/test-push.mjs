@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calendarAlerts, storyAlert, DAY } from '../supabase/functions/push/alerts.ts';
+import { calendarAlerts, storyAlert, briefAlert, briefLinkCorrection, DAY } from '../supabase/functions/push/alerts.ts';
 
 const now = Date.parse('2026-12-24T16:00:00Z');
 const story = { id: 'old-source / new-story', title: 'A public record', source: 'Local publisher', summary: 'Sourced summary' };
@@ -40,3 +40,17 @@ assert.equal(customPayload({...payload,body:'send\nnow'}),null);
 assert.equal(uuidValid('12345678-1234-1234-1234-123456789abc'),true);
 assert.equal(uuidValid('not-id'),false);
 console.log('Custom alert validation tests passed (no sends).');
+
+
+const issue={id:'47c9dfbf-a041-4b29-979c-82a1ec003236',subject:'The Calloway Brief · 2026-12-28 · weekly',sent_at:'2026-12-28T16:31:00Z'};
+const notice=briefAlert(issue);
+assert.equal(notice.url,'/brief/issues/?issue='+issue.id);
+assert.equal(notice.key,'brief:'+issue.id);
+assert.equal(briefAlert({...issue,subject:'New title'}).key,notice.key);
+const alertTime=Date.parse('2026-12-28T16:33:00Z'),oldNotice={url:'/brief',delivered:6,created_at:'2026-12-28T16:31:33Z'};
+const correction=briefLinkCorrection(issue,oldNotice,alertTime);
+assert.equal(correction.url,notice.url);assert.equal(correction.tag,notice.key);assert.equal(correction.key,'brief-link-correction:'+issue.id);
+assert.equal(briefLinkCorrection(issue,{...oldNotice,url:notice.url},alertTime),null);
+assert.equal(briefLinkCorrection(issue,{...oldNotice,delivered:0},alertTime),null);
+assert.equal(briefLinkCorrection(issue,oldNotice,alertTime+DAY),null);
+console.log('Newsletter-specific deep links and bounded, deduplicated legacy-link correction passed.');

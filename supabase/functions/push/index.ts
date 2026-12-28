@@ -15,7 +15,7 @@ import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { service, hub, json, fail, preflight, sha256, ipOf, underLimit, str, requireAdmin } from './common.ts';
 import { AUDIENCES, customPayload, uuidValid } from './custom.ts';
-import { calendarAlerts, storyAlert, DAY, type Alert } from './alerts.ts';
+import { calendarAlerts, storyAlert, briefAlert, briefLinkCorrection, DAY, type Alert } from './alerts.ts';
 
 const SITE = (Deno.env.get('PUBLIC_SITE_URL') ?? 'https://opencalloway.org').replace(/\/$/, '');
 const TOPICS = AUDIENCES;
@@ -93,7 +93,13 @@ async function published(sb: SupabaseClient): Promise<Alert[]> {
     out.push({ key: `special:${e.id}`, topic: 'meetings', alsoTopics: ['calendar'], title: 'Special meeting called', body: `${e.title}: ${e.all_day ? fmtDate(e.start) : fmtWhen(e.start)}${e.location ? `, ${e.location}` : ''}.`, url: '/decisions/calendar' });
   }
   const { data: issues } = await hub(sb).from('brief_issues').select('id, subject, sent_at').eq('status', 'sent').gte('sent_at', new Date(now - 3 * 86400e3).toISOString());
-  for (const i of issues ?? []) out.push({ key: `brief:${i.id}`, topic: 'brief', title: 'The Calloway Brief is out', body: String(i.subject ?? 'This week in Calloway County.').slice(0, 140), url: '/brief' });
+  for (const i of issues ?? []) {
+    out.push(briefAlert(i));
+    if(Date.parse(i.sent_at)>=now-DAY){
+      const {data:prior,error}=await hub(sb).from('push_log').select('url,delivered,created_at').eq('topic','brief').eq('ref',`brief:${i.id}`).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(!error&&prior){const correction=briefLinkCorrection(i,prior,now);if(correction)out.push(correction);}
+    }
+  }
   return out;
 }
 
@@ -167,7 +173,7 @@ async function run(sb: SupabaseClient) {
     const { data: subs } = await hub(sb).from('push_subscriptions').select('endpoint, p256dh, auth, topics').overlaps('topics', topics);
     const previouslyNotified = a.scheduleKey ? justScheduled.get(a.scheduleKey) : undefined;
     const targets = (subs ?? []).filter((sub) => !previouslyNotified || !sub.topics.some((t: string) => previouslyNotified.includes(t)));
-    const r = await deliver(sb, targets, { title: a.title, body: a.body, url: a.url, tag: a.key });
+    const r = await deliver(sb, targets, { title: a.title, body: a.body, url: a.url, tag: a.tag ?? a.key });
     await hub(sb).from('push_log').insert({ topic: a.topic, ref: a.key, title: a.title, body: a.body, url: a.url, recipients: targets.length, ...r });
     report.push({ key: a.key, recipients: targets.length, ...r });
     if (a.topic === 'calendar' || a.key.startsWith('special:')) justScheduled.set(a.key, topics);
@@ -309,3 +315,4 @@ Deno.serve(async (req) => {
     return fail('server', 'Something went wrong. Please try again.', 500);
   }
 });
+

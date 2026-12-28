@@ -10,6 +10,17 @@ export function fundingSnapshot(giving) {
   if(annual<=0||goal<=0||allocated<0||pending<0||publisher<0)throw Error('Invalid funding goal');
   return {gifts,merch,pending,publisher,annual,goal,allocated,total:gifts+merch,goalName:g.item,asOf:p.as_of,year:b.year};
 }
+// Use the last sent issue of the same frequency. With no monthly predecessor, start at the preceding calendar month in Central time.
+export function editorialSince(lastSent,frequency,now=new Date()){
+  if(lastSent)return lastSent;
+  if(frequency!=='monthly')return new Date(now.getTime()-7*86400e3).toISOString();
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric'}).formatToParts(now);
+  const year=Number(parts.find(p=>p.type==='year').value),month=Number(parts.find(p=>p.type==='month').value);
+  const midnight=new Date(Date.UTC(year,month-2,1,6));
+  const zone=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',timeZoneName:'shortOffset'}).formatToParts(midnight).find(p=>p.type==='timeZoneName').value;
+  const offset=Number(zone.replace('GMT',''));
+  return new Date(Date.UTC(year,month-2,1,-offset)).toISOString();
+}
 export function fundingText(f) {
   return `As of ${f.asOf}, the Hub has ${money(f.total)} in combined earned funding toward its ${money(f.annual)} ${f.year} estimated operating budget (${pct(f.total,f.annual)}%): ${money(f.gifts)} in net direct contributions and ${money(f.merch)} in net merchandise proceeds after recorded order costs, before unallocated overhead. ${money(f.pending)} of merchandise proceeds is pending payout; ${money(f.publisher)} is from publisher merchandise purchases. Pending proceeds are not cash received. Publisher test gifts are excluded. Payout transfers are not additional revenue. First milestone: ${f.goalName}, ${money(f.goal)} (${pct(Math.max(0,f.total-f.allocated),f.goal)}%).\n\nShop: https://opencalloway.org/shop/\nGive once or monthly: https://opencalloway.org/support/\nGifts buy no influence over coverage. Gifts are received by Cited Digital LLC; the Hub is not yet a nonprofit and gifts are not tax deductible.`;
 }
@@ -24,10 +35,10 @@ function linked(s){return String(s).split(/(https:\/\/[^\s]+)/g).map((x,i)=>i%2?
 const paragraph=s=>`<p style="${P}">${s.split('\n').map(linked).join('<br>')}</p>`;
 const art=(url,alt,caption)=>publicImage(url)?`<div style="margin:0 0 16px"><img src="${escapeEmail(url)}" width="568" alt="${escapeEmail(alt)}" style="display:block;border:0;width:100%;height:auto"><div style="${C}">${escapeEmail(caption)}</div></div>`:'';
 const button=(label,url)=>`<a href="${escapeEmail(url)}" style="display:inline-block;background:#234a3d;color:#fff;padding:13px 19px;text-decoration:none;font:bold 15px/1.3 Arial,sans-serif;border-radius:6px;margin:4px 8px 4px 0">${escapeEmail(label)}</a>`;
-function fundingGraphic(f){
+function fundingGraphic(f,thermometerUrl){
   if(!f||!Number.isSafeInteger(f.total)||f.annual<=0||f.goal<=0)return '';
   const bar=(n,d)=>{const width=Math.max(0,Math.min(100,100*n/d));return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#e6e2d6;height:18px;border-radius:8px"><tr><td width="${width.toFixed(2)}%" style="background:#b99148;height:18px;border-radius:8px">&nbsp;</td><td>&nbsp;</td></tr></table>`;};
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4efe3;border:1px solid #d9d9cc;margin:0 0 20px"><tr><td style="padding:24px;font-family:Arial,sans-serif;color:#234a3d"><strong>${escapeEmail(f.year)} HUB FUNDING</strong><div style="font:bold 42px/1.2 Georgia,serif;margin:12px 0">${money(f.total)}</div><p style="font-size:15px">${pct(f.total,f.annual)}% of ${money(f.annual)} annual goal</p>${bar(f.total,f.annual)}<p style="font-size:14px">${money(f.gifts)} net direct gifts + ${money(f.merch)} net merchandise</p><strong>First milestone · ${escapeEmail(f.goalName)}</strong><p style="font-size:15px">${pct(Math.max(0,f.total-f.allocated),f.goal)}% of ${money(f.goal)} · ${money(Math.max(0,f.goal-Math.max(0,f.total-f.allocated)))} remaining</p>${bar(f.total-f.allocated,f.goal)}<p style="${C}">As of ${escapeEmail(f.asOf)} · ${money(f.pending)} merchandise payout pending; before unallocated overhead.</p></td></tr></table>`;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4efe3;border:1px solid #d9d9cc;margin:0 0 20px"><tr>${publicImage(thermometerUrl)?`<td width="27%" valign="middle" style="padding:12px 0 12px 10px"><img src="${escapeEmail(thermometerUrl)}" width="115" alt="Thermometer showing ${pct(f.total,f.annual)}% of the annual funding goal" style="display:block;width:100%;height:auto;max-width:115px"></td>`:''}<td style="padding:24px;font-family:Arial,sans-serif;color:#234a3d"><strong>${escapeEmail(f.year)} HUB FUNDING</strong><div style="font:bold 42px/1.2 Georgia,serif;margin:12px 0">${money(f.total)}</div><p style="font-size:15px">${pct(f.total,f.annual)}% of ${money(f.annual)} annual goal</p>${bar(f.total,f.annual)}<p style="font-size:14px">${money(f.gifts)} net direct gifts + ${money(f.merch)} net merchandise</p><strong>First milestone · ${escapeEmail(f.goalName)}</strong><p style="font-size:15px">${pct(Math.max(0,f.total-f.allocated),f.goal)}% of ${money(f.goal)} · ${money(Math.max(0,f.goal-Math.max(0,f.total-f.allocated)))} remaining</p>${bar(f.total-f.allocated,f.goal)}<p style="${C}">As of ${escapeEmail(f.asOf)} · ${money(f.pending)} merchandise payout pending; before unallocated overhead.</p></td></tr></table>`;
 }
 const known={'RECENT REPORTING':'Recent reporting','THIS WEEK IN CIVIC NEWS':'This week in civic news','ROAD REPORTS & RESPONSES':'Road reports and responses','ROAD REPORT: FOLLOWING THROUGH':'Road report: following through','FISCAL COURT: MINUTES & VOTES':'Fiscal Court: minutes and votes','PLAN YOUR WEEK':'Plan your week','PLAN AHEAD':'Plan ahead','WEATHER':'Weather','THE 2027 FUNDING GOAL':'The 2027 funding goal','HUB FUNDING PROGRESS':'Hub funding progress'};
 const isHeading=x=>x.length>3&&x.length<100&&/[A-Z]/.test(x)&&x===x.toUpperCase()&&!/^https?:|^•/.test(x)&&!x.includes('\n');
@@ -35,7 +46,7 @@ const label=x=>known[x]||x.charAt(0)+x.slice(1).toLowerCase();
 export function validateLayout(body,images){
   if(!images||images.layout_version!==2)return 'Illustrated layout has not been prepared';
   for(const k of images.required??[])if(!publicImage(images[k]))return 'Missing or unapproved required image: '+k;
-  for(const f of images.figures??[])if(!publicImage(f.url)||!f.alt||!f.caption||!f.anchor||!body.includes(f.anchor))return 'A story image is missing its approved URL, caption, alt text or matching story';
+  for(const f of images.figures??[])if(!publicImage(f.url)||!f.alt||!f.caption||f.caption==='Image credit requires review'||!f.anchor||!body.includes(f.anchor))return 'A story image is missing its approved URL, caption, alt text or matching story';
   if(!images.funding || !Number.isSafeInteger(images.funding.total)||images.funding.total!==images.funding.gifts+images.funding.merch)return 'Funding figures have not been reconciled';
   if(images.funding_image&&!publicImage(images.funding_image))return 'Invalid funding image';
   if(images.approved_html&&(!images.approved_html.startsWith('<!doctype html>')||/data:image\/|\[Mailing address inserted|Unsubscribe \(inserted|PRIVATE EDITORIAL PREVIEW/i.test(images.approved_html)||!images.approved_html.includes('{{POSTAL_ADDRESS}}')||!images.approved_html.includes('{{UNSUBSCRIBE_URL}}')))return 'Approved email HTML is incomplete';
@@ -55,13 +66,14 @@ export function illustratedHtml(subject,body,site,address,unsubscribe,images={},
   const flush=()=>{if(content)sections+=section(content,/FUNDING/.test(current)?'#e9eee5':/ROAD|SHOP/.test(current)?'#f2efe3':'#fffdf6');content='';};
   const blocks=body.trim().split(/\n{2,}/);
   content+=heading('Your local civic update')+art(images.hero,'Illustration of local civic reporting','AI editorial illustration · symbolic, not a photograph of an event');
-  for(const block of blocks){
-    if(isHeading(block)){
-      flush();current=block;content=heading(label(block));
-      if(/FUNDING/.test(block))content+=images.funding_image?art(images.funding_image,'Hub funding progress','Reconciled net contributions and merchandise proceeds'):fundingGraphic(images.funding);
-      if(/^ROAD REPORT/.test(block))content+=art(images.roads,'Road reports and records','AI editorial illustration · not a photograph of this road');
-      if(/^FISCAL COURT/.test(block))content+=art(images.meetings,'Meeting records and decisions','AI editorial illustration · not a photograph of the meeting');
-      continue;
+  for(const original of blocks){
+    let block=original;const lead=block.split('\n')[0];
+    if(isHeading(lead)){
+      flush();current=lead;content=heading(label(lead));
+      if(/FUNDING/.test(lead))content+=images.funding_image&&images.funding_image_kind!=='thermometer'?art(images.funding_image,'Hub funding progress','Reconciled net contributions and merchandise proceeds'):fundingGraphic(images.funding,images.funding_image_kind==='thermometer'?images.funding_image:undefined);
+      if(/^ROAD REPORT/.test(lead))content+=art(images.roads,'Road reports and records','AI editorial illustration · not a photograph of this road');
+      if(/^FISCAL COURT/.test(lead))content+=art(images.meetings,'Meeting records and decisions','AI editorial illustration · not a photograph of the meeting');
+      block=block.slice(lead.length).trimStart();if(!block)continue;
     }
     for(const f of images.figures??[])if(block.startsWith(f.anchor))content+=art(f.url,f.alt,f.caption);
     content+=paragraph(block);

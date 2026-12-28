@@ -1,7 +1,8 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtml, sha256 } from './common.ts';
 import { roadDigest, meetingDigest } from './digest.mjs';
-import { illustratedHtml, validateLayout, fundingSnapshot, fundingText, publicImage } from './layout.mjs';
+import { fundingThermometer } from './thermometer.mjs';
+import { illustratedHtml, validateLayout, fundingSnapshot, fundingText, publicImage, editorialSince } from './layout.mjs';
 
 const sb = service(), table = () => hub(sb);
 const SITE = Deno.env.get('SITE_URL') ?? 'https://opencalloway.org';
@@ -10,7 +11,7 @@ const read = async (query: PromiseLike<{ data: any; error: { message: string } |
 async function buildDigest(frequency: string) {
   const last = await read(table().from('brief_issues').select('sent_at,auto_body_hash').eq('frequency', frequency).eq('status', 'sent').order('sent_at', { ascending: false }).limit(1));
   // The previous newsletter format did not carry hub tickets or minutes. Include its preceding week once during transition.
-  const since = last[0]?.sent_at ?? new Date(Date.now() - (frequency === 'monthly' ? 31 : 7) * 86400e3).toISOString();
+  const since = editorialSince(last[0]?.sent_at, frequency);
   const [fresh, updates, meetingRows, documentRows, members] = await Promise.all([
     read(table().from('tickets').select('id,road_name,location_text,description,status,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(100)),
     read(table().from('ticket_events').select('ticket_id,kind,note,to_status,created_at').gte('created_at', since).eq('published', true).in('kind', ['ai_agency_reply','status_change','submitted']).order('created_at', { ascending: false }).limit(300)),
@@ -98,8 +99,10 @@ async function rawHash(s: string) {
 }
 async function prepareFundingImage(issue: any) {
   const images = { ...(issue.images ?? {}) };
-  if (!images.funding_png_base64) return images;
-  const b64 = images.funding_png_base64;
+  if (images.funding_image || images.layout_version !== 2) return images;
+  const generated = !images.funding_png_base64;
+  if(generated&&images.approved_html)throw Error('Approved template requires its original reviewed funding graphic');
+  const b64 = generated ? btoa(String.fromCharCode(...await fundingThermometer(images.funding))) : images.funding_png_base64;
   if (typeof b64 !== 'string' || b64.length > 700000) throw Error('Invalid funding asset size');
   const bytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
   if (bytes.length < 8 || [137,80,78,71,13,10,26,10].some((v,i)=>bytes[i]!==v)) throw Error('Invalid funding PNG');
@@ -109,6 +112,7 @@ async function prepareFundingImage(issue: any) {
   if (error) throw Error('Funding image upload failed');
   images.funding_image = sb.storage.from('brief-images').getPublicUrl(path).data.publicUrl;
   delete images.funding_png_base64;
+  if(generated)images.funding_image_kind='thermometer';
   return images;
 }
 async function sendIssue(id: string, expectedBodyHash = '') {
@@ -143,7 +147,7 @@ async function sendIssue(id: string, expectedBodyHash = '') {
     const prior=await read(table().from('brief_deliveries').select('subscriber_id,sent_at,error').eq('issue_id',id));
     const history=new Map(prior.map((r:any)=>[r.subscriber_id,r]));
     let sent=0,failed=0,remaining=0,alreadyDelivered=0;
-    const archive=SITE+'/brief/issues/'+id+'/';
+    const archive=SITE+'/brief/issues/?issue='+encodeURIComponent(id);
     for(const person of recipients){
       const previous:any=history.get(person.id);
       if(previous?.sent_at){alreadyDelivered++;continue;}
@@ -186,7 +190,7 @@ async function makeDraft(frequency: 'weekly'|'monthly',date: string) {
   const images:Record<string,unknown>={...(existing?.images??{}),layout_version:2,required:['hero',...(digest.hasRoads?['roads']:[]),...(digest.hasMeetings?['meetings']:[])],context:digest.imageContext,funding:digest.funding,figures:digest.figures};
   if(existing?.images?.context!==digest.imageContext)for(const key of ['hero','roads','meetings'])delete images[key];
   // Never retain an old chart or an edition-specific approved template after regenerated copy.
-  for(const key of ['funding_image','funding_png_base64','approved_html'])delete images[key];
+  for(const key of ['funding_image','funding_image_kind','funding_png_base64','approved_html'])delete images[key];
   const row={body:digest.body,auto_body_hash:await sha256(digest.body),images};
   const {error}=existing?await table().from('brief_issues').update(row).eq('id',existing.id).eq('status','draft'):await table().from('brief_issues').insert({subject,frequency,status:'draft',...row});
   if(error)throw Error(error.message);

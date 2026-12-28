@@ -1,5 +1,5 @@
 // Pure alert construction. Stable keys are claimed in hub.push_seen before delivery.
-export type Alert = { key: string; topic: string; title: string; body: string; url: string; alsoTopics?: string[]; scheduleKey?: string };
+export type Alert = { key: string; topic: string; title: string; body: string; url: string; alsoTopics?: string[]; scheduleKey?: string; tag?: string };
 type Story = { id: string; title: string; source: string; summary: string };
 type EventRow = { id?: string; uid?: string; title: string; kind: string; start: string; all_day: boolean; location?: string | null; description?: string | null };
 export const DAY = 86400_000;
@@ -9,6 +9,17 @@ const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long'
 const plain = (v: string, n: number) => v.replace(/\s+/g, ' ').trim().slice(0, n);
 export function storyAlert(s: Story): Alert {
   return { key: `story:${s.id}`, topic: 'news', title: plain(`Local news: ${s.title}`, 180), body: plain(`${s.source}: ${s.summary}`, 180), url: `/brief/story/${encodeURIComponent(s.id)}/` };
+}
+type BriefIssue={id:string;subject?:string|null;sent_at?:string|null};
+export function briefAlert(issue:BriefIssue):Alert {
+  return {key:`brief:${issue.id}`,topic:'brief',title:'The Calloway Brief is out',body:plain(issue.subject??'Read the latest Calloway Brief.',140),url:`/brief/issues/?issue=${encodeURIComponent(issue.id)}`};
+}
+// One replacement notice for a recently delivered legacy link. Keep its notification tag so
+// devices that still display the previous alert can replace it; use a new stable dedup key.
+export function briefLinkCorrection(issue:BriefIssue,previous:{url:string;delivered:number;created_at:string},now:number):Alert|null {
+  if(!/^\/brief\/?$/.test(previous.url)||previous.delivered<=0||!Number.isFinite(Date.parse(previous.created_at))||now-Date.parse(previous.created_at)>DAY||Date.parse(previous.created_at)>now)return null;
+  const alert=briefAlert(issue);
+  return {...alert,key:`brief-link-correction:${issue.id}`,tag:alert.key,title:'The Calloway Brief · corrected link',body:'Open the newsletter edition directly. '+alert.body};
 }
 function dateStart(e: EventRow): number {
   if (!e.all_day) return Date.parse(e.start);
@@ -43,3 +54,4 @@ export function calendarAlerts(county: EventRow[], added: EventRow[], now: numbe
   }
   return { scheduled, reminders };
 }
+

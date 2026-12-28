@@ -28,17 +28,17 @@
       },
       {
         "item": "Nonprofit setup",
-        "basis": "$8 state filing, $275 IRS (Internal Revenue Service) fee, and $717 for a lawyer, not quoted yet",
+        "basis": "$8 state filing, $275 IRS (Internal Revenue Service) fee, and an estimated $717 for a lawyer",
         "amount": 1000
       },
       {
         "item": "Accountant",
-        "basis": "3 hours at $175, plus $120 for a yearly IRS notice, not quoted yet",
+        "basis": "Estimated 3 hours at $175, plus $120 for a yearly IRS notice",
         "amount": 645
       },
       {
         "item": "Outside security review",
-        "basis": "3 hours at $150, not quoted yet",
+        "basis": "Estimated 3 hours at $150",
         "amount": 450
       },
       {

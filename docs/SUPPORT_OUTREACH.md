@@ -16,20 +16,25 @@ The hub asks for support only in these places, always with one short line, one l
 
 ## Budget and goal
 
-`data/giving.json` holds the budget lines, the goals and the progress figure. The lines must add up to `budget.total`; the build fails if they don't. After new gifts arrive, update `progress.amount` (after Stripe's fees and refunds, leaving out the publisher's own test payments) and `progress.as_of` together. When the first goal is met, move the next one to the top of `goals` and subtract what the finished goal used from `progress.amount`. When a quote comes in, replace the estimate and its `basis`.
+ `data/giving.json` holds the budget lines, the goals and the public aggregate funding snapshot. Budget lines must sum to `budget.total`. Reconcile the following amounts in dollars against the private ledgers and set `progress.as_of` together:
+- `net_direct_contributions`: verified eligible successful non-test direct contributions after fees and refunds; exclude publisher test payments and merchandise payments.
+- `net_merchandise_proceeds`: actual item and shipping revenue minus verified production, supplier shipping/tax, payment fees, refunds and other known merchandise costs. Do not count payout transfers as revenue, forecast margins, or duplicate sales. Record missing costs, including unallocated overhead, and adjust the next snapshot after reconciliation.
+- `merchandise_pending_payout`: the portion still pending settlement, disclosed separately from cash received. `publisher_merchandise_proceeds`: proceeds from actual publisher purchases, disclosed within the merchandise total (not counted again).
+- `allocated_to_prior_goals`: combined funding already allocated to completed milestones; retain cumulative contributions for annual progress. When the first goal is met, move the next one to the top of `goals` and increase this allocation by the completed goal's actual allocation.
+The page **derives** the combined earned total and progress from the two net components in integer cents. Update both source totals, not a second manually entered total. Use the same reconciled figures and date in the newsletter and funding thermometer; distinguish earned proceeds from received cash, exclude test donations, never name givers or customers, and record pending settlements. When a quote comes in, replace the estimate and its `basis`.
 
 ## Quarterly report (January, April, July, October)
 
 Add one entry to `data/giving.json` → `reports` for the quarter just ended, then push. The first one, in January 2027, covers October to December 2026:
 
 ```json
-{ "year": 2026, "quarter": 4, "received": 0, "fees": 0, "givers": 0,
+{ "year": 2026, "quarter": 4, "received": 0, "fees": 0, "refunds": 0, "net_merchandise_proceeds": 0, "merchandise_cash_received": 0, "merchandise_pending_payout": 0, "givers": 0,
   "spent": [ { "item": "Web addresses", "amount": 0 }, { "item": "Database and hosting", "amount": 0 },
              { "item": "AI for Ask the records and summaries", "amount": 0 }, { "item": "Email delivery", "amount": 0 } ],
   "note": "" }
 ```
 
-`received` is before Stripe fees (Stripe dashboard → Balances → Reports, by quarter). Never name givers. If spending was more than gifts, the page says the publisher paid the difference.
+`received` is before Stripe fees (Stripe dashboard → Balances → Reports, by quarter). Never name givers. Enter net merchandise proceeds (after recorded expenses and refunds) separately, report the amount actually paid out during the quarter as merchandise_cash_received (which may be for a prior quarter's sale), and disclose the amount pending at period end. Do not double-count merchandise costs or later payout transfers as earned revenue. The cash carry-forward calculation uses received direct gifts less payment fees and refunds, plus merchandise cash received, less Hub spending; earned merchandise proceeds and pending payout are informational in that cash calculation. If spending exceeds that funding, the page says the publisher paid the difference.
 
 ## Flyer
 

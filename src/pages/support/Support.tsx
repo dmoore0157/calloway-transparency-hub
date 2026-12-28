@@ -4,7 +4,7 @@ import { Meta } from '../../components/Meta';
 import { Section } from '../../components/ui';
 import giving from '../../../data/giving.json';
 
-type Report = { year: number; quarter?: number; received: number; fees: number; givers?: number; spent: { item: string; amount: number }[]; note?: string };
+type Report = { year: number; quarter?: number; received: number; fees: number; refunds?: number; net_merchandise_proceeds?: number; merchandise_cash_received?: number; merchandise_pending_payout?: number; givers?: number; spent: { item: string; amount: number }[]; note?: string };
 const reports = (giving.reports as Report[]).slice().sort((a, b) => b.year - a.year || (b.quarter ?? 5) - (a.quarter ?? 5));
 const reportName = (r: Report) => r.quarter ? `${['January to March', 'April to June', 'July to September', 'October to December'][r.quarter - 1]} ${r.year}` : String(r.year);
 const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -12,7 +12,14 @@ const usdShort = (n: number) => Number.isInteger(n) ? usd(n).slice(0, -3) : usd(
 const longDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 const { budget, progress } = giving;
 const [firstGoal, ...nextGoals] = giving.goals as { item: string; amount: number; note?: string }[];
-const goalPct = Math.min(100, Math.floor((progress.amount / firstGoal.amount) * 100));
+const cents = (amount: number) => Math.round(amount * 100);
+const earnedCents = cents(progress.net_direct_contributions) + cents(progress.net_merchandise_proceeds);
+const totalEarned = earnedCents / 100;
+const firstGoalEarned = Math.max(0, earnedCents - cents(progress.allocated_to_prior_goals)) / 100;
+const pct = (amount: number, goal: number) => Math.max(0, Math.min(100, amount / goal * 100));
+const annualPct = pct(totalEarned, budget.total);
+const goalPct = pct(firstGoalEarned, firstGoal.amount);
+const pctLabel = (value: number) => value.toFixed(1).replace(/\.0$/, '');
 
 /**
  * Stripe-hosted Payment Links and the customer-portal login page (live mode, "Calloway County Transparency Hub"
@@ -56,11 +63,22 @@ export default function Support() {
     <Section title={`The ${budget.year} goal`} />
     <div className="card" id="goal">
       <p>Running Open Calloway in {budget.year} is estimated to cost <strong>{usdShort(budget.total)}</strong>. That's about 46 people giving $10 a month, after Stripe's fees. Every line is <a href="#budget">listed below</a>, including what's still an estimate.</p>
-      <p style={{ marginBottom: 6 }}><strong>First goal: {firstGoal.item}, {usdShort(firstGoal.amount)}.</strong> {firstGoal.note}</p>
-      <div role="progressbar" aria-label={`Progress toward the first goal, ${firstGoal.item}`} aria-valuemin={0} aria-valuemax={firstGoal.amount} aria-valuenow={Math.min(progress.amount, firstGoal.amount)} aria-valuetext={`${usd(progress.amount)} of ${usdShort(firstGoal.amount)}`} style={{ height: 14, borderRadius: 999, background: 'var(--surface-2)', border: '1px solid var(--line)', overflow: 'hidden' }}>
+      <div className="grid cols-3" style={{ gap: 10, margin: '18px 0' }}>
+        <div><span className="small muted">Net direct contributions</span><div style={{ fontSize: '1.3rem', fontWeight: 700 }}>{usd(progress.net_direct_contributions)}</div></div>
+        <div><span className="small muted">Net merchandise proceeds</span><div style={{ fontSize: '1.3rem', fontWeight: 700 }}>{usd(progress.net_merchandise_proceeds)}</div></div>
+        <div><span className="small muted">Combined funding earned</span><div style={{ fontSize: '1.3rem', fontWeight: 700 }}>{usd(totalEarned)}</div></div>
+      </div>
+      <p style={{ marginBottom: 6 }}><strong>Annual goal: {usd(totalEarned)} of {usdShort(budget.total)}</strong> ({pctLabel(annualPct)}%)</p>
+      <div role="progressbar" aria-label="Progress toward the annual funding goal" aria-valuemin={0} aria-valuemax={budget.total} aria-valuenow={Math.max(0, Math.min(totalEarned, budget.total))} aria-valuetext={`${usd(totalEarned)} earned toward ${usdShort(budget.total)}`} style={{ height: 14, borderRadius: 999, background: 'var(--surface-2)', border: '1px solid var(--line)', overflow: 'hidden' }}>
+        <div style={{ width: `${annualPct}%`, height: '100%', background: 'var(--amber)' }} />
+      </div>
+      <p style={{ margin: '18px 0 6px' }}><strong>First goal: {firstGoal.item}, {usdShort(firstGoal.amount)}.</strong> {firstGoal.note}</p>
+      <div role="progressbar" aria-label={`Progress toward the first goal, ${firstGoal.item}`} aria-valuemin={0} aria-valuemax={firstGoal.amount} aria-valuenow={Math.min(firstGoalEarned, firstGoal.amount)} aria-valuetext={`${usd(firstGoalEarned)} of ${usdShort(firstGoal.amount)}`} style={{ height: 14, borderRadius: 999, background: 'var(--surface-2)', border: '1px solid var(--line)', overflow: 'hidden' }}>
         <div style={{ width: `${goalPct}%`, height: '100%', background: 'var(--amber)' }} />
       </div>
-      <p className="small" style={{ marginTop: 6 }}><strong>{usd(progress.amount)} of {usdShort(firstGoal.amount)}</strong> ({goalPct}%) as of {longDate(progress.as_of)}. Counts gifts since giving opened on {longDate(giving.opened)}, after Stripe's fees. Updated by hand.</p>
+      <p className="small" style={{ marginTop: 6 }}><strong>{usd(firstGoalEarned)} of {usdShort(firstGoal.amount)}</strong> ({pctLabel(goalPct)}%) as of {longDate(progress.as_of)}.</p>
+      <p className="small">Direct contributions exclude payment fees, refunds and publisher test payments. Merchandise proceeds are after recorded product, shipping, fees, taxes charged to the publisher, refunds and other known costs; unallocated overhead is not yet deducted. {progress.publisher_merchandise_proceeds > 0 && <>Includes {usd(progress.publisher_merchandise_proceeds)} in proceeds from publisher purchases. </>}{progress.merchandise_pending_payout > 0 && <><strong>{usd(progress.merchandise_pending_payout)} of merchandise proceeds is pending payout and not yet cash received.</strong> </>}Totals reflect reconciled snapshots and are adjusted for new costs and refunds. Payout transfers are not counted again.</p>
+      <p><Link className="btn" to="/shop/">Shop merchandise</Link></p>
       <p className="small" style={{ margin: 0 }}>Next: {nextGoals.map((g) => `${g.item} (${usdShort(g.amount)})`).join(', then ')}. Everything on the hub stays free either way.</p>
     </div>
 
@@ -89,16 +107,21 @@ export default function Support() {
     <Section title="Money in and money out" />
     <div className="card small" id="report">
       {reports.length === 0
-        ? <p style={{ margin: 0 }}>Online giving opened on {longDate(giving.opened)}. The first report, with the total received, Stripe's fees and what the money paid for, will be posted here in {giving.next_report}, then after each quarter. Individual givers are never named.</p>
+        ? <p style={{ margin: 0 }}>Online giving opened on {longDate(giving.opened)}. The first report, with direct contributions, payment fees, net merchandise proceeds and what the money paid for, will be posted here in {giving.next_report}, then after each quarter. Individual givers are never named.</p>
         : reports.map((r) => {
           const spent = r.spent.reduce((t, x) => t + x.amount, 0);
+          const carry = r.received - r.fees - (r.refunds ?? 0) + (r.merchandise_cash_received ?? 0) - spent;
           return <div key={reportName(r)} style={{ marginBottom: 14 }}>
             <strong>{reportName(r)}</strong>
             <table className="data" style={{ marginTop: 6, width: "100%" }}><tbody>
               <tr><td>Received from readers{r.givers ? ` (${r.givers} givers)` : ''}</td><td style={{ textAlign: 'right' }}>{usd(r.received)}</td></tr>
               <tr><td>Stripe's payment fees</td><td style={{ textAlign: 'right' }}>−{usd(r.fees)}</td></tr>
+              {!!r.refunds && <tr><td>Direct contribution refunds</td><td style={{ textAlign: 'right' }}>−{usd(r.refunds)}</td></tr>}
+              {r.net_merchandise_proceeds !== undefined && <tr><td>Net merchandise proceeds earned (informational)</td><td style={{ textAlign: 'right' }}>{usd(r.net_merchandise_proceeds)}</td></tr>}
+              {r.merchandise_cash_received !== undefined && <tr><td>Merchandise proceeds paid out (cash received)</td><td style={{ textAlign: 'right' }}>{usd(r.merchandise_cash_received)}</td></tr>}
+              {!!r.merchandise_pending_payout && <tr><td>Merchandise proceeds pending payout at period end (informational)</td><td style={{ textAlign: 'right' }}>{usd(r.merchandise_pending_payout)}</td></tr>}
               {r.spent.map((x) => <tr key={x.item}><td>{x.item}</td><td style={{ textAlign: 'right' }}>−{usd(x.amount)}</td></tr>)}
-              <tr><td><strong>{r.received - r.fees - spent >= 0 ? 'Left over, carried forward' : 'Paid by the publisher'}</strong></td><td style={{ textAlign: 'right' }}><strong>{usd(Math.abs(r.received - r.fees - spent))}</strong></td></tr>
+              <tr><td><strong>{carry >= 0 ? 'Left over, carried forward' : 'Paid by the publisher'}</strong></td><td style={{ textAlign: 'right' }}><strong>{usd(Math.abs(carry))}</strong></td></tr>
             </tbody></table>
             {r.note && <p style={{ margin: '6px 0 0' }}>{r.note}</p>}
           </div>;

@@ -1,6 +1,71 @@
 {
-  "_about": "Yearly giving report shown on /support. Add one entry per calendar year after it ends: total received (before Stripe fees), Stripe fees, and what the money paid for. Never name givers. Amounts in dollars.",
+  "_about": "Shown on /support. budget: the yearly estimate, line by line (dollars; must add up to budget.total, checked by scripts/test-seo.mjs). goals: funding goals in order; the first one gets the progress bar. progress: gifts received after Stripe's fees and refunds, leaving out the publisher's own test payments; update amount and as_of together. reports: one entry per quarter (year + quarter), or per year (year only), with gifts received before Stripe fees, Stripe fees, and what the money paid for. Never name givers.",
   "opened": "2026-12-20",
   "next_report": "January 2027",
+  "budget": {
+    "year": 2027,
+    "total": 5127,
+    "lines": [
+      {
+        "item": "AI tools for building and running the hub",
+        "basis": "20% of $348.49 a month in AI subscriptions the publisher also uses for other work",
+        "amount": 836.4
+      },
+      {
+        "item": "Hosting, email and web addresses",
+        "basis": "Allowance of $62 a month",
+        "amount": 744
+      },
+      {
+        "item": "Public records, outreach and other AI",
+        "basis": "Allowance of $55 a month: $15 records, $20 outreach, $20 other AI",
+        "amount": 660
+      },
+      {
+        "item": "Ask the records",
+        "basis": "About 250 answers a month at an estimated 20¢ each",
+        "amount": 600
+      },
+      {
+        "item": "Nonprofit setup",
+        "basis": "$8 state filing, $275 IRS (Internal Revenue Service) fee, and an estimated $717 for a lawyer",
+        "amount": 1000
+      },
+      {
+        "item": "Accountant",
+        "basis": "Estimated 3 hours at $175, plus $120 for a yearly IRS notice",
+        "amount": 645
+      },
+      {
+        "item": "Outside security review",
+        "basis": "Estimated 3 hours at $150",
+        "amount": 450
+      },
+      {
+        "item": "Reserve",
+        "basis": "About 4%, for costs that run over",
+        "amount": 191.6
+      }
+    ]
+  },
+  "goals": [
+    {
+      "item": "Ask the records",
+      "amount": 600,
+      "note": "Pays the estimated cost of AI answers for 2027."
+    },
+    {
+      "item": "Hosting, email and web addresses",
+      "amount": 744
+    },
+    {
+      "item": "Nonprofit setup",
+      "amount": 1000
+    }
+  ],
+  "progress": {
+    "amount": 48.25,
+    "as_of": "2026-12-28"
+  },
   "reports": []
 }

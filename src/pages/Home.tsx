@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Sparkles } from 'lucide-react';
 import { Meta } from '../components/Meta';
+import { ShopLaunchBanner } from '../components/ShopLaunchBanner';
 import { SearchBox } from '../components/Search';
 import { DOORS } from '../components/Shell';
 import { Building2 } from 'lucide-react';
@@ -39,6 +40,7 @@ export default function Home() {
       <Weather />
       <div className="brief-head"><div><h2>Top stories</h2><p>Important recent coverage, linked to the original publisher.</p></div><Link to="/brief">All recent stories →</Link></div>
       <TopStories stories={stories} loading={storiesLoading} />
+      <ShopLaunchBanner />
       <section className="jurisdiction-picker" aria-labelledby="explore-title">
         <h2 id="explore-title">Find your government</h2>
         <p className="small muted">Choose the office responsible, then explore its money, meetings and original records.</p>

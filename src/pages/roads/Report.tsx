@@ -28,6 +28,9 @@ export default function Report() {
   const [params] = useSearchParams();
   const [step, setStep] = useState(0);
   const [pos, setPos] = useState<[number, number] | null>(null); const [locText, setLocText] = useState(''); const [roadName, setRoadName] = useState(''); const [maintainer, setMaintainer] = useState('unknown');
+  // What the state's road data says for this pin, when it knows. The maintainer follows it unless the resident says it is wrong.
+  const [mapMaintainer, setMapMaintainer] = useState<string | null>(null); const [changing, setChanging] = useState(false);
+  const fromMap = (m: string) => { setMapMaintainer(m !== 'unknown' ? m : null); setChanging(false); if (m !== 'unknown') setMaintainer(m); };
   // Where the road name came from decides whether the map may overwrite it: a chosen road or typed name wins; a reverse-geocoded guess yields.
   const roadFrom = useRef<'' | 'search' | 'typed' | 'map'>('');
   const locAuto = useRef(false); // true while "Describe the spot" holds the geocoder's text rather than the resident's
@@ -51,7 +54,7 @@ export default function Report() {
     if (r && !opts.approximate) { const n = nearestOnRoad(r, ll); if (n.distance <= SNAP_M) { ll = n.point; onRoad = true; } }
     if (opts.approximate) onRoad = true;
     setPinOnRoad(onRoad); setApprox(Boolean(opts.approximate)); setPos(ll);
-    if (onRoad && r) { setRoadName(r.name); roadFrom.current = 'search'; if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); }
+    if (onRoad && r) { setRoadName(r.name); roadFrom.current = 'search'; fromMap(r.maintainer); }
     else if (r && roadFrom.current === 'search') roadFrom.current = 'map'; // off the chosen road: the geocoder may name the road under the pin
     const m = map.current; if (!m) return;
     if (!marker.current) { marker.current = new maplibregl.Marker({ color: '#FCBA45', draggable: true }).setLngLat(ll).addTo(m); marker.current.on('dragend', () => { const p = marker.current!.getLngLat(); placeRef.current([p.lng, p.lat]); }); } else marker.current.setLngLat(ll);
@@ -64,8 +67,8 @@ export default function Report() {
   const selectRoad = (r: Road | null, opts: { fit?: boolean } = {}) => {
     const prev = roadRef.current;
     roadRef.current = r; setRoad(r); setPinOnRoad(false); setApprox(false);
-    if (!r && prev && maintainer === prev.maintainer) setMaintainer('unknown'); // the chip came from the road just cleared
-    if (r) { setRoadName(r.name); roadFrom.current = 'search'; if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); }
+    if (!r && prev && maintainer === prev.maintainer) { setMaintainer('unknown'); setMapMaintainer(null); } // the chip came from the road just cleared
+    if (r) { setRoadName(r.name); roadFrom.current = 'search'; fromMap(r.maintainer); }
     else if (roadFrom.current === 'search') { setRoadName(''); roadFrom.current = ''; }
     const m = map.current;
     if (m && m.isStyleLoaded()) drawRoad(m, r, opts.fit !== false); else pendingRoad.current = r;
@@ -82,7 +85,7 @@ export default function Report() {
   };
   // Deep link: /roads/report?road=doores-trail preselects the road (used by ticket pages and site search).
   useEffect(() => { const id = params.get('road'); if (id) roadById(id).then((r) => { if (r) selectRoad(r); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!pos) return; api.nearby(pos[1], pos[0]).then(setNearby); reverseGeocode(pos).then((r) => { if (!r) return; if (roadFrom.current !== 'typed' && roadFrom.current !== 'search' && r.road) { setRoadName(r.road); roadFrom.current = 'map'; } if (r.maintainer !== 'unknown' && !pinOnRoad) setMaintainer(r.maintainer); if (!locText && !approx && r.display) { setLocText(r.display); locAuto.current = true; } }); }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!pos) return; api.nearby(pos[1], pos[0]).then(setNearby); reverseGeocode(pos).then((r) => { if (!r) return; if (roadFrom.current !== 'typed' && roadFrom.current !== 'search' && r.road) { setRoadName(r.road); roadFrom.current = 'map'; } if (!pinOnRoad) { if (r.source === 'kytc') fromMap(r.maintainer); else { setMapMaintainer(null); if (r.maintainer !== 'unknown') setMaintainer(r.maintainer); } } if (!locText && !approx && r.display) { setLocText(r.display); locAuto.current = true; } }); }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
@@ -99,12 +102,14 @@ export default function Report() {
       catch (e) { const message = (e as Error).message; setPhotoError(message); setPhotos((ps) => ps.map((x) => (x.url === url ? { ...x, uploading: false, error: message } : x))); }
     }
   };
+  // Only the County and the City take reports from the hub; 'unknown' may still resolve to one of them on the server.
+  const sendable = maintainer !== 'state' && maintainer !== 'private';
   const submit = async () => {
     if (!pos) return; setBusy(true); setErr('');
     try {
       remember('contact', contact);
       const location_text = approx && road ? `${locText.trim()} (pin placed at the middle of ${road.name}; the exact spot is described, not marked)` : locText;
-      const r = await callFn<Result>('submit-ticket', { device_token: deviceToken(), category, severity, description, location: { lat: pos[1], lng: pos[0] }, location_text, road_name: roadName || undefined, maintainer, district_hint: district ? Number(district) : undefined, contact, photo_ids: photos.filter((p) => p.id).map((p) => p.id), confirm_not_duplicate: confirmNotDup, website: '' });
+      const r = await callFn<Result>('submit-ticket', { device_token: deviceToken(), category, severity, description, location: { lat: pos[1], lng: pos[0] }, location_text, road_name: roadName || undefined, maintainer, district_hint: district ? Number(district) : undefined, contact: { ...contact, share_with_county: sendable && contact.share_with_county }, photo_ids: photos.filter((p) => p.id).map((p) => p.id), confirm_not_duplicate: confirmNotDup, website: '' });
       setResult(r); setStep(4); window.scrollTo({ top: 0 });
       // Opt-in only. The reader still has to confirm by email before any Brief is sent.
       if (briefOptIn && contact.email) callFn('brief-subscribe', { email: contact.email, frequency: 'weekly', topics: ['County', 'Schools', 'City', 'Roads', 'Weather'] }).then(() => remember('brief:signedUp', true), () => undefined);
@@ -133,9 +138,12 @@ export default function Report() {
         <label className="field"><span>Describe the spot <span className="hint">{approx ? 'required: nearest address, landmark, mile marker, or distance from a crossroad' : 'road name, nearest address, landmark, or mile marker'}</span></span><input className="input" value={locText} onChange={(e) => { setLocText(e.target.value); locAuto.current = false; }} placeholder={road ? `e.g. ${road.name}, 200 ft east of the culvert` : 'e.g. Doores Trail, 200 ft east of the culvert'} /></label>
         <label className="field"><span>Road name</span><input className="input" value={roadName} onChange={(e) => { setRoadName(e.target.value); roadFrom.current = 'typed'; }} placeholder="auto-filled from the map when possible" /></label>
       </div>
-      <div className="row"><span className="small muted">Who maintains it?</span>{Object.entries(MAINTAINER_LABEL).map(([k, l]) => <button key={k} type="button" className={`chip ${maintainer === k ? 'active' : ''}`} onClick={() => setMaintainer(k)}>{l}</button>)}</div>
+      {mapMaintainer && !changing
+        ? <p className="small">Maintained by: <strong>{MAINTAINER_LABEL[mapMaintainer]}</strong> <span className="muted">(from the state's road data)</span> <button type="button" className="btn small" onClick={() => setChanging(true)}>Not right?</button></p>
+        : <><div className="row"><span className="small muted">Who maintains it?</span>{Object.entries(MAINTAINER_LABEL).map(([k, l]) => <button key={k} type="button" className={`chip ${maintainer === k ? 'active' : ''}`} onClick={() => setMaintainer(k)}>{l}</button>)}</div>
+          {mapMaintainer && maintainer !== mapMaintainer && <p className="notice warn small" style={{ marginTop: 8 }}>The state's road data says {MAINTAINER_LABEL[mapMaintainer]}. We can post your report with a different answer, but it won't be sent to an agency until someone checks it. <button type="button" className="btn small" onClick={() => fromMap(mapMaintainer)}>Use {MAINTAINER_LABEL[mapMaintainer]}</button></p>}</>}
       {maintainer === 'state' && <div className="notice warn" style={{ marginTop: 8 }}>State routes (US and KY highways) are maintained by the Kentucky Transportation Cabinet, {COUNTY.kytc_label}: <a href={`tel:${COUNTY.kytc_phone.replace(/\D/g, '')}`}>{COUNTY.kytc_phone}</a>. You can still post it here so it is on the public record.</div>}
-      {maintainer === 'city_murray' && <div className="notice warn" style={{ marginTop: 8 }}>Streets inside Murray city limits are the {COUNTY.murray_label}: <a href={`tel:${COUNTY.murray_phone.replace(/\D/g, '')}`}>{COUNTY.murray_phone}</a>, extension {COUNTY.murray_ext}. You can still post it here.</div>}
+      {maintainer === 'city_murray' && <div className="notice warn" style={{ marginTop: 8 }}>Streets inside Murray city limits are the {COUNTY.murray_label}: <a href={`tel:${COUNTY.murray_phone.replace(/\D/g, '')}`}>{COUNTY.murray_phone}</a>, extension {COUNTY.murray_ext}. Post it here and we can also send it to them for you.</div>}
       {nearby.length > 0 && <div className="notice" style={{ marginTop: 8 }}><strong>Already reported nearby?</strong> {nearby.map((t) => <span key={t.id}><Link to={`/roads/tickets/${t.id}`}>{t.id} ({CATEGORY_LABEL[t.category]})</Link> </span>)}<label className="small" style={{ display: 'block', marginTop: 4 }}><input type="checkbox" checked={confirmNotDup} onChange={(e) => setConfirmNotDup(e.target.checked)} /> This is a different problem</label></div>}
     </div>
     {step === 1 && <>
@@ -161,7 +169,8 @@ export default function Report() {
       {mapDistrict && district && Number(district) !== mapDistrict && <p className="notice warn small">The county map places your pin in District {mapDistrict}, but you selected District {district}. Check that the pin marks the exact problem spot; your selection will be kept.</p>}
       <label className="small"><input type="checkbox" checked={contact.email_opt_in} onChange={(e) => setContact({ ...contact, email_opt_in: e.target.checked })} /> Email me my tracking link and status changes</label>
       <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={briefOptIn} onChange={(e) => setBriefOptIn(e.target.checked)} disabled={!contact.email} /> Also send me the free weekly Calloway Brief: road reports, Fiscal Court actions and local news. You'll get a confirmation email first.</label>
-      <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> I authorize the hub to send this report and my contact details to the responsible {maintainer === 'city_murray' ? 'City' : maintainer === 'county' ? 'County' : 'road agency'} and relay its replies to me. <span className="hint">Untick this to keep your details with the hub; no agency submission will be made for you.</span></label>
+      {sendable ? <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={contact.share_with_county} onChange={(e) => setContact({ ...contact, share_with_county: e.target.checked })} /> <strong>Send my report to the {maintainer === 'city_murray' ? 'City of Murray Street Department' : maintainer === 'county' ? 'County Road Department' : 'City or County, whichever maintains this road,'}</strong> with my name, address, phone and email, and relay its replies to me. <span className="hint">If you leave this unchecked, your report is only posted here.</span></label>
+        : <p className="small muted" style={{ marginTop: 6 }}>{maintainer === 'state' ? <>The hub can't send reports to the state for you. After posting, call the Kentucky Transportation Cabinet at {COUNTY.kytc_phone}.</> : 'This is listed as a private road, so there is no road agency to send it to. Your report is only posted here.'}</p>}
     </>}
     {step === 3 && <>
       <h2>4. Review and post</h2>
@@ -192,7 +201,7 @@ function Handoff({ result, teamSends }: { result: Result; teamSends: boolean }) 
     <div className="card" style={{ marginTop: 12 }}>
       <h3>{sent ? `Emailed to the ${agency}` : 'Agency submission still needed'}</h3>
       {sent ? <p>We sent the report on your behalf. This confirms delivery to our email provider, not that the agency accepted or fixed it. Replies to the hub's ticket address will be reviewed and relayed to you if you chose email updates.</p>
-        : <p>{!teamSends ? 'You chose not to share your contact details. We have not submitted this to an agency.' : handoff.agency ? `Automatic submission to the ${agency} is not available yet. The hub has not sent this report. You can use the official form below or contact the agency.` : 'The road maintainer needs to be confirmed before agency submission. The hub has not sent this report.'}</p>}
+        : <p>{result.maintainer === 'state' ? <>This road is maintained by the state, and the hub can't send reports there for you. Call the Kentucky Transportation Cabinet at {COUNTY.kytc_phone}.</> : result.maintainer === 'private' ? 'This is listed as a private road, so it was not sent to a road agency.' : !teamSends ? 'You did not check the box to send this to the road agency, so it is only posted on the hub.' : handoff.agency ? `The email to the ${agency} did not go out. You can use the official form below or contact the agency.` : 'The road maintainer needs to be confirmed before agency submission. The hub has not sent this report.'}</p>}
       {!sent && handoff.form_url && <div className="row">
         <a className="btn brand" href={handoff.form_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open {handoff.agency === 'city_murray' ? 'City PDF' : 'County form'}</a>
         <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(handoff.clipboard_text); setCopied(true); } catch { /* clipboard unavailable */ } }}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy report details'}</button>

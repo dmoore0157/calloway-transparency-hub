@@ -116,6 +116,7 @@ export function AdminTickets() {
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: ReactNode } | null>(null);
   const [packet, setPacket] = useState<CountyPacket | null>(null);
+  const [emailing, setEmailing] = useState('');
   const [preparing, setPreparing] = useState('');
   const [copiedField, setCopiedField] = useState('');
   const packetPanel = useRef<HTMLDivElement>(null);
@@ -146,6 +147,7 @@ export function AdminTickets() {
     <AgencyReplyIntake tickets={data} onDone={reload} />
     <InboundReview />
     <CountySetup unsent={unsent} />
+    {emailing && <CountyEmail key={emailing} id={emailing} onClose={() => setEmailing('')} onSent={reload} />}
     {packet && <div ref={packetPanel} className="card" style={{ borderLeft: '4px solid var(--amber)', marginBottom: 12 }} role="region" aria-label={`Prepare county form for ${packet.id}`}>
       <div className="row between"><h2 style={{ margin: 0 }}>County form for {packet.id}</h2><button className="btn small" onClick={() => setPacket(null)}>Close</button></div>
       <p className="small"><strong>1.</strong> Open the county form below. On a phone, use the copy buttons to paste each field. On a computer, the optional autofill link carries the fields to the <strong>Fill county form</strong> bookmark described above. <strong>2.</strong> Check the entries and press the county’s <em>Submit Concern</em> button yourself.</p>
@@ -160,7 +162,7 @@ export function AdminTickets() {
     <label className="field"><span>Note to attach to the next status change (public)</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></label>
     {msg && <div className={`notice ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ marginBottom: 12 }}>{msg.text}</div>}
     <div className="table-wrap"><table className="data"><thead><tr><th>Ticket</th><th>Where</th><th>Status</th><th>County form</th><th>Set status</th></tr></thead><tbody>{data.map((t) => <tr key={String(t.id)}><td><Link to={`/roads/tickets/${t.id}`}>{String(t.id)}</Link><div className="tiny muted">{String(t.category)} · {String(t.severity)} · {dateShort(String(t.created_at).slice(0, 10))}</div></td><td className="small">{String(t.road_name ?? '')} {String(t.location_text)}</td><td><StatusBadge status={String(t.status)} /></td>
-      <td className="small">{t.maintainer !== 'county' ? <span className="muted">{String(t.maintainer).replace('_', ' ')} · not County</span> : t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>Prepare again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <button className="btn small primary" disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>{preparing === String(t.id) ? 'Preparing…' : 'Prepare county form'}</button>}</td>
+      <td className="small">{t.maintainer !== 'county' ? <span className="muted">{String(t.maintainer).replace('_', ' ')} · not County</span> : t.submitted_to_county_at ? <>Sent {dateShort(String(t.submitted_to_county_at).slice(0, 10))}{t.county_reference ? <span className="muted"> · ref {String(t.county_reference)}</span> : null}<div><button className="btn small" style={{ marginTop: 4 }} disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>Prepare again</button></div></> : String(t.status).startsWith('closed') ? <span className="muted">Closed</span> : <div className="row"><button className="btn small primary" onClick={() => setEmailing(String(t.id))}>Send to county</button><button className="btn small" disabled={Boolean(preparing)} onClick={() => sendToCounty(String(t.id))}>{preparing === String(t.id) ? 'Preparing…' : 'Prepare county form'}</button></div>}</td>
       <td><select className="input" value={String(t.status)} onChange={(e) => set(String(t.id), e.target.value)}>{['reported', 'submitted_to_county', 'acknowledged', 'in_progress', 'fixed', 'closed_not_county', 'closed_duplicate', 'closed_invalid'].map((s) => <option key={s} value={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>
   </>);
 }
@@ -225,6 +227,38 @@ function AgencyReplyIntake({ tickets, onDone }: { tickets: Record<string, unknow
     <button className="btn primary" disabled={busy || !ticketId || !sender.trim() || source.trim().length < 25} onClick={submit}>{busy ? 'Summarizing…' : 'Summarize and publish update'}</button>
     {message && <p className="small" role="status">{message}</p>}
   </details>;
+}
+
+/** Email one report to the Road Department from the ticket's own reply address. Shows where it goes before sending. */
+type CountyEmailCheck = { missing: string[]; blocked: string | null; recipient: string | null; reply_address: string | null; reporter_notice: boolean };
+function CountyEmail({ id, onClose, onSent }: { id: string; onClose: () => void; onSent: () => void }) {
+  const [check, setCheck] = useState<CountyEmailCheck | null>(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState('');
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    callFn<CountyEmailCheck>('county-send', { action: 'county_email_check', ticket_id: id }).then(setCheck).catch((e) => setErr((e as Error).message));
+  }, [id]);
+  const send = async () => {
+    setBusy(true); setErr('');
+    try {
+      const r = await callFn<{ reporter: string; warning: string | null }>('county-send', { action: 'county_email', ticket_id: id });
+      setDone(`${id} was emailed to the Road Department. ${r.reporter === 'notified' ? 'The reporter was told by email.' : r.reporter === 'failed' ? 'The email to the reporter did not go out.' : 'The reporter did not ask for email updates.'}${r.warning ? ` ${r.warning}.` : ''}`); onSent();
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  };
+  const ready = check && !check.blocked && !check.missing.length;
+  return (<div ref={panel} className="card" style={{ borderLeft: '4px solid var(--mint)', marginBottom: 12 }} role="region" aria-label={`Send ${id} to the county`}>
+    <div className="row between"><h2 style={{ margin: 0 }}>Send {id} to the county</h2><button className="btn small" onClick={onClose}>Close</button></div>
+    {!check && !err && <p className="muted">Checking…</p>}
+    {check && !done && <>
+      <p className="small" style={{ overflowWrap: 'anywhere' }}><strong>To:</strong> {check.recipient ?? 'not set'}<br /><strong>Replies come back to:</strong> {check.reply_address ?? 'not set'}<br /><strong>Reporter:</strong> {check.reporter_notice ? 'gets an email that it was sent, and a summary when the county replies' : 'did not ask for email updates'}</p>
+      {check.blocked && <p className="notice warn small">{check.blocked}.</p>}
+      {check.missing.length > 0 && <p className="notice warn small">Not set up yet: {check.missing.join(', ')}. Add these in Supabase, under Edge Functions → Secrets.</p>}
+      {ready && <p className="small">The email includes the resident's name, address, phone and email, which they agreed to share.</p>}
+      <button className="btn primary" disabled={!ready || busy} onClick={send}>{busy ? 'Sending…' : 'Send email now'}</button>
+    </>}
+    {done && <p className="notice ok" role="status">{done}</p>}
+    {err && <p className="notice bad small" role="alert">{err}</p>}
+  </div>);
 }
 
 /** Back from the county's form: record the hand-off on the ticket (public timeline, "Sent to county" date). */

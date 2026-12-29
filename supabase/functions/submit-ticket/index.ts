@@ -12,7 +12,8 @@ const FORM_URL = COUNTY_FORM_URL;
 const ROAD_DEPT_EMAIL = (Deno.env.get('ROAD_DEPT_EMAIL') || 'ccrd@callowaycountyky.gov').trim();
 // Enable only after the inbound subdomain and signed webhook are verified end to end.
 const ROAD_REPLY_DOMAIN = Deno.env.get('ROAD_REPLY_DOMAIN') ?? '';
-const CITY_ROAD_EMAIL_ENABLED = Deno.env.get('CITY_ROAD_EMAIL_ENABLED') === 'true';
+// City streets go to the address on the City's own complaint form. CITY_ROAD_EMAIL_ENABLED=false turns that off.
+const CITY_ROAD_EMAIL_ENABLED = Deno.env.get('CITY_ROAD_EMAIL_ENABLED') !== 'false';
 const SITE = SITE_URL;
 // Calloway County bounding box with a margin
 const inCounty = (lat: number, lng: number) => lat > 36.40 && lat < 36.85 && lng > -88.60 && lng < -87.90;
@@ -74,7 +75,7 @@ Deno.serve(async (req) => {
     const { data: dispatch, error: dispatchError } = await hub(sb).from('road_agency_dispatches').insert({ ticket_id: t.id, agency, channel: 'email', recipient, reply_address: replyTo }).select('id').single();
     if (!dispatchError && dispatch) {
       try {
-        const pdf = agency === 'city_murray' ? await cityPdf({ name: `${contact.first_name} ${contact.last_name}`, address: contact.home_address, phone: contact.phone, location: `${location_text} (${road_name ?? 'road not named'})`, description, category }) : null;
+        const pdf = agency === 'city_murray' ? await cityPdf({ name: `${contact.first_name} ${contact.last_name}`, address: contact.home_address, phone: contact.phone, location: `${road_name ? `${road_name}: ` : ''}${location_text}`, description, category }) : null;
         const body = `Submitted on behalf of ${contact.first_name} ${contact.last_name}, with their permission. Please reply to this message so the hub can relay updates to the resident.\n\n${clipboard_text}\n\nHub report: ${SITE}/roads/tickets/${t.id}\n\nThis email is a submission, not an acknowledgement or agency tracking number.`;
         const response = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json', 'Idempotency-Key': `road-${t.id}-${agency}` }, body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM'), to: recipient, reply_to: replyTo, subject: `Road concern ${t.id}: ${location_text}`, text: body, attachments: pdf ? [{ filename: `Murray-street-complaint-${t.id}.pdf`, content: pdf }] : undefined }) });
         const delivery = response.ok ? await response.json() : null;

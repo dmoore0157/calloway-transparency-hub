@@ -30,12 +30,14 @@ export async function cityPdf(fields: { name: string; address: string; phone: st
   if (!blank.ok) throw new Error(`city_form_${blank.status}`);
   const doc = await PDFDocument.load(await blank.arrayBuffer());
   const form = doc.getForm();
-  const plain = (s: string, max: number) => s.normalize('NFKD').replace(/[^\x20-\x7e]/g, '').slice(0, max);
-  form.getTextField('C_Name').setText(plain(fields.name, 70));
-  form.getTextField('C_Address').setText(plain(fields.address, 100));
-  form.getTextField('C_Number').setText(plain(fields.phone, 35));
-  form.getTextField('C_Location').setText(plain(fields.location, 150));
-  form.getTextField('RI_Other').setText(plain(fields.description, 100));
+  // The form's boxes are short. Small type fits about this much; a longer answer says where the rest is.
+  const plain = (s: string, max: number) => { const t = s.normalize('NFKD').replace(/\s+/g, ' ').replace(/[^\x20-\x7e]/g, '').trim(); return t.length <= max ? t : `${t.slice(0, max - 13).trimEnd()}... see email`; };
+  const fill = (name: string, value: string, max: number, size: number) => { const f = form.getTextField(name); f.setText(plain(value, max)); f.setFontSize(size); };
+  fill('C_Name', fields.name, 45, 9);
+  fill('C_Address', fields.address, 55, 7);
+  fill('C_Number', fields.phone, 35, 9);
+  fill('C_Location', fields.location, 72, 7);
+  fill('RI_Other', fields.description, 82, 7);
   // Mark only categories that match the City's printed choices. Other concerns
   // use the form's Other checkbox and explanation; the email carries full detail.
   const issueBox = fields.category === 'pothole' ? 'RI_1' : fields.category === 'vegetation' || fields.category === 'downed_tree' ? 'RI_5' : 'RI_10';

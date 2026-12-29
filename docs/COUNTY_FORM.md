@@ -16,8 +16,8 @@ county has not enabled WPForms "dynamic field population", so the form cannot be
 
 Three paths, in the order the hub tries them:
 
-1. **Email, when the county agrees.** With the `ROAD_DEPT_EMAIL` secret set on the Edge Functions (plus
-   `RESEND_API_KEY` and `EMAIL_FROM`), `submit-ticket` emails every new report to the Road Department at once on the
+1. **Email, automatically.** The address defaults to the Road Department's inbox (`ROAD_DEPT_EMAIL` overrides it). With `ROAD_REPLY_DOMAIN`,
+   `RESEND_API_KEY` and `EMAIL_FROM` set, `submit-ticket` emails every new report to the Road Department at once on the
    resident's behalf, reply-to and copy to the resident, and marks the ticket submitted. Nothing else to do. Ask the
    Road Department for an intake address, or to turn on dynamic field population (then the hub can open their form
    filled and the resident only presses Submit).

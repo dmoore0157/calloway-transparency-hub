@@ -2,6 +2,9 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { service, hub, json, fail, preflight, requireAdmin, audit, str, sendEmail, MAGISTRATES, COUNTY_SEVERITIES, SITE_URL } from './common.ts';
 import { blockReason, countyReplyAddress, missingSettings, sendToCounty, type Dispatch, type SendContact, type SendTicket } from './send.ts';
 
+// The Road Department's public inbox, where the county's own road concern form delivers. ROAD_DEPT_EMAIL overrides it.
+const ROAD_DEPT_INBOX = 'ccrd@callowaycountyky.gov';
+
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
   if (req.method !== 'POST') return fail('method', 'POST only', 405);
@@ -22,7 +25,7 @@ Deno.serve(async (req) => {
     const { data: pt } = await sb.from('tickets_public').select('lat, lng').eq('id', id).maybeSingle();
     const point = pt ? { lat: Number(pt.lat), lng: Number(pt.lng) } : null;
     const { data: roads } = point ? await hub(sb).rpc('nearest_road', { ...point, meters: 40 }) : { data: null };
-    const cfg = { roadDeptEmail: (Deno.env.get('ROAD_DEPT_EMAIL') ?? '').trim(), replyDomain: (Deno.env.get('ROAD_REPLY_DOMAIN') ?? '').trim(), resendKey: Deno.env.get('RESEND_API_KEY') ?? '', emailFrom: Deno.env.get('EMAIL_FROM') ?? '', siteUrl: SITE_URL };
+    const cfg = { roadDeptEmail: (Deno.env.get('ROAD_DEPT_EMAIL') || ROAD_DEPT_INBOX).trim(), replyDomain: (Deno.env.get('ROAD_REPLY_DOMAIN') ?? '').trim(), resendKey: Deno.env.get('RESEND_API_KEY') ?? '', emailFrom: Deno.env.get('EMAIL_FROM') ?? '', siteUrl: SITE_URL };
     const missing = missingSettings(cfg);
     const blocked = blockReason(t as SendTicket, c as SendContact | null, roads?.[0]?.maintainer ?? null, prior as Dispatch | null);
     if (action === 'county_email_check') return json({ id, missing, blocked, recipient: missing.includes('ROAD_DEPT_EMAIL') ? null : cfg.roadDeptEmail, reply_address: countyReplyAddress(id, cfg.replyDomain), reporter_notice: Boolean(c?.email_opt_in && c?.email) });

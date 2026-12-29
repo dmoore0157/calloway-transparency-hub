@@ -21,6 +21,10 @@ Three paths, in the order the hub tries them:
    resident's behalf, reply-to and copy to the resident, and marks the ticket submitted. Nothing else to do. Ask the
    Road Department for an intake address, or to turn on dynamic field population (then the hub can open their form
    filled and the resident only presses Submit).
+   For a report that was filed before the secret was set, or whose email failed, use Admin → Tickets → **Send to
+   county** (the `county-send` function). It shows the recipient and the
+   ticket's reply address first, sends once, marks the ticket submitted and emails the reporter. It sends only to a
+   `callowaycountyky.gov` address. Test: `node scripts/test-county-send.mjs`.
 2. **The hub team prepares and submits the form.** Admin → Tickets → **Prepare county form** shows the ticket's
    fields and copy buttons before opening the county's page. On a computer, the optional **Fill county form** bookmark
    loads `public/county-fill.js` and types the fields into the county form; on a phone the editor copies each field.

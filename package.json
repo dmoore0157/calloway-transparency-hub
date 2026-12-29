@@ -15,6 +15,7 @@
     "test:roads": "node scripts/test-roads.mjs",
     "brand": "node scripts/make-brand.cjs",
     "test:county": "node scripts/test-county-fill.mjs",
+    "test:county-send": "node scripts/test-county-send.mjs",
     "test:seo": "node scripts/test-seo.mjs",
     "check:city": "node scripts/check-city.mjs"
   },

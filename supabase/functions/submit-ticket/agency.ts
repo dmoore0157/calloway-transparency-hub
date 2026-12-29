@@ -1,7 +1,9 @@
 import { PDFDocument } from 'npm:pdf-lib@1.17.1';
-import { CITY_COMPLAINT_PDF } from './city-form.ts';
+import { SITE_URL } from './common.ts';
 
 export const CITY_FORM_URL = 'https://www.murrayky.gov/assets/files/uploads/_20241028150015810_3085b8504cae4c31b3dd6ed200f9401a.pdf';
+// The site's own copy of that form (public/forms), so a change on the City's page cannot break a send.
+const CITY_FORM_COPY = `${SITE_URL}/forms/murray-street-complaint.pdf`;
 export const CITY_STREET_EMAIL = 'Fortis_StreetComplaint@murrayky.gov';
 export type Agency = 'county' | 'city_murray';
 
@@ -24,8 +26,9 @@ export function ticketFromAddress(recipient: string, domain: string): string | n
 // Fill the original City PDF. The email text carries the complete report, including details
 // that do not fit the City's short form fields. Failure keeps the ticket queued, never "sent".
 export async function cityPdf(fields: { name: string; address: string; phone: string; location: string; description: string; category: string }): Promise<string> {
-  const bytes = Uint8Array.from(atob(CITY_COMPLAINT_PDF), (c) => c.charCodeAt(0));
-  const doc = await PDFDocument.load(bytes);
+  const blank = await fetch(CITY_FORM_COPY, { signal: AbortSignal.timeout(15000) });
+  if (!blank.ok) throw new Error(`city_form_${blank.status}`);
+  const doc = await PDFDocument.load(await blank.arrayBuffer());
   const form = doc.getForm();
   const plain = (s: string, max: number) => s.normalize('NFKD').replace(/[^\x20-\x7e]/g, '').slice(0, max);
   form.getTextField('C_Name').setText(plain(fields.name, 70));

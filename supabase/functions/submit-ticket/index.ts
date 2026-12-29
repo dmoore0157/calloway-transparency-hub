@@ -6,10 +6,10 @@ const CATEGORIES = ['pothole', 'washout', 'drainage', 'downed_tree', 'sign', 'br
 const SEVERITIES = COUNTY_SEVERITIES;
 const MAINTAINERS = ['county', 'state', 'city_murray', 'private', 'unknown'];
 const FORM_URL = COUNTY_FORM_URL;
-// Set ROAD_DEPT_EMAIL only after the Road Department accepts email submissions. A send also
-// requires verified road ownership, explicit consent, and a working inbound reply domain.
-// Otherwise a person can use the County's captcha-protected form from the hand-off packet.
-const ROAD_DEPT_EMAIL = Deno.env.get('ROAD_DEPT_EMAIL') ?? '';
+// Reports on county roads are emailed to the Road Department as they come in. The default is the public inbox where the
+// county's own road concern form delivers; ROAD_DEPT_EMAIL overrides it. A send also requires verified road ownership,
+// explicit consent, and a working inbound reply domain. Otherwise the hand-off packet lists the county's form fields.
+const ROAD_DEPT_EMAIL = (Deno.env.get('ROAD_DEPT_EMAIL') || 'ccrd@callowaycountyky.gov').trim();
 // Enable only after the inbound subdomain and signed webhook are verified end to end.
 const ROAD_REPLY_DOMAIN = Deno.env.get('ROAD_REPLY_DOMAIN') ?? '';
 const CITY_ROAD_EMAIL_ENABLED = Deno.env.get('CITY_ROAD_EMAIL_ENABLED') === 'true';

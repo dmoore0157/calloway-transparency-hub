@@ -1,5 +1,5 @@
 // Pure alert construction. Stable keys are claimed in hub.push_seen before delivery.
-export type Alert = { key: string; topic: string; title: string; body: string; url: string; alsoTopics?: string[]; scheduleKey?: string; tag?: string };
+export type Alert = { key: string; topic: string; title: string; body: string; url: string; alsoTopics?: string[]; scheduleKey?: string; tag?: string; ttl?: number; urgency?: 'normal' | 'high' };
 type Story = { id: string; title: string; source: string; summary: string };
 type EventRow = { id?: string; uid?: string; title: string; kind: string; start: string; all_day: boolean; location?: string | null; description?: string | null };
 export const DAY = 86400_000;
@@ -55,3 +55,38 @@ export function calendarAlerts(county: EventRow[], added: EventRow[], now: numbe
   return { scheduled, reminders };
 }
 
+
+// National Weather Service alerts, as returned in `properties` by api.weather.gov/alerts/active.
+export type NwsAlert = { id?: string; event?: string; headline?: string | null; status?: string; messageType?: string; severity?: string; sent?: string; expires?: string | null; ends?: string | null; parameters?: { VTEC?: string[] } | null; references?: { sent?: string }[] | null };
+// /O.NEW.KPAH.TO.W.0012.261230T1615Z-261230T1700Z/ : class, action, office, phenomenon, significance, event number.
+const VTEC = /^\/([A-Z])\.([A-Z]{3})\.([A-Z]{4})\.([A-Z]{2})\.([A-Z])\.(\d{4})\./;
+const ENDED = new Set(['CAN', 'EXP', 'UPG']);
+/** One alert per weather event. NWS reissues a warning, watch or advisory under a new message id each time it is
+ *  continued or extended; the office, hazard and event number stay the same, so that is the key. Products without
+ *  an event number (a Special Weather Statement) fall back to the message id. Tests, cancellations and expired
+ *  messages are never alerted. Wording is the NWS headline, unchanged. */
+export function weatherAlerts(rows: NwsAlert[], now: number): Alert[] {
+  const out: Alert[] = [], seen = new Set<string>();
+  for (const a of rows) {
+    if (!a?.id || !a.event || a.status !== 'Actual' || a.messageType === 'Cancel') continue;
+    const end = Date.parse(a.ends ?? a.expires ?? '');
+    if (Number.isFinite(end) && end <= now) continue;
+    const codes = (a.parameters?.VTEC ?? []).map((v) => VTEC.exec(v)).filter((m): m is RegExpExecArray => m !== null);
+    if (codes.some((m) => m[1] !== 'O')) continue; // test or experimental product
+    const live = codes.find((m) => !ENDED.has(m[2]));
+    if (codes.length && !live) continue; // only says an event ended
+    // Event numbers restart each year: date the event by its first message.
+    const first = Math.min(...[a.sent, ...(a.references ?? []).map((r) => r.sent)].map((t) => Date.parse(t ?? '')).filter(Number.isFinite), now);
+    const key = live ? `weather:${new Date(first).getUTCFullYear()}:${live[3]}.${live[4]}.${live[5]}.${live[6]}` : `weather:${a.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const urgent = a.severity === 'Extreme' || a.severity === 'Severe' || /warning$/i.test(a.event);
+    out.push({
+      key, topic: 'weather', title: plain(`Weather alert: ${a.event}`, 180),
+      body: plain(a.headline || `${a.event} from the National Weather Service for the Murray area.`, 180), url: '/',
+      ttl: Number.isFinite(end) ? Math.max(300, Math.min(DAY / 1000, Math.round((end - now) / 1000))) : 6 * 3600,
+      urgency: urgent ? 'high' : 'normal',
+    });
+  }
+  return out;
+}

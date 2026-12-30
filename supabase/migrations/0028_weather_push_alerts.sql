@@ -1,6 +1,10 @@
 -- Weather alerts for the installable hub. The push function's `weather` action reads the National Weather Service
 -- alerts the Today page already shows and alerts each new event once (hub.push_seen) to devices that chose the
--- Weather alerts topic. Nobody is opted in by this migration: existing devices keep the topics they picked.
+-- Weather alerts topic. Devices that already had alerts on are opted in below (owner's decision, Dec 30, 2026); each can
+-- untick the topic on the Get the app and alerts page.
+
+-- Opt in every device that already has alerts on. Safe to run again.
+update hub.push_subscriptions set topics = array_append(topics, 'weather') where not (topics @> array['weather']);
 
 -- Check every minute. The action throttles itself to one run a minute, so a missed or doubled call does no harm.
 select cron.unschedule('push-weather') where exists (select 1 from cron.job where jobname = 'push-weather');

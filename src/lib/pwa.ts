@@ -89,7 +89,12 @@ export async function alertStatus(): Promise<AlertStatus> {
   if (alertSupport() !== 'ok' || Notification.permission !== 'granted') return none;
   const sub = await (await registration()).pushManager.getSubscription();
   if (!sub) return none;
-  try { return await callFn<AlertStatus>('push', { action: 'status', endpoint: sub.endpoint }); } catch { return none; }
+  try {
+    const s = await callFn<AlertStatus>('push', { action: 'status', endpoint: sub.endpoint });
+    // Keep this browser's copy current (a topic can be added for it on the hub's side), so a replaced address keeps it.
+    if (s.subscribed) remember('alert-topics', s.topics);
+    return s;
+  } catch { return none; }
 }
 
 /** Turn alerts on (asking the browser for permission the first time) or change topics. followReports adds every road

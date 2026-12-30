@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { callFn, supabase } from '../../lib/supabase';
 import { Section } from '../../components/ui';
+import { useSearchParams } from 'react-router-dom';
+import MerchMarketing from './MerchMarketing';
 
 type Variant={id:number;title:string;sku:string;price_cents:number|null;cost_cents:number|null;available:boolean;shipping_first_cents:number|null;shipping_additional_cents:number|null};
 type Product={id:string;title:string;blueprint_id:number;print_provider_id:number;provider:string|null;production_days_average:number|null;shipping_handling_time:{value:number;unit:string}|null;image:string|null;variants:Variant[]};
@@ -82,6 +84,11 @@ function LiveOrders(){
 }
 
 export default function AdminMerch(){
+ const [params,setParams]=useSearchParams();
+ const marketing=params.get('tab')==='marketing';
+ return <><div className="subnav wrap" role="group" aria-label="Merchandise sections"><button className={'btn '+(!marketing?'primary':'')} aria-pressed={!marketing} onClick={()=>setParams({})}>Store operations</button><button className={'btn '+(marketing?'primary':'')} aria-pressed={marketing} onClick={()=>setParams({tab:'marketing'})}>Marketing Center</button></div>{marketing?<MerchMarketing/>:<MerchOperations/>}</>
+}
+function MerchOperations(){
  const [catalog,setCatalog]=useState<Catalog|null>(null),[entries,setEntries]=useState<Ledger[]>([]),[busy,setBusy]=useState(false),[catalogError,setCatalogError]=useState(''),[ledgerError,setLedgerError]=useState(''),[saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[form,setForm]=useState(defaultForm);
  const [query,setQuery]=useState(''),[ledgerPeriod,setLedgerPeriod]=useState('all'),[settings,setSettings]=useState<PriceSettings>({feeRate:0,fixedFee:0,reserve:5,target:30,shippingCharged:true});
  async function refreshCatalog(){setBusy(true);setCatalogError('');try{setCatalog(await callFn<Catalog>('merch-catalog',{shipping:true}));}catch(e){setCatalogError((e instanceof Error?e.message:'Catalog not available'));}finally{setBusy(false)}}

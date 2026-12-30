@@ -1,0 +1,44 @@
+/* Scoped to the private merchandise marketing workspace. */
+.mm{display:grid;gap:16px}
+.mm h2,.mm h3,.mm h4{margin:0 0 8px}
+.mm p{margin:6px 0 12px}
+.mm .card{margin:0}
+.mm-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.mm-heading h2{font-size:clamp(1.6rem,3vw,2.3rem)}
+.mm-heading p{margin:0}
+.mm-actions,.mm-tabs,.mm-resource-grid{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mm .btn{display:inline-flex;align-items:center;gap:6px}
+.mm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mm-stats .stat{min-width:0}
+.mm-filters,.mm-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mm-filters .field,.mm-form-grid .field{min-width:0;margin:0}
+.mm .input{width:100%;box-sizing:border-box}
+.mm .field{margin-bottom:12px}
+.mm-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px}
+.mm-day-name{padding:6px;text-align:center;font-size:.75rem;font-weight:650;color:var(--ink-muted)}
+.mm-day{display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow:hidden;min-width:0;min-height:94px;padding:6px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:7px;cursor:pointer;font:inherit}
+.mm-day.outside{opacity:.45}
+.mm-day:hover,.mm-day.selected{border-color:var(--amber)}
+.mm-day.today .mm-date{color:var(--amber);font-weight:800}
+.mm-date{font-size:.78rem;font-weight:700}
+.mm-event{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;box-sizing:border-box;font-size:.69rem;line-height:1.25;display:block;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:3px;padding:4px}
+.mm-event.approved,.mm-event.scheduled{border-left-color:var(--mint)}
+.mm-event.published{border-left-color:var(--ok)}
+.mm-more,.mm-mobile-count{font-size:.68rem;color:var(--ink-muted)}
+.mm-mobile-count{display:none}
+.mm-agenda{display:grid;gap:7px}
+.mm-agenda-item{font:inherit;display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;text-align:left;width:100%;padding:13px 15px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:9px;gap:15px;cursor:pointer}
+.mm-agenda-item:hover,.mm-agenda-item.selected{border-color:var(--amber)}
+.mm-agenda-date,.mm-agenda-copy,.mm-agenda-status{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.mm-agenda-date span,.mm-agenda-copy span{font-size:.78rem;color:var(--ink-muted)}
+.mm-detail{scroll-margin-top:90px}
+.mm-preview-grid{display:grid;grid-template-columns:minmax(180px,270px) minmax(0,1fr);gap:20px;align-items:start;margin:16px 0}
+.mm-preview img{width:100%;max-height:250px;object-fit:contain;background:rgba(127,127,127,.07);border:1px solid var(--line);border-radius:8px}
+.mm-empty-preview{display:grid;place-items:center;gap:8px;min-height:140px;border:1px dashed var(--line);border-radius:8px;color:var(--ink-muted);font-size:.8rem;text-align:center;padding:12px}
+.mm-copy{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:8px;line-height:1.55}
+.mm-notes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mm-notes p{margin-bottom:6px}
+.mm-resource-grid{margin-bottom:8px}
+.mm .table-wrap{overflow-x:auto}
+@media(max-width:840px){.mm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-day{min-height:65px}.mm-form-grid,.mm-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.mm-heading{gap:10px}.mm-stats{gap:6px}.mm-stats .value{font-size:1.35rem}.mm-calendar .card{padding:6px}.mm-calendar-grid{gap:2px}.mm-day{min-height:45px;padding:4px;align-items:center}.mm-day-name{font-size:.67rem;padding:3px}.mm-event,.mm-more{display:none}.mm-mobile-count{display:block;color:var(--amber);font-weight:750}.mm-agenda-item{grid-template-columns:70px minmax(0,1fr);padding:10px;gap:9px}.mm-agenda-status{grid-column:2;align-items:flex-start}.mm-preview-grid{grid-template-columns:1fr}.mm-preview img{max-height:220px}.mm-form-grid,.mm-filters{grid-template-columns:1fr}.mm-tabs{gap:5px}.mm-tabs .btn{font-size:.75rem;padding:8px}}

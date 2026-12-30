@@ -54,3 +54,36 @@ assert.equal(briefLinkCorrection(issue,{...oldNotice,url:notice.url},alertTime),
 assert.equal(briefLinkCorrection(issue,{...oldNotice,delivered:0},alertTime),null);
 assert.equal(briefLinkCorrection(issue,oldNotice,alertTime+DAY),null);
 console.log('Newsletter-specific deep links and bounded, deduplicated legacy-link correction passed.');
+
+import { weatherAlerts } from '../supabase/functions/push/alerts.ts';
+const wxNow = Date.parse('2026-12-30T16:20:00Z');
+const tornado = { id: 'urn:oid:2.49.0.1.840.0.aaa', event: 'Tornado Warning', status: 'Actual', messageType: 'Alert', severity: 'Extreme', sent: '2026-12-30T10:15:00-06:00', expires: '2026-12-30T11:00:00-06:00', ends: '2026-12-30T11:00:00-06:00', headline: 'Tornado Warning issued December 30 at 10:15AM CST until December 30 at 11:00AM CST by NWS Paducah KY', parameters: { VTEC: ['/O.NEW.KPAH.TO.W.0012.261230T1615Z-261230T1700Z/'] }, references: [] };
+const [wx] = weatherAlerts([tornado], wxNow);
+assert.equal(wx.topic, 'weather');
+assert.equal(wx.key, 'weather:2026:KPAH.TO.W.0012');
+assert.equal(wx.title, 'Weather alert: Tornado Warning');
+assert.equal(wx.body, tornado.headline);
+assert.equal(wx.url, '/');
+assert.equal(wx.urgency, 'high');
+assert.equal(wx.ttl, 40 * 60);
+// A continuation is a new NWS message for the same event: same key, so it is not sent twice.
+const continued = { ...tornado, id: 'urn:oid:2.49.0.1.840.0.bbb', messageType: 'Update', sent: '2026-12-30T10:30:00-06:00', parameters: { VTEC: ['/O.CON.KPAH.TO.W.0012.000000T0000Z-261230T1700Z/'] }, references: [{ sent: tornado.sent }] };
+assert.equal(weatherAlerts([continued], wxNow)[0].key, wx.key);
+assert.equal(weatherAlerts([tornado, continued], wxNow).length, 1);
+// An event that began last year keeps last year's key after New Year.
+const storm = { id: 'urn:c', event: 'Winter Storm Warning', status: 'Actual', messageType: 'Update', severity: 'Severe', sent: '2027-01-01T03:00:00-06:00', ends: '2027-01-02T06:00:00-06:00', headline: 'Winter Storm Warning', parameters: { VTEC: ['/O.CON.KPAH.WS.W.0009.000000T0000Z-270102T1200Z/'] }, references: [{ sent: '2026-12-31T09:00:00-06:00' }] };
+assert.equal(weatherAlerts([storm], Date.parse('2027-01-01T10:00:00Z'))[0].key, 'weather:2026:KPAH.WS.W.0009');
+// A watch upgraded to a warning is a new event; the ended watch is not the key.
+const upgrade = { ...storm, id: 'urn:d', parameters: { VTEC: ['/O.UPG.KPAH.WS.A.0004.000000T0000Z-270102T1200Z/', '/O.NEW.KPAH.WS.W.0009.270101T0900Z-270102T1200Z/'] }, references: [] };
+assert.equal(weatherAlerts([upgrade], Date.parse('2027-01-01T10:00:00Z'))[0].key, 'weather:2027:KPAH.WS.W.0009');
+// Never alerted: tests, exercises, cancellations, expirations and messages already past their end.
+for (const skip of [{ status: 'Test' }, { status: 'Exercise' }, { messageType: 'Cancel' }, { parameters: { VTEC: ['/O.CAN.KPAH.TO.W.0012.000000T0000Z-261230T1700Z/'] } }, { parameters: { VTEC: ['/O.EXP.KPAH.TO.W.0012.000000T0000Z-261230T1700Z/'] } }, { parameters: { VTEC: ['/T.NEW.KPAH.TO.W.0012.261230T1615Z-261230T1700Z/'] } }, { ends: '2026-12-30T10:19:00-06:00' }, { id: '' }, { event: '' }])
+  assert.equal(weatherAlerts([{ ...tornado, ...skip }], wxNow).length, 0, JSON.stringify(skip));
+// No event number (Special Weather Statement): keyed by message, normal urgency, default wording, bounded lifetime.
+const [sps] = weatherAlerts([{ id: 'urn:sps', event: 'Special Weather Statement', status: 'Actual', messageType: 'Alert', severity: 'Moderate', sent: '2026-12-30T10:00:00-06:00', headline: null, parameters: {} }], wxNow);
+assert.equal(sps.key, 'weather:urn:sps');
+assert.equal(sps.urgency, 'normal');
+assert.equal(sps.ttl, 6 * 3600);
+assert.ok(sps.body.startsWith('Special Weather Statement from the National Weather Service'));
+assert.deepEqual(weatherAlerts([{}, null, { id: 'x' }], wxNow), []);
+console.log('Weather alert keys (one per event), skipped tests and cancellations, urgency and lifetime tests passed.');

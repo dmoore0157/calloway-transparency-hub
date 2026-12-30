@@ -1,4 +1,4 @@
-export const AUDIENCES = ['announcements','news','calendar','calendar_reminders','meetings','minutes','brief'] as const;
+export const AUDIENCES = ['announcements','weather','news','calendar','calendar_reminders','meetings','minutes','brief'] as const;
 export type Audience = typeof AUDIENCES[number];
 export type CustomPayload = { audience: Audience; title: string; body: string; url: string };
 const PUBLIC_SECTIONS = new Set(['', 'brief','decisions','roads','leaders','money','records','city','county','ask','feedback','app','support','accountability']);

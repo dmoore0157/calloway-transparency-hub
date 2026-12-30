@@ -7,6 +7,7 @@
 //   unsubscribe  -> delete an address
 //   test         -> send one test alert to an address (5 a day)
 //   run          -> find newly published records and ticket status changes and alert them once (pg_cron, every 5 min)
+//   weather      -> alert each new National Weather Service warning, watch or advisory once (pg_cron, every minute)
 //
 // Alerts state what was posted and link to the hub's page for it. They are written from the records by fixed
 // templates, the same way for every official, with no commentary.
@@ -15,7 +16,7 @@ import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { service, hub, json, fail, preflight, sha256, ipOf, underLimit, str, requireAdmin } from './common.ts';
 import { AUDIENCES, customPayload, uuidValid } from './custom.ts';
-import { calendarAlerts, storyAlert, briefAlert, briefLinkCorrection, DAY, type Alert } from './alerts.ts';
+import { calendarAlerts, storyAlert, briefAlert, briefLinkCorrection, weatherAlerts, DAY, type Alert } from './alerts.ts';
 
 const SITE = (Deno.env.get('PUBLIC_SITE_URL') ?? 'https://opencalloway.org').replace(/\/$/, '');
 const TOPICS = AUDIENCES;
@@ -43,7 +44,7 @@ async function keys(sb: SupabaseClient): Promise<{ public_key: string; private_k
 }
 
 /** Send one payload to many addresses. Addresses the push service reports gone are deleted. */
-async function deliver(sb: SupabaseClient, subs: Sub[], payload: { title: string; body: string; url: string; tag?: string }) {
+async function deliver(sb: SupabaseClient, subs: Sub[], payload: { title: string; body: string; url: string; tag?: string }, opts: { ttl?: number; urgency?: 'normal' | 'high' } = {}) {
   if (!subs.length) return { delivered: 0, removed: 0 };
   const k = await keys(sb);
   webpush.setVapidDetails(`${SITE}/app`, k.public_key, k.private_key);
@@ -51,7 +52,7 @@ async function deliver(sb: SupabaseClient, subs: Sub[], payload: { title: string
   const ok: string[] = []; const gone: string[] = []; const failed: string[] = [];
   for (let i = 0; i < subs.length; i += 50) {
     const batch = subs.slice(i, i + 50);
-    const results = await Promise.allSettled(batch.map((s) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 2 * 86400, urgency: 'normal', timeout: 10000 })));
+    const results = await Promise.allSettled(batch.map((s) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: opts.ttl ?? 2 * 86400, urgency: opts.urgency ?? 'normal', timeout: 10000 })));
     results.forEach((r, j) => {
       const e = batch[j].endpoint;
       if (r.status === 'fulfilled') ok.push(e);
@@ -204,6 +205,32 @@ async function run(sb: SupabaseClient) {
   return { sent: report };
 }
 
+// Same National Weather Service query as the Today page (supabase/functions/brief-weather), so the hub alerts what it shows.
+const NWS_ALERTS = 'https://api.weather.gov/alerts/active?point=36.6103,-88.3148';
+/** Weather alerts run on their own one-minute schedule so a warning is not held for the five-minute records check. */
+async function runWeather(sb: SupabaseClient) {
+  if (!(await underLimit(sb, 'push:weather', 1, 60))) return { skipped: 'ran in the last minute' };
+  const r = await fetch(NWS_ALERTS, { headers: { 'User-Agent': Deno.env.get('NWS_USER_AGENT') ?? 'OpenCalloway/1.0 (weather@opencalloway.org)', Accept: 'application/geo+json' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`NWS returned ${r.status}`);
+  const features = (await r.json())?.features;
+  if (!Array.isArray(features)) throw new Error('NWS alert list unavailable');
+  const items = weatherAlerts(features.map((f: { properties?: unknown }) => f?.properties ?? {}), Date.now());
+  if (!items.length) return { active: 0, sent: [] };
+  const { data: seen, error } = await hub(sb).from('push_seen').select('key').in('key', items.map((a) => a.key));
+  if (error) throw error;
+  const known = new Set((seen ?? []).map((row) => row.key));
+  const report: Record<string, unknown>[] = [];
+  for (const a of items.filter((x) => !known.has(x.key))) {
+    const { error: claimed } = await hub(sb).from('push_seen').insert({ key: a.key });
+    if (claimed) continue; // another run claimed it
+    const { data: subs } = await hub(sb).from('push_subscriptions').select('endpoint, p256dh, auth').contains('topics', ['weather']);
+    const result = await deliver(sb, subs ?? [], { title: a.title, body: a.body, url: a.url, tag: a.key }, { ttl: a.ttl, urgency: a.urgency });
+    await hub(sb).from('push_log').insert({ topic: a.topic, ref: a.key, title: a.title, body: a.body, url: a.url, recipients: subs?.length ?? 0, ...result });
+    report.push({ key: a.key, recipients: subs?.length ?? 0, ...result });
+  }
+  return { active: items.length, sent: report };
+}
+
 function validSub(raw: unknown): Sub | null {
   const s = raw as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
   const endpoint = str(s?.endpoint, 1000); const p256dh = str(s?.keys?.p256dh, 200); const auth = str(s?.keys?.auth, 100);
@@ -309,6 +336,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'run') return json(await run(sb));
+    if (action === 'weather') return json(await runWeather(sb));
     return fail('action', 'Unknown action');
   } catch (e) {
     console.error('push error', e instanceof Error ? e.message : e);

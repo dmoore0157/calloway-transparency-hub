@@ -1,4 +1,4 @@
-import { motions, members, meetings, rosterOn, issues, recordChecks, people, memberById, type Motion, type VoteValue, type Issue } from './data';
+import { motions, members, meetings, rosterOn, issues, recordChecks, people, memberById, noRecordYet, type Motion, type VoteValue, type Issue } from './data';
 
 export type MemberStats = { id: string; attended: number; total: number; made: number; seconded: number; nays: number; abstentions: number; dollarsMoved: number; byCategory: Record<string, number> };
 
@@ -81,6 +81,6 @@ export function recordScore(memberId: string): RecordScore {
 }
 /** Everyone who has sat on the court, scored ones first (highest first), then the rest. */
 export function recordScores() {
-  return people.filter((p) => !p.incoming).map((p) => recordScore(p.id))
+  return people.filter((p) => !noRecordYet(p)).map((p) => recordScore(p.id))
     .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || b.scored - a.scored || memberById[a.memberId].full_name.localeCompare(memberById[b.memberId].full_name));
 }

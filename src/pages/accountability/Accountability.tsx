@@ -4,7 +4,7 @@ import { Section, Empty, Crumb, ShareButton, StatusBadge, Ext, SourceNote } from
 import { api, type Commitment } from '../../lib/api';
 import { useAsync } from '../../lib/useAsync';
 import { backendReady } from '../../lib/supabase';
-import { members, memberById, meetingById } from '../../lib/data';
+import { members, people, memberById, meetingById } from '../../lib/data';
 import { dateLong, dateShort } from '../../lib/format';
 import { FlagButton } from '../../components/FlagButton';
 
@@ -119,6 +119,6 @@ export function Methodology() {
       <li><strong>Public change log.</strong> Every rating change appears with its date and reason on the commitment page.</li>
       <li><strong>Disclosure.</strong> The About page names the publisher. If anyone involved with the hub is or becomes a candidate, that is disclosed and their own commitments are tracked under the same rules.</li>
     </ul></div>
-    <p className="small muted" style={{ marginTop: 12 }}>Members covered: {members.map((m) => m.full_name).join(', ')}. The general election was November 3, 2026; new terms begin January 2027.</p>
+    <p className="small muted" style={{ marginTop: 12 }}>Members covered: {members.map((m) => m.full_name).join(', ')}. The general election was November 3, 2026; {people.some((m) => m.incoming) ? 'new terms begin January 4, 2027.' : 'new terms began January 4, 2027, and new members are added here once minutes from their meetings are posted.'}</p>
   </>);
 }

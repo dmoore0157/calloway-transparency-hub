@@ -14,7 +14,7 @@ import { api, type Ticket } from '../../lib/api';
 import { nearestOnRoad, roadBounds, roadById, roadGeoJSON, roadMidpoint, type Road } from '../../lib/roads';
 import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL, COUNTY } from './labels';
 import { RoadSearch } from './RoadSearch';
-import { members } from '../../lib/data';
+import { sittingMembers } from '../../lib/data';
 import { Empty } from '../../components/ui';
 
 type Photo = { id?: string; file: File; url: string; uploading: boolean; error?: string };
@@ -165,7 +165,7 @@ export default function Report() {
         <label className="field"><span>Email</span><input className="input" type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} autoComplete="email" /></label>
       </div>
       <label className="field"><span>Your contact address, city, state, zip</span><input className="input" value={contact.home_address} onChange={(e) => setContact({ ...contact, home_address: e.target.value })} autoComplete="street-address" /><span className="hint">The road problem’s location is entered above. Agencies ask for a separate address to contact the person reporting it.</span></label>
-      {maintainer === 'county' && <label className="field"><span>Magistrate district for the problem location <span className="hint">suggested from the county map; change it if needed</span></span><select className="input" value={district} onChange={(e) => { districtEdited.current = true; setDistrict(e.target.value); }}><option value="">Not sure</option>{members.filter((m) => m.district && !m.incoming).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>}
+      {maintainer === 'county' && <label className="field"><span>Magistrate district for the problem location <span className="hint">suggested from the county map; change it if needed</span></span><select className="input" value={district} onChange={(e) => { districtEdited.current = true; setDistrict(e.target.value); }}><option value="">Not sure</option>{sittingMembers.filter((m) => m.district).sort((x, y) => x.district! - y.district!).map((m) => <option key={m.id} value={m.district!}>District {m.district} · {m.full_name}</option>)}</select></label>}
       {mapDistrict && district && Number(district) !== mapDistrict && <p className="notice warn small">The county map places your pin in District {mapDistrict}, but you selected District {district}. Check that the pin marks the exact problem spot; your selection will be kept.</p>}
       <label className="small"><input type="checkbox" checked={contact.email_opt_in} onChange={(e) => setContact({ ...contact, email_opt_in: e.target.checked })} /> Email me my tracking link and status changes</label>
       <label className="small" style={{ display: 'block', marginTop: 6 }}><input type="checkbox" checked={briefOptIn} onChange={(e) => setBriefOptIn(e.target.checked)} disabled={!contact.email} /> Also send me the free weekly Calloway Brief: road reports, Fiscal Court actions and local news. You'll get a confirmation email first.</label>

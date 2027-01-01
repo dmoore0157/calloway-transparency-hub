@@ -41,6 +41,8 @@ const name = (id) => (id ? byId[id]?.full_name ?? id : 'not named');
 const usd = (n) => (n == null ? '' : '$' + Math.round(n).toLocaleString('en-US'));
 const usd2 = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const rosterOn = (date) => members.filter((m) => !m.incoming && (!m.term_start || m.term_start <= date) && (!m.term_end || m.term_end >= date));
+/** Member-elect, or took office but sits in no meeting the hub has minutes for yet (same rule as src/lib/data.ts). */
+const noRecordYet = (m) => !!m.incoming || (!!m.term_start && !meetings.some((mt) => mt.date >= m.term_start));
 const voteWord = { aye: 'aye', nay: 'nay', abstain: 'abstained', absent: 'absent', not_recorded: 'vote not recorded' };
 const records = [];
 const add = (r) => records.push({ tags: [], members: [], ...r });
@@ -82,12 +84,12 @@ for (const mem of members) {
   add({
     id: `member:${mem.id}`, type: 'member', date: null,
     title: `${mem.full_name}, ${mem.title}`,
-    text: mem.incoming
-      ? `${mem.full_name} is ${mem.title}${mem.party ? ` (${mem.party})` : ''}. ${mem.status_note ?? ''} Has no Fiscal Court voting record in the hub because the term starts ${mem.term_start}. Elections: ${ran.join('; ') || 'none on file'}.`
+    text: noRecordYet(mem)
+      ? `${mem.full_name} is ${mem.title}${mem.party ? ` (${mem.party})` : ''}. ${mem.status_note ?? ''} Has no Fiscal Court voting record in the hub yet because ${mem.incoming ? `the term starts ${mem.term_start}` : `the term began ${mem.term_start} and no minutes from that term are posted yet`}. Elections: ${ran.join('; ') || 'none on file'}.`
       : `${mem.full_name}, ${mem.title}${mem.party ? `, ${mem.party}` : ''}${mem.active === false ? ' (former member)' : ''}. ${mem.status_note ?? ''} In the minutes the hub tracks (November 17, 2021 to September 16, 2026): attended ${attended.length - missed.length} of ${attended.length} meetings held during the term${missed.length ? `, missed ${missed.map((x) => x.date).join(', ')}` : ''}; made ${sub.filter((m) => m.mover === mem.id).length} substantive motions and seconded ${sub.filter((m) => m.seconder === mem.id).length}; recorded nay votes: ${nays.length}${nays.length ? ` (${nays.map((m) => `${m.date} "${m.text}"`).join('; ')})` : ''}; abstentions: ${abst.length}${abst.length ? ` (${abst.map((m) => `${m.date} "${m.text}"`).join('; ')})` : ''}. Elections: ${ran.join('; ') || 'none on file'}.${office?.current?.phone && office.current.member_id === mem.id ? ` Office phone: ${office.current.phone}.` : ''} Minutes before November 2021 are not posted by the county, so earlier service cannot be checked.`,
     url: `/leaders/${mem.id}`, source_url: null, source_label: 'Hub profile compiled from Fiscal Court minutes and election results', members: [mem.id],
   });
-  if (mem.incoming) continue;
+  if (noRecordYet(mem)) continue;
   for (const iss of issues) {
     const ms = held.filter((m) => matchesIssue(iss, m));
     const c = (f) => ms.filter(f).length;
@@ -111,7 +113,7 @@ for (const c of checks.checks) {
 }
 
 // Record check scores (same rule as src/lib/analytics.ts recordScore)
-for (const mem of members.filter((x) => !x.incoming)) {
+for (const mem of members.filter((x) => !noRecordYet(x))) {
   const cs = checks.checks.filter((c) => c.member_id === mem.id); const n = (r) => cs.filter((c) => c.record === r).length;
   const scored = cs.length - n('context'); const points = n('acted') + n('supported') + n('partial') / 2;
   const pct = scored >= 3 ? `${Math.round((points / scored) * 100)}%` : null;
@@ -200,7 +202,7 @@ for (const e of elections) {
     add({ id: `race:${e.id}:${label}`.replace(/\s+/g, '-').toLowerCase(), type: 'election_race', date: e.date, title: `${e.label}: ${label}`, text: `${e.label}, race for ${label}.${r.open_seat ? ' Open seat.' : ''} ${r.note ?? ''} Candidates: ${r.candidates.map((c) => `${c.name} (${c.party}${c.incumbent ? ', incumbent' : ''}): ${c.result}${c.votes != null ? `, ${c.votes.toLocaleString('en-US')} votes` : ''}${c.pct != null ? `, ${c.pct}%` : ''}${c.filed ? `, filed ${c.filed}` : ''}${c.note ? `. ${c.note}` : ''}${c.links.length ? `. Published statements and campaign pages: ${c.links.map((l) => `${l.label} ${l.url}`).join('; ')}` : ''}`).join(' | ') || 'No candidate filed.'} Status: ${e.status}.`, url: `/leaders/elections/${e.id}`, source_url: e.sources[0]?.url ?? null, source_label: e.sources[0]?.label ?? 'Election results', members: r.candidates.map((c) => c.member_id).filter(Boolean) });
   }
 }
-for (const o of officials.offices) add({ id: `office:${o.id}`, type: 'office', date: null, title: `${o.office}: ${o.current.name}`, text: `${o.office} (${o.body}). What the office does: ${o.what} Current holder: ${o.current.name}${o.current.party ? ` (${o.current.party})` : ''}${o.current.since ? `, in office since ${o.current.since}` : ''}${o.current.term_end ? `, term ends ${o.current.term_end}` : ''}. ${o.current.note ?? ''}${o.current.phone ? ` Phone ${o.current.phone}.` : ''}${o.current.address ? ` Address ${o.current.address}.` : ''}${o.incoming ? ` Incoming: ${o.incoming.name}${o.incoming.party ? ` (${o.incoming.party})` : ''} takes office ${o.incoming.takes_office}.` : ''}${o.audits?.length ? ` State audits of this office: ${o.audits.filter((x) => x.report).map((x) => `${x.label} ${x.report}`).join('; ')}.` : ''}`, url: o.current.member_id ? `/leaders/${o.current.member_id}` : `/leaders/office/${o.id}`, source_url: officials.officials_url, source_label: 'County elected officials page' });
+for (const o of officials.offices) add({ id: `office:${o.id}`, type: 'office', date: null, title: `${o.office}: ${o.current.name}`, text: `${o.office} (${o.body}). What the office does: ${o.what} Current holder: ${o.current.name}${o.current.party ? ` (${o.current.party})` : ''}${o.current.since ? `, in office since ${o.current.since}` : ''}${o.current.term_end ? `, term ends ${o.current.term_end}` : ''}. ${o.current.note ?? ''}${o.current.phone ? ` Phone ${o.current.phone}.` : ''}${o.current.address ? ` Address ${o.current.address}.` : ''}${o.incoming ? ` Incoming: ${o.incoming.name}${o.incoming.party ? ` (${o.incoming.party})` : ''} takes office ${o.incoming.takes_office}.` : ''}${o.previous ? ` Took office ${o.current.takes_office ?? o.current.since}. Previous holder: ${o.previous.name}${o.previous.party ? ` (${o.previous.party})` : ''}${o.previous.since ? `, in office from ${o.previous.since}` : ''}${o.previous.term_end ? ` to ${o.previous.term_end}` : ''}.` : ''}${o.audits?.length ? ` State audits of this office: ${o.audits.filter((x) => x.report).map((x) => `${x.label} ${x.report}`).join('; ')}.` : ''}`, url: o.current.member_id ? `/leaders/${o.current.member_id}` : `/leaders/office/${o.id}`, source_url: officials.officials_url, source_label: 'County elected officials page' });
 
 // City of Murray. A separate government from the county: every record says so, and city figures are never
 // merged into county ones. Only items that passed source and editorial review are published.

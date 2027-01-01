@@ -17,14 +17,14 @@ import officialsJson from '../../data/officials.json';
 import recordChecksJson from '../../data/record_checks.json';
 import issuesJson from '../../data/issues.json';
 
-export type Member = { id: string; full_name: string; short_name: string; title: string; role: 'judge_executive' | 'magistrate'; district: number | null; term_start?: string | null; term_end?: string | null; active?: boolean; incoming?: boolean; party?: string | null; status_note?: string; next_role?: { title: string; from_date: string } };
+export type Member = { id: string; full_name: string; short_name: string; title: string; role: 'judge_executive' | 'magistrate'; district: number | null; term_start?: string | null; term_end?: string | null; active?: boolean; incoming?: boolean; party?: string | null; status_note?: string; next_role?: { title: string; from_date: string }; served_from?: number; prior_title?: string; role_since?: string };
 export type CandidateLink = { label: string; url: string; kind: string };
 export type Candidate = { name: string; party: string; votes: number | null; pct: number | null; result: 'won' | 'lost' | 'withdrew' | 'pending'; member_id: string | null; incumbent: boolean; filed: string | null; links: CandidateLink[]; note: string | null; statement: string | null };
 export type Race = { office: string; district: number | null; open_seat?: boolean; nonpartisan?: boolean; note?: string; candidates: Candidate[] };
 export type Election = { id: string; date: string; kind: 'general' | 'primary' | 'special'; label: string; status: string; ballots: number | null; ballots_note?: string; sources: CandidateLink[]; notes: string[]; races: Race[] };
 export type Officeholder = { member_id: string | null; name: string; party: string | null; since?: string | null; term_end?: string | null; takes_office?: string; phone?: string; address?: string; url?: string; note?: string };
 export type RecordCheck = { id: string; member_id: string; topic: string; statement: { quote: string; said_on: string; source_label: string; source_url: string; context: string | null }; record: 'acted' | 'partial' | 'none' | 'supported' | 'contradicted' | 'context'; label: string; what_minutes_show: string[]; motion_ids: string[]; commitment_id: number | null; caveat: string | null };
-export type Office = { id: string; office: string; body: string; what: string; current: Officeholder; incoming: Officeholder | null; audits?: { year?: number; report?: string; label?: string; href?: string }[] };
+export type Office = { id: string; office: string; body: string; what: string; current: Officeholder; incoming: Officeholder | null; previous?: Officeholder | null; audits?: { year?: number; report?: string; label?: string; href?: string }[] };
 export type Meeting = { id: string; date: string; kind: 'regular' | 'special'; date_label: string; minutes_url: string; absent: string[]; absent_other: string[]; summary: string[]; vote_notes: string[]; source_doc_id: string; extraction?: string };
 export type VoteValue = 'aye' | 'nay' | 'abstain' | 'absent' | 'not_recorded';
 export type Motion = {
@@ -41,9 +41,14 @@ export type Audit = { fy: number; year_end: string; report_url: string; press_ur
 export type AuditChain = { key: string; label: string; ids: string[]; outcome: string };
 
 export const people = membersJson.members as Member[];
-/** Members who have sat on the court (incoming members-elect are excluded until they take office). */
-export const members = people.filter((m) => !m.incoming);
+const meetingDates = (meetingsJson.meetings as { date: string }[]).map((m) => m.date);
+/** True for a member-elect, or for a member who has taken office but sits in no meeting the hub has minutes for yet. */
+export const noRecordYet = (m: Member) => !!m.incoming || (!!m.term_start && !meetingDates.some((d) => d >= m.term_start!));
+/** Members with a Fiscal Court record in the minutes (members-elect and brand-new members are excluded until their first meeting is posted). */
+export const members = people.filter((m) => !noRecordYet(m));
 export const incomingMembers = people.filter((m) => m.incoming);
+/** Everyone holding a Fiscal Court seat now, including new members whose first minutes are not posted yet. */
+export const sittingMembers = people.filter((m) => !m.incoming && m.active !== false);
 export const currentMembers = members.filter((m) => m.active !== false);
 export const rosterOn = (date: string) => members.filter((m) => (!m.term_start || m.term_start <= date) && (!m.term_end || m.term_end >= date));
 export const memberById = Object.fromEntries(people.map((m) => [m.id, m])) as Record<string, Member>;

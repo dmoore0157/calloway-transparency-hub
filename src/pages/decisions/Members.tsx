@@ -1,6 +1,6 @@
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { members, memberById, motions, meetings, links, CATEGORY_ORDER, rosterOn } from '../../lib/data';
+import { members, memberById, motions, meetings, links, CATEGORY_ORDER, rosterOn, noRecordYet } from '../../lib/data';
 import { memberStats, moverSeconderMatrix } from '../../lib/analytics';
 import { Section, SourceNote, Empty, Stat, Ext, ChartFrame } from '../../components/ui';
 import { MotionRow } from '../../components/VoteBits';
@@ -61,7 +61,7 @@ export function MemberPage() { const { id = '' } = useParams(); return <Navigate
 /** Voting record for one member: attendance, nays and abstentions, motions made and seconded. Rendered inside the leader profile. */
 export function VotingRecord({ id }: { id: string }) {
   const m = memberById[id];
-  if (!m || m.incoming) return <Empty>No votes yet. {m?.full_name ?? 'This official'} has not sat on the Fiscal Court during the period the hub tracks (November 2021 onward).</Empty>;
+  if (!m || noRecordYet(m)) return <Empty>No votes yet. {m && !m.incoming && m.term_start ? `${m.full_name} took office ${new Date(m.term_start + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}. Votes appear here once the Fiscal Court minutes from that term are posted.` : `${m?.full_name ?? 'This official'} has not sat on the Fiscal Court during the period the hub tracks (November 2021 onward).`}</Empty>;
   const s = memberStats().find((x) => x.id === id)!;
   const made = motions.filter((x) => x.mover === id && !x.is_routine); const seconded = motions.filter((x) => x.seconder === id && !x.is_routine);
   const dissent = motions.filter((x) => ['nay', 'abstain'].includes(x.votes[id]));

@@ -7,7 +7,7 @@ import { FlagButton } from '../../components/FlagButton';
 import { CommitmentSummary } from '../accountability/CommitmentSummary';
 import { VotingRecord } from '../decisions/Members';
 import { MotionRow } from '../../components/VoteBits';
-import { people, members, memberById, offices, officialsMeta, elections, electionById, electionsMeta, audits, recordChecks, recordChecksMeta, motionById, issues, issuesMeta, type RecordCheck, type Member, type Officeholder, type Election, type Race, type Candidate } from '../../lib/data';
+import { people, sittingMembers, noRecordYet, meetings, memberById, offices, officialsMeta, elections, electionById, electionsMeta, audits, recordChecks, recordChecksMeta, motionById, issues, issuesMeta, type RecordCheck, type Member, type Officeholder, type Election, type Race, type Candidate } from '../../lib/data';
 import { memberStats, issueRecord, namedInMinutes, recordScore, recordScores, RECORD_SCORE_MIN, type RecordScore } from '../../lib/analytics';
 import { api } from '../../lib/api';
 import { useAsync } from '../../lib/useAsync';
@@ -31,7 +31,8 @@ export function LeadersLayout() {
 }
 
 const officeFor = (id: string) => offices.find((o) => o.current.member_id === id || o.incoming?.member_id === id);
-const roleNow = (m: Member) => (m.incoming ? m.title : m.id === 'rister' ? 'Magistrate, District 4' : m.title);
+const roleNow = (m: Member) => (m.next_role && m.district ? `Magistrate, District ${m.district}` : m.title);
+const firstName = (m: Member) => m.full_name.split(' ')[0];
 
 /** One card per official, used on the profiles grid. */
 function PersonCard({ m, tag, tagClass }: { m: Member; tag?: string; tagClass?: string }) {
@@ -40,26 +41,32 @@ function PersonCard({ m, tag, tagClass }: { m: Member; tag?: string; tagClass?: 
     <div className="row between" style={{ alignItems: 'flex-start' }}><div className="eyebrow">{roleNow(m)}</div>{tag && <span className={`badge ${tagClass ?? ''}`}>{tag}</span>}</div>
     <h3 style={{ margin: '4px 0 6px' }}>{m.full_name}</h3>
     {s ? <p>Attended {s.attended} of {s.total} meetings · {s.made} motions made · {s.nays} nay{s.nays === 1 ? '' : 's'}, {s.abstentions} abstention{s.abstentions === 1 ? '' : 's'}</p> : <p>{m.status_note ?? 'No Fiscal Court record yet.'}</p>}
-    {!m.incoming && (() => { const r = recordScore(m.id); return <p style={{ marginTop: 6 }}><strong>Record check score: {pctText(r)}</strong>{r.scored ? ` (${r.points % 1 ? r.points.toFixed(1) : r.points} of ${r.scored})` : ' · no statement found to check'}</p>; })()}
+    {!noRecordYet(m) && (() => { const r = recordScore(m.id); return <p style={{ marginTop: 6 }}><strong>Record check score: {pctText(r)}</strong>{r.scored ? ` (${r.points % 1 ? r.points.toFixed(1) : r.points} of ${r.scored})` : ' · no statement found to check'}</p>; })()}
   </Link>;
 }
 
 export function Profiles() {
   const { data: scores } = useAsync(() => api.scores(), [], []);
-  const now = members.filter((m) => m.active !== false);
+  const now = [...sittingMembers].sort((a, b) => (a.district ?? 0) - (b.district ?? 0));
+  const pending = people.some((m) => m.incoming || m.next_role);
   const from2027: Member[] = [memberById.rister, memberById.stewart, memberById.crutcher, memberById.houston, memberById.beane].filter(Boolean);
   const others = offices.filter((o) => !o.current.member_id);
   const former = people.filter((m) => m.active === false);
   const ranked = scores.filter((s) => s.ranked).length;
   return (<>
     <p className="lede">One page per official: how they voted, what they promised and whether it happened, what the state auditors found on their watch, and how they were elected. Every official is measured by the same rules, and the hub endorses no one.</p>
-    <div className="notice" style={{ marginBottom: 14 }}><strong>The court changes on January 4, 2027.</strong> Voters replaced two of the five members in 2026: Magistrate Paul Rister becomes Judge/Executive, Cole Houston takes District 3 and Darrell Beane takes District 4. Kenny Imes and Don Cherry leave office. {backendReady && <>Promise-keeping scores: {ranked === 0 ? 'no official has five resolved commitments yet, so no one is ranked' : `${ranked} ranked`}. <Link to="/leaders/promises">Scoreboard ›</Link></>}</div>
+    <div className="notice" style={{ marginBottom: 14 }}>{pending ? <><strong>The court changes on January 4, 2027.</strong> Voters replaced two of the five members in 2026: Magistrate Paul Rister becomes Judge/Executive, Cole Houston takes District 3 and Darrell Beane takes District 4. Kenny Imes and Don Cherry leave office.</> : <><strong>The court changed on January 4, 2027.</strong> Paul Rister became Judge/Executive, Cole Houston took District 3 and Darrell Beane took District 4. Kenny Imes and Don Cherry left office; their records stay on the hub. Votes from the new court appear once its minutes are posted.</>} {backendReady && <>Promise-keeping scores: {ranked === 0 ? 'no official has five resolved commitments yet, so no one is ranked' : `${ranked} ranked`}. <Link to="/leaders/promises">Scoreboard ›</Link></>}</div>
+    {pending ? <>
     <Section title="Fiscal Court today (through January 3, 2027)" />
     <div className="grid cols-3">{now.map((m) => <PersonCard key={m.id} m={m} tag={m.next_role ? `Becomes ${m.next_role.title} Jan 2027` : m.term_end === '2027-01-03' ? 'Leaves office Jan 2027' : 'Re-elected 2026'} tagClass={m.next_role ? 'accent' : m.term_end === '2027-01-03' ? 'warn' : 'ok'} />)}</div>
     <Section title="Fiscal Court from January 4, 2027" />
     <div className="grid cols-3">{from2027.map((m) => <PersonCard key={m.id} m={m} tag={m.incoming ? 'New member' : m.next_role ? 'New role' : 'Continuing'} tagClass={m.incoming || m.next_role ? 'accent' : ''} />)}</div>
+    </> : <>
+    <Section title="Fiscal Court" />
+    <div className="grid cols-3">{now.map((m) => <PersonCard key={m.id} m={m} tag={m.prior_title && m.role_since ? `${m.title} since ${dateShort(m.role_since)}` : noRecordYet(m) ? `New member, ${dateShort(m.term_start ?? TURNOVER)}` : 'Continuing'} tagClass={m.prior_title || noRecordYet(m) ? 'accent' : ''} />)}</div>
+    </>}
     <Section title="Other elected county officials" />
-    <div className="grid cols-3">{others.map((o) => <Link key={o.id} to={`/leaders/office/${o.id}`} className="linkcard"><div className="row between" style={{ alignItems: 'flex-start' }}><div className="eyebrow">{o.office}</div>{o.incoming && <span className="badge accent">Changes Jan 2027</span>}</div><h3 style={{ margin: '4px 0 6px' }}>{o.current.name}</h3><p>{o.incoming ? `${o.incoming.name} takes office ${dateShort(o.incoming.takes_office ?? TURNOVER)}.` : o.current.note ?? o.body}</p></Link>)}</div>
+    <div className="grid cols-3">{others.map((o) => <Link key={o.id} to={`/leaders/office/${o.id}`} className="linkcard"><div className="row between" style={{ alignItems: 'flex-start' }}><div className="eyebrow">{o.office}</div>{o.incoming ? <span className="badge accent">Changes Jan 2027</span> : o.previous && o.current.takes_office ? <span className="badge accent">New Jan 2027</span> : null}</div><h3 style={{ margin: '4px 0 6px' }}>{o.current.name}</h3><p>{o.incoming ? `${o.incoming.name} takes office ${dateShort(o.incoming.takes_office ?? TURNOVER)}.` : o.previous && o.current.takes_office ? `Took office ${dateShort(o.current.takes_office)}, succeeding ${o.previous.name}.` : o.current.note ?? o.body}</p></Link>)}</div>
     <Section title="Former members" />
     <div className="grid cols-3">{former.map((m) => <PersonCard key={m.id} m={m} tag="Former" />)}</div>
     <Section title="Record check scores: what they said against what they did" />
@@ -115,7 +122,7 @@ function AuditsOnWatch({ sinceYear, untilYear, isJudge }: { sinceYear: number | 
   </>;
 }
 
-const sinceOf = (m: Member) => { const o = offices.find((x) => x.current.member_id === m.id); return o?.current.since ? Number(o.current.since) : m.term_start ? Number(m.term_start.slice(0, 4)) : m.id === 'hale' ? 2019 : null; };
+const sinceOf = (m: Member) => { if (m.served_from) return m.served_from; const o = offices.find((x) => x.current.member_id === m.id); return o?.current.since ? Number(o.current.since) : m.term_start ? Number(m.term_start.slice(0, 4)) : m.id === 'hale' ? 2019 : null; };
 
 export function LeaderPage() {
   const { id = '' } = useParams(); const m = memberById[id];
@@ -133,6 +140,8 @@ export function LeaderPage() {
       <div className="row"><Link className="btn small" to={`/ask?q=${encodeURIComponent(`Summarize ${m.full_name}'s record on the Fiscal Court: votes, motions, statements checked against the minutes, and audits during their term.`)}&mode=report`}>Ask for a report</Link><ShareButton title={m.full_name} /><FlagButton table="members" id={m.id} /></div>
     </div>
     {m.next_role && <div className="notice" style={{ marginTop: 10, borderColor: p.accent }}><strong>Takes office as {m.next_role.title} on {dateLong(m.next_role.from_date)}.</strong> The record below is from {m.full_name.split(' ')[0]}'s years as a magistrate; the Judge/Executive record starts in 2027.</div>}
+    {m.prior_title && m.role_since && !meetings.some((mt) => mt.date >= m.role_since!) && <div className="notice" style={{ marginTop: 10, borderColor: p.accent }}><strong>{m.title} since {dateLong(m.role_since)}.</strong> The record below is from {firstName(m)}'s years as {m.prior_title}. Votes as {m.title} appear once the Fiscal Court minutes from the new term are posted.</div>}
+    {!m.incoming && noRecordYet(m) && <div className="notice" style={{ marginTop: 10 }}><strong>Took office {dateLong(m.term_start ?? TURNOVER)}.</strong> Campaign promises are logged so they can be checked against the minutes. Votes appear once the Fiscal Court minutes from the new term are posted.</div>}
     {m.incoming && <div className="notice" style={{ marginTop: 10 }}><strong>Takes office {dateLong(m.term_start ?? TURNOVER)}.</strong> Campaign promises are logged now so they can be checked once {m.full_name.split(' ')[0]} is voting.</div>}
     {holder && (holder.phone || holder.address || holder.url) && <div className="card small" style={{ marginTop: 10 }}><Contact h={holder} /></div>}
 
@@ -148,7 +157,7 @@ export function LeaderPage() {
     <VotingRecord id={id} />
 
     <Section title="State audits on this official's watch" />
-    <AuditsOnWatch sinceYear={since} untilYear={until} isJudge={m.role === 'judge_executive'} />
+    <AuditsOnWatch sinceYear={since} untilYear={until} isJudge={m.role === 'judge_executive' && !m.prior_title} />
 
     <Section title="Elections" />
     <ElectionHistory rows={rows} />
@@ -162,12 +171,13 @@ export function OfficePage() {
   const { id = '' } = useParams(); const o = offices.find((x) => x.id === id);
   if (!o) return <Empty>No office found. <Link to="/leaders">All leaders</Link></Empty>;
   if (o.current.member_id) return <Navigate to={`/leaders/${o.current.member_id}`} replace />;
-  const rows = candidacies(null, [o.current.name, ...(o.incoming ? [o.incoming.name] : [])]);
+  const rows = candidacies(null, [o.current.name, ...(o.incoming ? [o.incoming.name] : []), ...(o.previous ? [o.previous.name] : [])]);
   const links = Array.from(new Map(rows.flatMap((r) => r.c.links).map((l) => [l.url, l])).values());
   return (<>
     <Meta title={`${o.current.name}, ${o.office}`} description={`${o.office}: who holds the office, how they were elected, and the state audits of the office.`} />
     <Crumb items={[{ to: '/leaders', label: 'Leaders' }, { label: o.office }]} />
     <div className="row between" style={{ alignItems: 'flex-start' }}><div><div className="eyebrow">{o.office}{o.current.party ? ` · ${o.current.party}` : ''}</div><h2 style={{ margin: '2px 0 4px' }}>{o.current.name}</h2><p className="small muted" style={{ margin: 0, maxWidth: 720 }}>{o.current.since ? `In office since ${o.current.since}. ` : ''}{o.current.note ?? ''}</p></div><div className="row"><ShareButton title={o.current.name} /><FlagButton table="offices" id={o.id} /></div></div>
+    {o.previous && <div className="notice" style={{ marginTop: 10 }}><strong>{o.current.takes_office ? `Took office ${dateLong(o.current.takes_office)}` : 'New officeholder'}{o.current.term_end ? `, for a term through ${o.current.term_end.slice(0, 4)}` : ''}.</strong> Previously held by {o.previous.name}{o.previous.since ? `, in office from ${o.previous.since}` : ''}{o.previous.term_end ? ` to ${dateLong(o.previous.term_end)}` : ''}.</div>}
     {o.incoming && <div className="notice" style={{ marginTop: 10 }}><strong>{o.incoming.name}{o.incoming.party ? ` (${o.incoming.party})` : ''} takes office {dateLong(o.incoming.takes_office ?? TURNOVER)}</strong>{o.incoming.term_end ? `, for a term through ${o.incoming.term_end.slice(0, 4)}.` : '.'}</div>}
     <div className="card" style={{ marginTop: 10 }}><p className="small" style={{ margin: '0 0 8px' }}><strong>What the office does.</strong> {o.what}</p><Contact h={o.current} /></div>
     {(o.body === 'Fee office' || o.body === 'State-county office') && <div className="notice warn" style={{ marginTop: 10 }}>This office's promises are not yet tracked. Fee offices run on their own budgets and the Fiscal Court does not vote on their day-to-day decisions, so the hub measures them through the state's annual audits below and their election record.</div>}
@@ -186,7 +196,7 @@ export function OfficePage() {
 function RecordChecks({ memberId }: { memberId: string }) {
   const checks = recordChecks.filter((c) => c.member_id === memberId);
   const m = memberById[memberId];
-  if (checks.length === 0) return m && !m.incoming ? <>
+  if (checks.length === 0) return m && !noRecordYet(m) ? <>
     <Section title="What they said, against what they did in office" />
     <span id="record" />
     <div className="card"><p className="small" style={{ margin: 0 }}><strong>No checkable statement found yet.</strong> The hub searched published voter guides, candidate questionnaires and interviews from 2018 to 2026 and found no direct quote from {m.full_name} about issues or their record to set beside the minutes, so there is no record check score. Their votes are still measured below on the same twelve issues as every member. Know of a published statement? <Link to="/feedback">Send it in</Link>.</p></div>
@@ -245,7 +255,7 @@ export function RecordScoreTable() {
 /** The same list of recurring issues, applied to every member who has sat on the court. */
 function IssueRecordTable({ memberId }: { memberId: string }) {
   const m = memberById[memberId];
-  if (!m || m.incoming) return null;
+  if (!m || noRecordYet(m)) return null;
   const rows = issueRecord(memberId);
   const first = m.short_name;
   return <>
@@ -271,7 +281,7 @@ function IssueRow({ r }: { r: ReturnType<typeof issueRecord>[number] }) {
 
 /** Every line of the minutes that names the member outside routine motions. */
 function NamedInMinutes({ m }: { m: Member }) {
-  if (m.incoming) return null;
+  if (noRecordYet(m)) return null;
   const rows = namedInMinutes(m.short_name);
   return <>
     <Section title="Named in the minutes" />

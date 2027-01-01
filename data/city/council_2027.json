@@ -681,7 +681,7 @@
  },
  "record_check": {
   "status": "partial_record",
-  "note": "The new terms begin January 1, 2027. The hub tests each statement against approved City Council minutes, the same way it tests Fiscal Court promises. The City has posted Council minutes only for January 2022 to April 2024. Those votes are now on each returning member's page. Statements about later years cannot be rated until the City posts later minutes."
+  "note": "The new terms began January 1, 2027. The hub tests each statement against approved City Council minutes, the same way it tests Fiscal Court promises. The City has posted Council minutes only for January 2022 to April 2024. Those votes are now on each returning member's page. Statements about later years cannot be rated until the City posts later minutes."
  },
  "sources": {
   "chamber": {
@@ -713,6 +713,12 @@
    "url": "https://www.murrayledger.com/news/election-filings-finalized-for-2026/article_7d55b630-975d-4720-8944-ad6a639eb25e.html",
    "said_on": null,
    "note": "Candidate list at the January 2026 filing deadline."
+  },
+  "city_page": {
+   "label": "City of Murray, City Council page (member table)",
+   "url": "https://www.murrayky.gov/Blog/30/city-council",
+   "said_on": "2027-01-01",
+   "note": "Checked January 1, 2027. Lists Mayor Danny Hudspeth (term ending December 2030) and all 12 council members above (terms ending December 2028), matching the 2026 election winners."
   }
  }
 }

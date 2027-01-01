@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22",
+ "checked": "2027-01-01",
  "note": "Baseline of City of Murray web pages the hub watches. Each run compares the page's document links and key text against this file, handles anything new or changed, then updates this file. Items in pending_review were seen but not yet read.",
  "pages": {
   "https://www.murrayky.gov/Blog/38/budget-audit": {
@@ -42,19 +42,19 @@
   "https://www.murrayky.gov/Blog/30/city-council": {
    "what": "Council member list (member since, term ending) and meeting schedule",
    "members": [
-    "Bob Rogers, Mayor | 2019-Present | December 2026",
-    "Jeremy Bell | 2007-present | December 2026",
-    "Johnny Bohannon | 2021-Present | December 2026",
-    "Wesley Bolin | 2016-present | December 2026",
-    "Linda Cherry | 2007-present | December 2026",
-    "Joe Darnall | 2022-present | December 2026",
-    "Bonnie Higginson | 2022-present | December 2026",
-    "Thomas Hornbuckle Jr. | 2025-present | December 2026",
-    "Danny Hudspeth | 1988-2009, Mayor 10/09-12/10, 2011-present | December 2026",
-    "Monty McCuiston | 2019-present | December 2026",
-    "Rose Ross | 2019-present | December 2026",
-    "Alice Rouse | 2019-present | December 2026",
-    "Terry Strieter | 2022-present | December 2026"
+    "Danny Hudspeth, Mayor | Council: 1988-2009, 2011-2026, Mayor: 10/2009-12/2010, 2026-present | December 2030",
+    "Linda Avery | 2026-present | December 2028",
+    "Jeremy Bell | 2007-present | December 2028",
+    "Wesley Bolin | 2016-present | December 2028",
+    "Linda Cherry | 2007-present | December 2028",
+    "Ken Claud | 2026-present | December 2028",
+    "Adao \"AJ\" Cunha | 2026-present | December 2028",
+    "Marty Futrell | 2026-present | December 2028",
+    "Bonnie Higginson | 2022-present | December 2028",
+    "Thomas Hornbuckle Jr. | 2025-present | December 2028",
+    "Monty McCuiston | 2019-present | December 2028",
+    "Rose Ross | 2019-present | December 2028",
+    "Alice Rouse | 2019-present | December 2028"
    ],
    "schedule": "Second Thursday of the month at 6:00pm Central."
   }

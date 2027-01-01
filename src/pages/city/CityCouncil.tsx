@@ -31,7 +31,7 @@ function StatementCard({ s }: { s: Statement }) {
     {s.quote ? <blockquote><Quote size={16} aria-hidden="true" /> {s.quote}</blockquote> : <p>{s.reported} <span className="small muted">(as reported, not a direct quote)</span></p>}
     {s.question && <p className="small muted">Asked: {s.question}</p>}
     <p className="small">{src?.said_on ? `${day(src.said_on)} · ` : ''}<SourceLink id={s.source} page={s.page} /></p>
-    <p className="city-check small"><strong>Record check:</strong> {s.kind === 'claim' ? 'Not rated yet. The posted City Council minutes stop in April 2024, so they cannot confirm or contradict a statement about 2024 to 2026. Votes on the minutes that are posted are listed below.' : 'Not started. The hub tests promises against approved City Council minutes after the term begins.'}</p>
+    <p className="city-check small"><strong>Record check:</strong> {s.kind === 'claim' ? 'Not rated yet. The posted City Council minutes stop in April 2024, so they cannot confirm or contradict a statement about 2024 to 2026. Votes on the minutes that are posted are listed below.' : (termStarted() ? 'Not started. The term began January 1, 2027. The hub tests promises against approved City Council minutes from the new term once the City posts them.' : 'Not started. The hub tests promises against approved City Council minutes after the term begins.')}</p>
   </div>;
 }
 

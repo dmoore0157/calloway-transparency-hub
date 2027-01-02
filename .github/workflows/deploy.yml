@@ -17,7 +17,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  release-qa:
+    uses: ./.github/workflows/release-integration.yml
+    permissions:
+      contents: read
   build:
+    needs: release-qa
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

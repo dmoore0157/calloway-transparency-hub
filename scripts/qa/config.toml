@@ -1,0 +1,28 @@
+# Disposable GitHub Actions stack only. Never link this project to Supabase Cloud.
+project_id = "calloway-release-qa"
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public", "hub"]
+extra_search_path = ["public", "extensions"]
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+[db.seed]
+enabled = false
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:4173"
+[auth.email]
+enable_confirmations = false
+[storage]
+enabled = true
+[realtime]
+enabled = false
+[studio]
+enabled = false
+[analytics]
+enabled = false
+[edge_runtime]
+enabled = false

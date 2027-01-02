@@ -12,10 +12,7 @@ export function dispatchAgency(maintainer: string, consent: boolean): Agency | n
   return maintainer === 'county' || maintainer === 'city_murray' ? maintainer : null;
 }
 
-export function replyAddress(id: string, domain: string): string | null {
-  if (!/^[a-z0-9.-]+$/i.test(domain) || !/^CT-\d{4}-\d{4,}$/.test(id)) return null;
-  return `roads+${id.toLowerCase()}@${domain.toLowerCase()}`;
-}
+export { roadReplyAddress as replyAddress } from '../_shared/road-dispatch.ts';
 
 export function ticketFromAddress(recipient: string, domain: string): string | null {
   const safe = domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

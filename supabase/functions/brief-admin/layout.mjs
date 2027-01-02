@@ -1,3 +1,4 @@
+import { issueShareLinks } from '../_shared/brief-links.mjs';
 // Shared email-safe presentation for weekly and monthly issues. No subscriber data here.
 export const escapeEmail = value => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
@@ -60,6 +61,7 @@ export function renderApprovedTemplate(template,address,unsubscribe,fundingUrl,a
 }
 export function illustratedHtml(subject,body,site,address,unsubscribe,images={},archive=site+'/brief/issues/'){
   if(images.approved_html)return renderApprovedTemplate(images.approved_html,address,unsubscribe,images.funding_image,archive);
+  body=issueShareLinks(body,archive);
   const issueDate=subject.match(/\d{4}-\d{2}-\d{2}/)?.[0]??'';
   const edition=subject.endsWith('monthly')?'Monthly edition':'Weekly edition';
   let sections='',content='',current=''; 

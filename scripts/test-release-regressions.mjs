@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { districtForFeatures, magistrateFor, centralDate } from '../src/lib/roadDistrict.ts';
+import { agencyEmail, dispatchKey, validAgencyRecipient, roadReplyAddress } from '../supabase/functions/_shared/road-dispatch.ts';
+import { sanitizeRoadJpeg } from '../supabase/functions/_shared/photo-jpeg.ts';
+import { issueShareLinks } from '../supabase/functions/_shared/brief-links.mjs';
+
+const people=JSON.parse(readFileSync(new URL('../data/members.json',import.meta.url))).members;
+const current=people.find(m=>m.id==='houston'&&!m.incoming);
+assert.equal(magistrateFor(people,1,'2027-01-03')?.id,'stewart');
+if (!current) {
+  assert.equal(magistrateFor(people,3,'2027-01-03')?.id,'cherry');
+  assert.equal(magistrateFor(people,4,'2027-01-03')?.id,'rister');
+}
+assert.equal(magistrateFor(people,3,'2027-01-04')?.id,'houston');
+assert.equal(magistrateFor(people,4,'2027-01-04')?.id,'beane');
+assert.equal(centralDate(new Date('2027-01-04T05:59:00Z')),'2027-01-03');
+assert.equal(centralDate(new Date('2027-01-04T06:00:00Z')),'2027-01-04');
+const ring=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d],[a,b]];
+const feature=(id,...coordinates)=>({properties:{district:id},geometry:{coordinates}});
+const f=[feature(1,ring(0,0,10,10),ring(3,3,4,4)),feature(2,ring(10,0,20,10))];
+for(const [point,expected] of [[[1,1],1],[[11,1],2],[[10,5],null],[[0,0],null],[[3.5,3.5],null],[[3,3.5],null],[[30,30],null],[[NaN,3],null]]) assert.equal(districtForFeatures(point,f),expected);
+assert.equal(districtForFeatures([1,1],[...f,feature(3,ring(0,0,2,2))]),null);
+const map=JSON.parse(readFileSync(new URL('../data/districts.json',import.meta.url)));
+for(const feature of map.features) assert.equal(districtForFeatures(feature.geometry.coordinates[0][0],map.features),null);
+assert.ok(validAgencyRecipient('county','ccrd@callowaycountyky.gov'));
+for(const invalid of ['ccrd@callowaycountyky_gov','ccrd@callowaycountyky.gov.evil.test','a@example.org','a@callowaycountyky.gov,b@example.org']) assert.equal(validAgencyRecipient('county',invalid),false);
+assert.ok(validAgencyRecipient('city_murray','Fortis_StreetComplaint@murrayky.gov'));
+assert.equal(validAgencyRecipient('city_murray','a@murrayky.gov'),false);
+assert.equal(roadReplyAddress('CT-2027-0001','.example.org'),null);
+assert.equal(roadReplyAddress('CT-2027-0001','replies.example.org'),'roads+ct-2027-0001@replies.example.org');
+const key=dispatchKey('CT-2027-0001','county');
+assert.equal(key,'road-CT-2027-0001-county');
+const mock=async (_url,init)=>{assert.equal(init.headers['Idempotency-Key'],key);return new Response(JSON.stringify({id:'fake-id'}),{status:200});};
+assert.deepEqual(await agencyEmail(mock,key,'fake',{}),{id:'fake-id'});
+assert.equal((await agencyEmail(async()=>new Response('{}',{status:422}),key,'fake',{})).rejected,true);
+assert.equal((await agencyEmail(async()=>new Response('{}',{status:500}),key,'fake',{})).rejected,false);
+assert.equal((await agencyEmail(async()=>new Response('{}',{status:200}),key,'fake',{})).error,'provider_missing_id');
+assert.equal((await agencyEmail(async()=>{throw Error('timeout')},key,'fake',{})).error,'provider_outcome_unknown');
+// Synthetic marker sample, not a decoded image: verify metadata/trailing bytes and failure handling.
+const jpeg=Uint8Array.from([0xff,0xd8,0xff,0xe1,0,5,65,66,67,0xff,0xe2,0,4,68,69,0xff,0xc0,0,8,8,0,2,0,3,1,0xff,0xda,0,2,1,2,0xff,0,3,0xff,0xd9,99]);
+const clean=sanitizeRoadJpeg(jpeg);
+assert.equal(clean.w,3);assert.equal(clean.h,2);assert.deepEqual([...clean.bytes],[255,216,255,192,0,8,8,0,2,0,3,1,255,218,0,2,1,2,255,0,3,255,217]);
+assert.equal(sanitizeRoadJpeg(jpeg.slice(0,-3)),null);
+assert.equal(sanitizeRoadJpeg(Uint8Array.from([137,80,78,71])),null);
+const archive='https://opencalloway.org/brief/issues/?issue=test';
+const body='Share this issue:\nhttps://opencalloway.org/brief/newsletter/\n\nSign up: https://opencalloway.org/brief/newsletter/';
+assert.equal(issueShareLinks(body,archive),`Share this issue:\n${archive}\n\nSign up: https://opencalloway.org/brief/newsletter/`);
+assert.equal(issueShareLinks('Share this issue: https://opencalloway.org/brief/issues/',archive),`Share this issue: ${archive}`);
+assert.equal(issueShareLinks('Share this issue: https://opencalloway.org/brief/issues/?issue=another',archive),'Share this issue: https://opencalloway.org/brief/issues/?issue=another');
+console.log('Release regressions passed: district geometry and roster, dispatch safety, JPEG metadata, newsletter links');

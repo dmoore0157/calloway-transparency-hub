@@ -29,7 +29,7 @@ await test('the reply address is the one road-replies accepts', () => {
 });
 await test('consent, ownership, closed and repeat sends are refused', () => {
   assert.equal(blockReason(t, c, 'county', null), null);
-  assert.equal(blockReason(t, c, 'county', { id: 'd', state: 'failed' }), null);
+  assert.ok(blockReason(t, c, 'county', { id: 'd', state: 'failed' }));
   assert.ok(blockReason(t, { ...c, share_with_county: false }, 'county', null));
   assert.ok(blockReason(t, null, 'county', null));
   assert.ok(blockReason(t, c, 'state', null)); assert.ok(blockReason(t, c, null, null));
@@ -46,7 +46,7 @@ await test('a send records the dispatch, then tells the reporter', async () => {
   assert.equal(log[3][1][0], c.email);
 });
 await test('a rejected email marks nothing as sent and tells nobody', async () => {
-  const { r, log } = await run({ email: async () => ({ error: 'provider_422' }) });
+  const { r, log } = await run({ email: async () => ({ error: 'provider_422', rejected: true }) });
   assert.equal(r.ok, false); assert.deepEqual(log.map((x) => x[0]), ['claim', 'failed']);
 });
 await test('a send already in progress emails nobody', async () => {
@@ -61,5 +61,23 @@ await test('the message has the report, the link and one-line subject', () => {
   const m = countyMessage({ ...t, road_name: 'Example\nRoad' }, c, { lat: 36.6, lng: -88.3 }, labels, cfg.siteUrl);
   assert.ok(!m.subject.includes('\n'));
   for (const s of [t.description, c.phone, '/roads/tickets/CT-2026-9001', 'GPS 36.60000, -88.30000']) assert.ok(m.text.includes(s), s);
+});
+await test('uncertain provider response is not marked failed or retried', async () => {
+  for (const email of [async () => ({ error:'provider_outcome_unknown' }), async () => { throw Error('timeout'); }]) {
+    const {r,log}=await run({email});
+    assert.equal(r.ok,false); assert.match(r.message,/uncertain/);
+    assert.deepEqual(log.map(x=>x[0]),['claim']);
+  }
+  for (const state of ['pending','failed','sent','acknowledged']) {
+    const {r,log}=await run({},c,{id:'d',state}); assert.equal(r.ok,false); assert.equal(log.length,0);
+  }
+});
+await test('accepted email and failed bookkeeping still reports acceptance without retry', async () => {
+  const {r,log}=await run({sent:async()=>{throw Error('db');}});
+  assert.equal(r.ok,true); assert.match(r.warning,/Do not resend/);
+  assert.ok(!log.some(x=>x[0]==='failed')); assert.equal(log[1][1].key, 'road-CT-2026-9001-county');
+});
+await test('consent fails before the claim', async () => {
+  const {r,log}=await run({}, {...c,share_with_county:false}); assert.equal(r.ok,false); assert.equal(log.length,0);
 });
 console.log(`${passed} county send checks passed`);

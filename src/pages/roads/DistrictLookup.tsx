@@ -27,7 +27,8 @@ export function DistrictLookup() {
       <p className="tiny muted" style={{ marginTop: 6 }}>Address search uses an external map service. The hub does not save your search.</p>
       {results.length > 0 && <div className="row" style={{ marginTop: 8 }}>{results.map((p, i) => <button className="btn small" key={i} type="button" onClick={() => setChosen(p)}>{p.label}{p.detail ? ` · ${p.detail}` : ''}</button>)}</div>}
       {!busy && query.trim().length >= 3 && !chosen && results.length === 0 && <p className="small muted">Search for your address to see matching locations.</p>}
-      {chosen && <p className="notice small" role="status" style={{ marginTop: 10 }}>{district ? <><strong>{chosen.label}: District {district}</strong> according to the county map.</> : <>This map does not place that result inside a district. Check the address and the county map.</>}</p>}
+      {chosen && <p className="notice small" role="status" style={{ marginTop: 10 }}>{district ? <><strong>{chosen.label}: District {district}</strong> according to the county map.</> : <>This result does not resolve to one district (it may be outside the county or on a boundary). Check the address and the county map.</>}</p>}
     </div>
   );
 }
+

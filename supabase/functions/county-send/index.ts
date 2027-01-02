@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { service, hub, json, fail, preflight, requireAdmin, audit, str, sendEmail, MAGISTRATES, COUNTY_SEVERITIES, SITE_URL } from './common.ts';
+import { service, hub, json, fail, preflight, requireAdmin, audit, str, sendEmail, COUNTY_SEVERITIES, SITE_URL } from './common.ts';
+import { agencyEmail, districtLabel } from '../_shared/road-dispatch.ts';
 import { blockReason, countyReplyAddress, missingSettings, sendToCounty, type Dispatch, type SendContact, type SendTicket } from './send.ts';
 
 // The Road Department's public inbox, where the county's own road concern form delivers. ROAD_DEPT_EMAIL overrides it.
@@ -32,26 +33,20 @@ Deno.serve(async (req) => {
     if (blocked) return fail('validation', blocked);
     if (missing.length) return fail('config', `Not set up yet: ${missing.join(', ')}`, 503);
     const now = () => new Date().toISOString();
-    const result = await sendToCounty(t as SendTicket, c as SendContact, prior as Dispatch | null, point, { magistrate: t.district_id ? MAGISTRATES[t.district_id as number] : 'Unknown/Not Sure', severity: COUNTY_SEVERITIES[t.severity as string] ?? String(t.severity) }, cfg, {
-      claim: async (row, before) => {
-        const q = before
-          ? hub(sb).from('road_agency_dispatches').update({ ...row, state: 'pending', error_code: null }).eq('id', before.id).eq('state', 'failed')
-          : hub(sb).from('road_agency_dispatches').insert({ ...row, agency: 'county', channel: 'email' });
-        const { data } = await q.select('id'); return data?.[0]?.id ?? null;
+    const result = await sendToCounty(t as SendTicket, c as SendContact, prior as Dispatch | null, point, { magistrate: districtLabel(t.district_id), severity: COUNTY_SEVERITIES[t.severity as string] ?? String(t.severity) }, cfg, {
+      claim: async (row) => {
+        const { data, error } = await hub(sb).from('road_agency_dispatches').insert({ ...row, agency: 'county', channel: 'email' }).select('id');
+        return error ? null : data?.[0]?.id ?? null;
       },
-      email: async (m) => {
-        try {
-          const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${cfg.resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': m.key }, body: JSON.stringify({ from: cfg.emailFrom, to: m.to, reply_to: m.reply_to, subject: m.subject, text: m.text }), signal: AbortSignal.timeout(20000) });
-          const d = r.ok ? await r.json() : null; return d?.id ? { id: String(d.id) } : { error: `provider_${r.status}` };
-        } catch { return { error: 'provider_unreachable' }; }
-      },
+      email: (m) => agencyEmail(fetch, m.key, cfg.resendKey, { from: cfg.emailFrom, to: m.to, reply_to: m.reply_to, subject: m.subject, text: m.text }),
       sent: async (dispatchId, providerId) => {
         const errors: string[] = []; const check = (e: { message: string } | null) => { if (e) errors.push(e.message); };
-        check((await hub(sb).from('road_agency_dispatches').update({ state: 'sent', sent_at: now(), provider_message_id: providerId }).eq('id', dispatchId)).error);
+        const ledger = await hub(sb).from('road_agency_dispatches').update({ state: 'sent', sent_at: now(), provider_message_id: providerId }).eq('id', dispatchId).eq('state', 'pending').select('id').single();
+        if (ledger.error || !ledger.data) return 'The provider accepted the email, but the dispatch ledger was not updated. Do not resend';
         check((await hub(sb).from('tickets').update({ submitted_to_county_at: now() }).eq('id', id)).error);
         if (t.status === 'reported') check((await hub(sb).rpc('set_ticket_status', { p_ticket: id, p_status: 'submitted_to_county', p_actor: 'admin', p_note: 'Emailed to the County Road Department; receipt not yet confirmed' })).error);
         else check((await hub(sb).from('ticket_events').insert({ ticket_id: id, actor: 'admin', kind: 'submitted', note: 'Emailed to the County Road Department; receipt not yet confirmed' })).error);
-        if (errors.length) console.error('County email sent but not fully recorded:', id, errors.join('; '));
+        if (errors.length) console.error('County email sent but not fully recorded:', id);
         return errors.length ? 'The email went out, but the ticket was not fully updated. Do not send it again' : null;
       },
       failed: async (dispatchId, code) => { console.error('County email failed:', id, code); await hub(sb).from('road_agency_dispatches').update({ state: 'failed', error_code: str(code, 80) }).eq('id', dispatchId); },

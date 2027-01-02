@@ -22,5 +22,9 @@ jobs:
         run: node --experimental-strip-types scripts/test-push.mjs
       - name: Road search tests (offline)
         run: node scripts/test-roads.mjs
+      - name: County dispatch and release regression tests (offline)
+        run: |
+          node scripts/test-county-send.mjs
+          node scripts/test-release-regressions.mjs
       - name: Theme contrast check
         run: node scripts/check-theme.mjs

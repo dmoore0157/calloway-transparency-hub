@@ -1,3 +1,4 @@
+import { issueShareLinks } from '../_shared/brief-links.mjs';
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { service, hub, preflight, fail, json, requireAdmin, audit, str, issueHtml, sha256 } from './common.ts';
 import { roadDigest, meetingDigest } from './digest.mjs';
@@ -148,6 +149,7 @@ async function sendIssue(id: string, expectedBodyHash = '') {
     const history=new Map(prior.map((r:any)=>[r.subscriber_id,r]));
     let sent=0,failed=0,remaining=0,alreadyDelivered=0;
     const archive=SITE+'/brief/issues/?issue='+encodeURIComponent(id);
+    const linkedBody=issueShareLinks(outgoingBody,archive);
     for(const person of recipients){
       const previous:any=history.get(person.id);
       if(previous?.sent_at){alreadyDelivered++;continue;}
@@ -155,8 +157,8 @@ async function sendIssue(id: string, expectedBodyHash = '') {
       if(previous?.error==='attempting'){failed++;continue;}
       if(sent+failed>=90){remaining++;continue;}
       const unsubscribe=`${SITE}/brief/newsletter/?unsubscribe=${encodeURIComponent(person.unsubscribe_token)}`;
-      const text=`${outgoingBody}\n\nRead this issue online: ${archive}\nShare the Hub: ${SITE}/\nSupport: ${SITE}/support/\nShop: ${SITE}/shop/\n\nCalloway County Transparency Hub · Independent and nonpartisan\n${config.postal}\nUnsubscribe: ${unsubscribe}`;
-      const html=images.layout_version===2?illustratedHtml(issue.subject,outgoingBody,SITE,config.postal,unsubscribe,images,archive):issueHtml(issue.subject,outgoingBody,SITE,config.postal,unsubscribe,images);
+      const text=`${linkedBody}\n\nRead this issue online: ${archive}\nShare the Hub: ${SITE}/\nSupport: ${SITE}/support/\nShop: ${SITE}/shop/\n\nCalloway County Transparency Hub · Independent and nonpartisan\n${config.postal}\nUnsubscribe: ${unsubscribe}`;
+      const html=images.layout_version===2?illustratedHtml(issue.subject,linkedBody,SITE,config.postal,unsubscribe,images,archive):issueHtml(issue.subject,linkedBody,SITE,config.postal,unsubscribe,images);
       const mark=await table().from('brief_deliveries').upsert({issue_id:id,subscriber_id:person.id,error:'attempting'});
       if(mark.error)throw Error('Cannot record delivery attempt');
       try {

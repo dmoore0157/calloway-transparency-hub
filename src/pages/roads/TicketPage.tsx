@@ -9,7 +9,8 @@ import { deviceToken, recall } from '../../lib/device';
 import { Section, Empty, Crumb, ShareButton, StatusBadge, SourceNote } from '../../components/ui';
 import { FlagButton } from '../../components/FlagButton';
 import { CATEGORY_LABEL, SEVERITY, MAINTAINER_LABEL } from './labels';
-import { members } from '../../lib/data';
+import { people } from '../../lib/data';
+import { magistrateFor } from '../../lib/roadDistrict';
 import { dateLong, relTime } from '../../lib/format';
 import { normalizeRoadName, searchRoads, ticketOnRoad, type Road } from '../../lib/roads';
 import { MAX_PHOTOS, resizePhoto, uploadPhoto } from '../../lib/photos';
@@ -55,7 +56,7 @@ export default function TicketPage() {
   const { data: road } = useAsync<Road | null>(async () => { if (!t) return null; const hits = await searchRoads(t.road_name ?? '', 3); return hits.find((r) => ticketOnRoad(r, [t.lng, t.lat], t.road_name) || (t.road_name && normalizeRoadName(r.name) === normalizeRoadName(t.road_name))) ?? null; }, [t?.id], null);
   if (loading) return <p className="muted">Loading…</p>;
   if (!t) return <Empty>No ticket {id}. <Link to="/roads">Back to the map</Link></Empty>;
-  const mag = members.find((m) => m.district === t.district_id);
+  const mag = magistrateFor(people, t.district_id);
   return (<>
     <Crumb items={[{ to: '/roads', label: 'Roads' }, { label: t.id }]} />
     <div className="card" style={{ borderLeft: '4px solid var(--accent)' }}>

@@ -1,3 +1,4 @@
+import { issueShareLinks } from '../../../supabase/functions/_shared/brief-links.mjs';
 import { useEffect, useState, Fragment } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Meta } from '../../components/Meta';
@@ -28,7 +29,7 @@ const specialPhotos: Record<string, { alt: string; caption: string }> = {
   daughter: { alt: 'David’s daughter in a festive red outfit with a giant candy prop beside a decorated parade float.', caption: 'My daughter, ready for the Christmas parade a few years ago. A memory I will always cherish.' },
 };
 function SpecialBody({ issue }: { issue: Issue }) {
-  const blocks = issue.body.split(/\n{2,}/);
+  const blocks = issueShareLinks(issue.body, 'https://opencalloway.org/brief/issues/?issue=' + encodeURIComponent(issue.id)).split(/\n{2,}/);
   return <div className="brief-special">
     <div className="brief-special-subtitle">FROM THE HEART OF OUR COMMUNITY</div>
     <div className="brief-special-title">Merry Christmas,<br />Calloway County</div>
@@ -55,7 +56,7 @@ function ArchiveFigure({url,alt,caption,compact=false}: {url:unknown;alt:string;
 }
 function IssueBody({ issue }: { issue: Issue }) {
   if (issue.frequency === 'special') return <SpecialBody issue={issue} />;
-  const blocks = issue.body.split(/\n{2,}/);
+  const blocks = issueShareLinks(issue.body, 'https://opencalloway.org/brief/issues/?issue=' + encodeURIComponent(issue.id)).split(/\n{2,}/);
   return <div className="brief-issue-body">
     {issue.images.hero && <ArchiveFigure url={issue.images.hero} alt={issue.images.hero_alt||"Editorial illustration"} caption={issue.images.hero_caption||"AI editorial illustration · symbolic"} />}
     {blocks.map((block, i) => {

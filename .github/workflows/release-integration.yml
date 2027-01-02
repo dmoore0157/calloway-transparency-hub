@@ -19,7 +19,7 @@ jobs:
         with:
           deno-version: v2.9.10
       - name: Cache test dependencies
-        run: deno cache --no-lock scripts/qa/release-integration.ts supabase/functions/{submit-ticket,county-send,upload-photo,road-replies,brief-subscribe,brief-admin}/index.ts
+        run: deno cache --node-modules-dir=auto --no-lock scripts/qa/release-integration.ts supabase/functions/{submit-ticket,county-send,upload-photo,road-replies,brief-subscribe,brief-admin}/index.ts
       - name: Start isolated test database and apply migrations safely
         run: bash scripts/qa/start-local.sh
       - name: Real database and Edge handler integration (mock network providers)
@@ -38,7 +38,7 @@ jobs:
           BRIEF_POSTAL_ADDRESS: Synthetic QA address
           TOKEN_HASH_SALT: synthetic-qa-only
         run: |
-          deno run --cached-only --no-lock --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_ANON_KEY,SITE_URL,ROAD_REPLY_DOMAIN,ROAD_DEPT_EMAIL,CITY_ROAD_EMAIL_ENABLED,RESEND_API_KEY,EMAIL_FROM,RESEND_INBOUND_API_KEY,RESEND_WEBHOOK_SECRET,OPENAI_API_KEY,BRIEF_CRON_SECRET,BRIEF_POSTAL_ADDRESS,TOKEN_HASH_SALT,ALLOWED_ORIGIN,TURNSTILE_SECRET --allow-net=127.0.0.1:54321 --allow-read=data/districts.json,public/forms/murray-street-complaint.pdf scripts/qa/release-integration.ts
+          deno run --node-modules-dir=auto --cached-only --no-lock --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_ANON_KEY,SITE_URL,ROAD_REPLY_DOMAIN,ROAD_DEPT_EMAIL,CITY_ROAD_EMAIL_ENABLED,RESEND_API_KEY,EMAIL_FROM,RESEND_INBOUND_API_KEY,RESEND_WEBHOOK_SECRET,OPENAI_API_KEY,BRIEF_CRON_SECRET,BRIEF_POSTAL_ADDRESS,TOKEN_HASH_SALT,ALLOWED_ORIGIN,TURNSTILE_SECRET --allow-net=127.0.0.1:54321 --allow-read=data/districts.json,public/forms/murray-street-complaint.pdf scripts/qa/release-integration.ts
       - name: Stop disposable stack
         if: always()
         run: |
